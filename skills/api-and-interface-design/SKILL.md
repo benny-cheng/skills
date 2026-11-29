@@ -11,9 +11,9 @@ disable-model-invocation: true
 | | |
 | --- | --- |
 | **職責** | 設計穩定、難被誤用的 API 與介面契約（REST、GraphQL、程式碼層介面） |
-| **讀** | `spec.md` 的 FR／AC、涵蓋的 `.feature`、專案既有的 `api/openapi.yaml`、`plan.md` 的 `## Domain Model` |
-| **寫** | 不寫檔——把 OpenAPI 片段（或沒有 HTTP 時的程式碼層介面契約）交回 `plan` |
-| **上游** | `plan` 〈設計〉 |
+| **讀** | `spec.md` 的 FR／AC、專案既有的 `api/openapi.yaml`、`plan.md` 的 `## Domain Model` 與 `contracts/database.dbml` |
+| **寫** | 不寫檔——把 OpenAPI 片段（或沒有 HTTP 時的程式碼層介面契約）交回 `plan`，由它寫成 `contracts/api.yaml` |
+| **上游** | `plan` 〈設計〉（在 `data-models` 之後） |
 | **下游** | `plan` |
 | **不做** | 不改 `spec.md`、不寫 `plan.md`、不動 `api/openapi.yaml`、不定 seam／schema／聚合 |
 
@@ -39,7 +39,8 @@ Design stable, well-documented interfaces that are hard to misuse. Good interfac
 | --- | --- |
 | 要寫進 `plan.md` | `plan` |
 | 要把契約搬進 `api/openapi.yaml` | `implement` |
-| 要定 seam、schema、聚合 | `plan` |
+| 要定 seam | `plan` |
+| 要定 schema、聚合 | `data-models` |
 
 ## Core Principles
 

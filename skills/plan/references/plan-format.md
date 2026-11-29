@@ -5,7 +5,8 @@
 一個 feature 一份，路徑 `specs/ongoing/<date>-<feature>/plan.md`，跟同目錄的 `spec.md` 配對——目錄名已經帶 feature 的識別資訊，檔頭不重複列。
 
 它裝三件事：**技術決定**——用什麼做、seam、模組、測試層級，七節的寫法見 `tech-format.md`；**三份設計**——
-`## Domain Model`、`## Database Schema`、`## API 契約`，寫法見 `design-format.md`；**執行計畫**——依賴、哪裡危險、
+`## Domain Model`、`## Database Schema`、`## API 契約`，寫法見 `../../data-models/references/data-format.md` 與
+`design-format.md`，表與 OpenAPI 本身在同目錄的 `contracts/database.dbml`、`contracts/api.yaml`；**執行計畫**——依賴、哪裡危險、
 能不能並行，以及 `## 缺口`。要做成什麼在 `spec.md`，這裡不重寫。票、順序與 checkpoint 不在這裡——`plan` 的
 Step 3–5 把它們寫進同目錄的 `tasks.md`，格式見 `tasks-format.md`。
 
@@ -28,9 +29,9 @@ Step 3–5 把它們寫進同目錄的 `tasks.md`，格式見 `tasks-format.md`�
 ## Implementation Decisions
 ## Testing Decisions
 
-## Domain Model      → design-format.md（這三節）
-## Database Schema
-## API 契約
+## Domain Model      → ../../data-models/references/data-format.md
+## Database Schema   → 同上；表本身在 contracts/database.dbml
+## API 契約          → design-format.md；有 HTTP 時 OpenAPI 本身在 contracts/api.yaml
 
 ## 依賴圖            → design-format.md
 ## Risks
@@ -115,7 +116,7 @@ SHOULD NOT: 把解法寫死。「用 Redis 還是 DB 行鎖」需要知道實際
   在合回時解衝突。選「不要」時只寫這一行，表格省略
 - 種類三選一加一個 `新建`，定義與合回時怎麼解 →
   `tasks-format.md`〈接合點與同時跑〉。
-- 從上面的 `## Implementation Decisions` 與 `## Database Schema` 推，最常漏的有七類（清單與例子 →
+- 從上面的 `## Implementation Decisions` 與 `contracts/database.dbml` 推，最常漏的有七類（清單與例子 →
   `tasks-format.md`〈接合點與同時跑〉）：會長大的介面連同它的測試 stub、第一次用到的 library 帶進來的
   依賴檔、兩個以上 use case 都要住的新 package、新的必填組裝欄位連同每個組它的測試、按 feature 分的
   mapper／presenter 與共用的步驟檔、跨 feature 共用的步驟句子、migration 目錄與它的序號

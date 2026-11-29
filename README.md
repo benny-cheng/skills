@@ -14,7 +14,7 @@
 | --- | --- |
 | DISCOVERY | `discovery` |
 | SPEC | `spec`、`feature-mapping`、`example-mapping`、`spec-by-example`、`story-splitting` |
-| PLAN | `plan`（定 seam、委派 `formulation` 寫 `.feature`，再設計 Domain Model／Database Schema／API 契約、依賴圖、垂直切片成票、排序與 Checkpoint；寫 `plan.md` 與 `tasks.md`）、`formulation`（由 `plan` 委派寫可執行 `.feature`）、`api-and-interface-design`（由 `plan` 委派寫 API 契約） |
+| PLAN | `plan`（定 seam，設計 Domain Model／Database Schema／API 契約，委派 `formulation` 寫 `.feature`，依賴圖、垂直切片成票、排序與 Checkpoint；寫 `plan.md`、`contracts/` 與 `tasks.md`）、`data-models`（由 `plan` 委派寫聚合與 `contracts/database.dbml`）、`api-and-interface-design`（由 `plan` 委派寫 API 契約）、`formulation`（由 `plan` 委派寫可執行 `.feature`） |
 | IMPLEMENT | `implement`（一張票：測試層先紅、閘門、合回）、`behavior-driven-development`（由 `implement` 委派 green／refactor，模型不自動觸發）、`archive`（票全部合回後：寫回 `docs/` 現況、搬進 `specs/sleeping/`） |
 | REVIEW／VERIFY | 尚未實作 |
 
@@ -34,10 +34,12 @@
 | `spec.md` `## Open Questions` 的補問題（寫規格時發現的洞，`Q-<n>` 待答） | `<feature>/spec.md` | `spec`、`feature-mapping`、`spec-by-example`、`example-mapping`（未就緒時） | `spec`：狀態改回 `澄清中`、停；`discovery`：只讀，在紀錄追加同號的題先問 |
 | `splitting.md`（切分紀錄） | `<feature>/` | `story-splitting` | `spec`：照切法寫 story，FR 編號不重編 |
 | 驗收旅程 `*.feature`（不執行） | `<feature>/acceptance/` | `spec-by-example` | 需求方：對著旅程判就緒；`example-mapping`：提就緒問句；`formulation`：只借用語 |
-| `spec.md`（`已對焦`） | `<feature>/` | `example-mapping`（只寫需求方的決定） | `plan`：委派 `formulation` 寫可執行 `.feature`，再寫系統分析與技術決定 |
-| `spec.md` `## Domain Concepts`（只有 `### 詞彙`；聚合與不變條件在 `plan.md`） | `<feature>/spec.md` | `spec`（第 4 步，先讀 `docs/CONTEXT.md`） | `spec-by-example`、`formulation`：用詞對齊；`plan`：設計 Domain Model 的起點；`archive`：併進 `docs/CONTEXT.md` |
-| 可執行 `.feature`（`@ready`／`@draft`） | `features/` | `formulation`（由 `plan` 委派） | `plan`：API 契約對著場景設計、每個 AC 的測試層級、每張票涵蓋哪些場景；`implement`：讓場景由紅變綠 |
-| `plan.md`（技術決定：Tech Stack、Commands、Project Structure、Code Style、Boundaries、Implementation／Testing Decisions；三份設計：Domain Model、Database Schema、API 契約（OpenAPI 片段）；依賴圖、風險、要不要並行與接合點） | `<feature>/` | `plan`（seam 經使用者確認；有洞加進 `## 缺口`） | `plan`：讀三份設計切票、每張票列碰到的 operation 與表、抄模組、內迴圈、驗證命令，高風險排前面；`implement`：把票涵蓋的 OpenAPI operation 照抄進 `api/openapi.yaml`、照 Database Schema 寫 migration，其餘照著寫程式；`archive`：聚合併進 `docs/DOMAIN-MODEL.md`、表併進 `docs/DATABASE-SCHEMA.md`、技術現況併進 `docs/TECH.md` |
+| `spec.md`（`已對焦`） | `<feature>/` | `example-mapping`（只寫需求方的決定） | `plan`：寫三份設計，再委派 `formulation` 寫可執行 `.feature`、寫技術決定 |
+| `spec.md` `## Domain Concepts`（只有 `### 詞彙`；聚合與不變條件在 `plan.md`） | `<feature>/spec.md` | `spec`（第 4 步，先讀 `docs/CONTEXT.md`） | `spec-by-example`、`formulation`：用詞對齊；`data-models`：設計 Domain Model 的起點；`archive`：併進 `docs/CONTEXT.md` |
+| 可執行 `.feature`（`@ready`／`@draft`） | `features/` | `formulation`（由 `plan` 委派） | `plan`：每個 AC 的測試層級、每張票涵蓋哪些場景；`implement`：讓場景由紅變綠 |
+| `plan.md`（技術決定：Tech Stack、Commands、Project Structure、Code Style、Boundaries、Implementation／Testing Decisions；三份設計：Domain Model、Database Schema 與 API 契約的變更摘要；依賴圖、風險、要不要並行與接合點） | `<feature>/` | `plan`（seam 經使用者確認；有洞加進 `## 缺口`） | `plan`：讀三份設計切票、每張票列碰到的 operation 與表、抄模組、內迴圈、驗證命令，高風險排前面；`implement`：照著寫程式；`archive`：聚合併進 `docs/DOMAIN-MODEL.md`、技術現況併進 `docs/TECH.md` |
+| `contracts/database.dbml`（這次新增與修改的表，DBML） | `<feature>/contracts/` | `data-models`（由 `plan` 委派） | `api-and-interface-design`：對著表設計 API；`plan`：每張票列碰到的表；`implement`：照它寫 migration；`archive`：併進 `docs/DATABASE-SCHEMA.md` |
+| `contracts/api.yaml`（這次新增與改動的 operation，OpenAPI；沒有 HTTP 時不建） | `<feature>/contracts/` | `plan`（照 `api-and-interface-design` 交回的片段） | `plan`：每張票列碰到的 operation；`implement`：把票涵蓋的 operation 照抄進 `api/openapi.yaml` |
 | `tasks.md`（一波一節、一張票一個票節：行為、模組、大小、Blocked by、接合點、驗收條件、驗證命令；波與波之間是檢查點） | `<feature>/` | `plan` 建立；`implement` 只改自己的票節：勾驗收條件、記檢查點、寫 `#### 缺口` | `implement`：挑下一張票、判斷能不能跟別張同時做、開新一波前跑檢查點，一張票一個 session；`plan` 再跑時把設計的洞在設計裡補上（記進 `## Further Notes`）；屬於需求的才進 `## 缺口` 交回 `spec` |
 | 產品程式碼、step definition、`@review` tag、票節勾選 | 專案程式碼、`features/` | `implement` | `archive`：確認全部做完；REVIEW／VERIFY（尚未實作，目前人工對照） |
 | `docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`docs/TECH.md`（專案現況，只動 ai-bdd 區塊） | 專案 `docs/` | `archive` | 下一個 feature 的 `plan`：聚合、表與技術現況從這裡讀 |
@@ -142,23 +144,44 @@
 
 #### `plan`
 
-**職責**：把一份已對焦的規格變成計畫與票：定 seam、委派 `formulation` 寫 `.feature`，設計 Domain Model、Database Schema、API 契約三份並排對過，定技術決定與 seam，排依賴圖，垂直切片成一疊 tracer bullet，排好順序與 Checkpoint、能不能並行
+**職責**：把一份已對焦的規格變成計畫與票：定 seam，設計 Domain Model、Database Schema、API 契約三份並排對過，委派 `formulation` 寫 `.feature`，定技術決定，排依賴圖，垂直切片成一疊 tracer bullet，排好順序與 Checkpoint、能不能並行
 
 - **上游**：`spec`（`已對焦` 之後）
-- **下游**：`implement <票號>`（一張票一個全新 session）；〈設計〉把 `.feature` 委派給 `formulation`、API 契約委派給 `api-and-interface-design`
+- **下游**：`implement <票號>`（一張票一個全新 session）；〈設計〉把聚合與表委派給 `data-models`、API 契約委派給 `api-and-interface-design`、`.feature` 委派給 `formulation`
 - **不做**：不改 `spec.md`、不自己寫或改 `.feature`（只經 `formulation`）、不動 `api/openapi.yaml`、不寫 migration、不訪談需求、不寫程式
 
 1. Step 1 收集：讀 `spec.md` 與專案現況
-2. 設計：seam 攤給使用者確認 → 委派 `formulation` 寫 `.feature`（只寫業務行為）→ Domain Model → Database Schema → API 契約，三份並排對一次
+2. 設計：seam 攤給使用者確認 → `data-models`（Domain Model、`contracts/database.dbml`）→ `api-and-interface-design`（`contracts/api.yaml`），三份並排對一次 → 委派 `formulation` 寫 `.feature`（只交 `spec.md` 與 seam）→ grep 場景裡有沒有表名與 operation
 3. Step 2 依賴圖
 4. Step 3 垂直切片、Step 4 寫任務、Step 5 排序與 Checkpoint
 5. ASK 切法：攤給使用者，點頭才寫 `tasks.md`（`plan.md` 在前面各步已寫好），停，交 `/implement <票號>`
+
+#### `data-models`
+
+**職責**：設計這次的聚合與資料表：Domain Model（聚合、不變條件、跨聚合規則）寫進 `plan.md`，表寫成 `contracts/database.dbml`（DBML）；先跟 `docs/` 比對，逐項標新增／修改／刪除，高影響的修改與刪除先問使用者。做法借自 aixbdd 的 `data-plan`
+
+- **上游**：`plan`（定了 seam 之後委派；也可單獨叫用，單獨時只給建議、不寫檔）
+- **下游**：回 `plan`，它接著委派 `api-and-interface-design`
+- **不做**：不改 `spec.md`、不寫 migration、不動 `docs/`、不設計 API、不訪談需求；`disable-model-invocation`
+
+1. 盤點：跟 `docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md` 比，每個聚合與表標變更；高影響的問使用者
+2. 寫 `## Domain Model`
+3. 寫 `contracts/database.dbml` 與 `## Database Schema` 的變更摘要
+4. 對一次：每條不變條件有聚合守住、每張表屬於一個聚合、每個欄位指得出 FR
+
+#### `api-and-interface-design`
+
+**職責**：設計不容易被誤用的 API 與介面（REST、GraphQL、OpenAPI、程式碼層契約）。內容照 addyosmani/agent-skills 原樣保留，本專案只補職責卡、使用時機與 Skill Boundaries
+
+- **上游**：`plan`（〈設計〉在 `data-models` 之後委派，輸入是 FR／AC、Domain Model、`contracts/database.dbml`、既有 `api/openapi.yaml`）
+- **下游**：交回 `plan`，由 `plan` 把 OpenAPI 片段寫成 `contracts/api.yaml`
+- **不做**：不寫檔、不動 `api/openapi.yaml`（單獨叫用時只給設計建議）；`disable-model-invocation`，只由 `plan` 委派或手動 `/api-and-interface-design`
 
 #### `formulation`
 
 **職責**：把已對焦的 `spec.md` 翻成 Gherkin `.feature`：FR 變 `Rule:`、AC 變 `Example:`、編號變 tag，步驟套一組封閉文法
 
-- **上游**：`plan`（定了 seam 之後、設計 API 與 schema 之前委派；也可單獨叫用）
+- **上游**：`plan`（三份設計之後委派，只交 `spec.md` 與 seam；也可單獨叫用）
 - **下游**：回 `plan`；覆蓋缺口由 `plan` 記進 `## 缺口` 交回 `spec`
 - **不做**：不訪談、不發明例子、不寫 `spec.md`、不寫 step definition、不讀 `plan.md`
 
@@ -168,14 +191,6 @@
 4. 句子只差資料的例子收成 `Scenario Outline`
 5. 一則 story 一個 `.feature`
 6. 跑 `check_spec.py`、產覆蓋表
-
-#### `api-and-interface-design`
-
-**職責**：設計不容易被誤用的 API 與介面（REST、GraphQL、OpenAPI、程式碼層契約）。內容照 addyosmani/agent-skills 原樣保留，本專案只補職責卡、使用時機與 Skill Boundaries
-
-- **上游**：`plan`（〈設計〉委派，輸入是 FR／AC、涵蓋的 `.feature`、既有 `api/openapi.yaml`）
-- **下游**：交回 `plan`，由 `plan` 把 OpenAPI 片段寫進 `plan.md` 的 `## API 契約`
-- **不做**：不寫檔、不動 `api/openapi.yaml`（單獨叫用時只給設計建議）；`disable-model-invocation`，只由 `plan` 委派或手動 `/api-and-interface-design`
 
 ### IMPLEMENT
 
@@ -305,6 +320,7 @@ ai-bdd/
 │   ├── formulation/
 │   ├── story-splitting/
 │   ├── plan/
+│   ├── data-models/
 │   ├── api-and-interface-design/
 │   ├── implement/
 │   ├── behavior-driven-development/

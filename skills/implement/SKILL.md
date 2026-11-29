@@ -18,7 +18,7 @@ disable-model-invocation: true
 | | |
 | --- | --- |
 | **職責** | 把一張票做到綠：測試層先紅、委派 `behavior-driven-development` 轉綠與整理、閘門綠、勾驗收條件、合回主線 |
-| **讀** | `tasks.md`（開頭三行與這張票的 `### <票號>` 票節）、`spec.md`（這張票的 FR／AC）、`plan.md`（技術決定、三份設計與執行計畫）、這張票涵蓋的 `.feature`、專案的架構文件 |
+| **讀** | `tasks.md`（開頭三行與這張票的 `### <票號>` 票節）、`spec.md`（這張票的 FR／AC）、`plan.md`（技術決定、三份設計與執行計畫）、`contracts/api.yaml` 與 `contracts/database.dbml`（這張票的 operation 與表）、這張票涵蓋的 `.feature`、專案的架構文件 |
 | **寫** | 產品程式碼 `internal/…` 與 step definition `test/acceptance/steps_*.go`、`api/openapi.yaml` 與 migration、`tasks.md` 裡這張票的票節（勾選、`**檢查點**:`、`#### 缺口`）、`features/<story>.feature` 的狀態 tag（`@wip`／`@review`） |
 | **上游** | `plan`（票切好之後） |
 | **下游** | `behavior-driven-development`（第 3、4 步委派）；全部票做完之後是 `archive` |
@@ -41,7 +41,7 @@ Cucumber），內迴圈是 domain 與 use case 的單元測試。兩圈都先看
 | --- | --- |
 | 還沒有 `.feature` | `plan`（它 DELEGATE `formulation`） |
 | `plan.md` 沒有技術決定（seam、埠、契約） | `plan` |
-| 要改 operation、`components` 或表的形狀 | `plan`（改 `## API 契約`／`## Database Schema`）——本 skill 只照抄 |
+| 要改 operation、`components` 或表的形狀 | `plan`（改 `contracts/api.yaml`／`contracts/database.dbml`）——本 skill 只照抄 |
 | 還沒有 `tasks.md`（包括票還寫在 `plan.md` `## 票` 裡、或還是 `tasks/` 目錄的舊格式） | `plan` |
 | 票之間的順序、要不要再切、哪幾張能同時做 | `plan` |
 | 只推進**一個場景**的 red／green／refactor 其中一步，而不是做一張票 | 使用者手動叫 `/behavior-driven-development`；本 skill 做票時第 3、4 步本來就委派它 |
@@ -56,7 +56,8 @@ Cucumber），內迴圈是 domain 與 use case 的單元測試。兩圈都先看
   `../behavior-driven-development/references/step-definitions.md` — 第 2 步測試層先紅時照它寫
 - `../plan/references/tasks-format.md` — 票的欄位，驗收條件為什麼要能失敗，接合點與同時跑
 - `../plan/references/tech-format.md` — `plan.md` 的技術決定各節裝什麼
-- `../plan/references/design-format.md` — `## Domain Model`、`## Database Schema`、`## API 契約` 裝什麼
+- `../data-models/references/data-format.md` — `## Domain Model` 與 `contracts/database.dbml` 裝什麼
+- `../plan/references/design-format.md` — `## API 契約` 與 `contracts/api.yaml` 裝什麼
 - 專案自己的架構文件（實測場是 `docs/ARCHITECTURE.md`、`docs/DATAFLOW.md`、各層 `doc.go`）
   ——分層、轉換、錯誤分類都照它，本 skill 不另訂
 
@@ -103,8 +104,8 @@ Cucumber），內迴圈是 domain 與 use case 的單元測試。兩圈都先看
 - `tasks.md` 的 `### <票號>` 票節：交付的行為、`涵蓋場景`（`@example-N.M`）、內迴圈的單元測試、驗收條件
 - `plan.md`：`## Implementation Decisions`、`## Testing Decisions`、`## Project Structure`、`## Code Style`——動哪些模組、
   埠的形狀、seam 在哪層、每個 AC 在哪層測、程式碼放哪、長什麼樣
-- `plan.md` 三份設計裡這張票碰的部分：`## Domain Model` 的聚合與不變條件、票節 `**資料表**` 在 `## Database Schema`
-  的表、`**契約**` 在 `## API 契約` 的 operation
+- `plan.md` 三份設計裡這張票碰的部分：`## Domain Model` 的聚合與不變條件、票節 `**資料表**` 在 `contracts/database.dbml`
+  的表、`**契約**` 在 `contracts/api.yaml`（或 `## API 契約` 的程式碼層契約）的 operation
 - `spec.md`：只讀這張票的 FR 與 AC，看規則的原話
 - `Blocked by` 各票節 `#### 缺口` 裡點名這張票的列（「留給 03」）——前一個 session 的猜測，用這張票的第一個紅驗證，不直接信
 - 喚醒之後切出來的票：改讀**接合點或模組跟這張票重疊的所有舊票**的 `#### 缺口`——被推翻的暫定行為常記在不在 `Blocked by` 裡的票上
@@ -117,7 +118,7 @@ Cucumber），內迴圈是 domain 與 use case 的單元測試。兩圈都先看
 
 ### 2. 測試層先紅（本 skill 自己做，不委派）
 
-產出：每個場景都接上的 step definition、紅得對的場景；有 OpenAPI 片段時 `api/openapi.yaml` 與重新產生的碼
+產出：每個場景都接上的 step definition、紅得對的場景；有 `contracts/api.yaml` 時 `api/openapi.yaml` 與重新產生的碼
 
 - 接到**沒有任何 undefined step**，失敗只能是斷言或產品行為；寫法照 `../behavior-driven-development/references/step-definitions.md`，
   紅得對不對照 `../behavior-driven-development/rules/red.md`〈什麼是「對的紅」〉
@@ -127,14 +128,14 @@ Cucumber），內迴圈是 domain 與 use case 的單元測試。兩圈都先看
 - 全部場景都紅得對了才進第 3 步——測試層沒對齊就改產品程式碼，綠了也說不出是哪個斷言在保護它
 - 例外：**零值例子**（`red.md` R5：起點就綠、或只紅在共同接線）可帶著綠進第 3 步；轉綠後照 R5 做突變驗證，回報寫出改壞了什麼、怎麼變紅
 
-**契約從 `plan.md` 搬進來**（票節有 `**契約**`、`## API 契約` 是 OpenAPI 片段時；程式碼層契約沒有要搬的，埠照它的方法寫）：
+**契約從 `contracts/api.yaml` 搬進來**（票節有 `**契約**`、同目錄有 `contracts/api.yaml` 時；程式碼層契約沒有要搬的，埠照它的方法寫）：
 
-- 把那幾個 operation 與它們用到的 `components` 照抄進 `api/openapi.yaml`，再重新產碼
-- 前面的票已搬進的 component：跟片段一樣 → 不再搬；不一樣 → 記進票節 `#### 缺口`、停下回報，交回 `plan`
+- 把那幾個 operation 與它們用到的 `components` 從 `contracts/api.yaml` 照抄進 `api/openapi.yaml`，再重新產碼
+- 前面的票已搬進的 component：跟 `contracts/api.yaml` 一樣 → 不再搬；不一樣 → 記進票節 `#### 缺口`、停下回報，交回 `plan`
 - `api/openapi.yaml` 是 `追加` 接合點，合回照第 7 步
-- MUST NOT: 搬的時候改形狀（欄位、型別、必填、狀態碼、錯誤碼）——在 `api/openapi.yaml` 改了，`plan.md` 與專案的契約從此分家而沒有人發現。
-  要改就記進 `#### 缺口`、停下回報：`plan` 再跑時改好片段（記進 `## Further Notes`）再搬；屬於需求的才進 `## 缺口` 交回 `spec`
-- 票節有 `**資料表**` 時，migration 照 `## Database Schema` 寫：欄位、型別、約束、索引一樣，`守住哪條不變條件` 那欄不進 migration。
+- MUST NOT: 搬的時候改形狀（欄位、型別、必填、狀態碼、錯誤碼）——在 `api/openapi.yaml` 改了，`contracts/api.yaml` 與專案的契約從此分家而沒有人發現。
+  要改就記進 `#### 缺口`、停下回報：`plan` 再跑時改好 `contracts/api.yaml`（記進 `## Further Notes`）再搬；屬於需求的才進 `## 缺口` 交回 `spec`
+- 票節有 `**資料表**` 時，migration 照 `contracts/database.dbml` 裡那幾張表寫：欄位、型別、約束、索引一樣，`note` 與 `Note` 不進 migration。
   它是產品程式碼，第 3 步 repository 需要時才寫；要改表的形狀同上，回 `plan`
 
 ```bash
@@ -153,7 +154,7 @@ go test -test.v ./test/acceptance/ -test.run "^TestFeatures/借書"  # 用名字
 | 入口 | `green` |
 | 範疇（Test Scope） | 票節的 `涵蓋場景` 組成的 tag 運算式（實測場 godog 寫成 `@example-8.1,@example-8.2`） |
 | 票 | `tasks.md` 的路徑與票號（`### <票號>`） |
-| 設計 | `plan.md` 的 `## Implementation Decisions`、`## Testing Decisions`、`## Domain Model`，與票節 `**資料表**` 在 `## Database Schema` 的表 |
+| 設計 | `plan.md` 的 `## Implementation Decisions`、`## Testing Decisions`、`## Domain Model`，與票節 `**資料表**` 在 `contracts/database.dbml` 的表 |
 
 - 它一個場景一個場景轉綠：規則先進 domain、先看到單元測試紅（`../behavior-driven-development/references/inner-loop.md`）
 - 它停下回報規格的洞或範疇外的耦合時，本 skill 記進票節 `#### 缺口`，照〈不越界〉處理——`behavior-driven-development` 自己不寫 `specs/` 底下任何檔
@@ -282,8 +283,8 @@ IMPORTANT: git 合得乾淨不等於合對了——兩張票各自新建同一�
 | --- | --- | --- |
 | 產品程式碼 `internal/…`（這張票穿過的每一層） | 3、4 | `plan.md` `## Project Structure`、`## Code Style`；專案的架構文件 |
 | step definition `test/acceptance/steps_*.go`（按領域名詞分檔） | 2 | `../behavior-driven-development/references/step-definitions.md` |
-| `api/openapi.yaml`（有 OpenAPI 片段時） | 2 | 照抄 `plan.md` `## API 契約` |
-| migration（票節有 `**資料表**` 時） | 3 | `plan.md` `## Database Schema` |
+| `api/openapi.yaml`（plan 寫了 OpenAPI 契約時） | 2 | 照抄 `contracts/api.yaml` |
+| migration（票節有 `**資料表**` 時） | 3 | `contracts/database.dbml` |
 | `features/<story>.feature`——只改第一行的狀態 tag | 1、6、7 | `../formulation/references/state-tags.md` |
 | `tasks.md`——只改這張票的票節 | 前置確認 3、6、7 | `../plan/references/tasks-format.md` |
 
@@ -304,8 +305,8 @@ IMPORTANT: git 合得乾淨不等於合對了——兩張票各自新建同一�
 - [ ] 票節只勾了有測試驗過的驗收條件
 - [ ] 每個暫定行為都有一個測試釘住，註解寫明等哪一題的答案
 - [ ] 這個 session 只做了一張票
-- [ ] 有 OpenAPI 片段時，`api/openapi.yaml` 裡這張票的 operation 與 `components` 跟 `plan.md` 的片段一致；migration 跟
-  `## Database Schema` 一致；要改形狀的記進了 `#### 缺口`，沒有在專案裡改
+- [ ] 有 `contracts/api.yaml` 時，`api/openapi.yaml` 裡這張票的 operation 與 `components` 跟它一致；migration 跟
+  `contracts/database.dbml` 一致；要改形狀的記進了 `#### 缺口`，沒有在專案裡改
 - [ ] `plan.md` 有 `## Domain Model`、`spec.md` 沒有 `## Domain Model` 與 `### 聚合與不變條件`；不是就停下請使用者重跑 `/plan`
 
 ## 完成後

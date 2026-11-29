@@ -4,7 +4,7 @@ description: >
   把已對焦的 `spec.md` 翻成可執行的 Gherkin `.feature`——FR 變成 `Rule:` 區塊、
   AC 變成 `Example:`、編號變成 tag 帶下去，步驟套一組封閉文法讓 step definition
   能重用，最後跑一次雙向覆蓋稽核。不訪談、不發明例子、不改 `spec.md`。
-  BDD 三實踐裡的 Formulation；由 `plan` 在定了 seam 之後、設計 API 與 schema 之前委派。
+  BDD 三實踐裡的 Formulation；由 `plan` 在設計完資料模型與 API 契約之後委派，只交 `spec.md` 與 seam。
   觸發詞：「寫成 feature 檔」「轉成 Gherkin」「產出驗收情境」「把例子寫成場景」
   「寫 .feature」「產生驗收測試規格」「這些規則的 scenario 長怎樣」「跟 PM 對答案」。
   English: turn spec.md into Gherkin, write the feature file, generate
@@ -20,8 +20,8 @@ disable-model-invocation: true
 | **職責** | 把已對焦的 `spec.md` 翻成 Gherkin `.feature`：FR 變 `Rule:`、AC 變 `Example:`、編號變 tag，步驟套一組封閉文法 |
 | **讀** | `specs/ongoing/<date>-<feature>/spec.md`（`已對焦`）、`docs/CONTEXT.md`（有的話）、既有的 `.feature`、`specs/ongoing/<date>-<feature>/acceptance/*.feature`（只取用語） |
 | **寫** | `features/<story-slug>.feature`（測試框架已有位置就跟隨）；覆蓋表只回報、不落地 |
-| **上游** | `plan`（〈設計〉定了 seam 之後 DELEGATE；也可以使用者單獨叫 `/formulation`） |
-| **下游** | 回 `plan`，它接著設計 Domain Model、schema、API 契約；覆蓋缺口由 `plan` 記進 `## 缺口` 交回 `spec` |
+| **上游** | `plan`（〈設計〉三份設計之後 DELEGATE；也可以使用者單獨叫 `/formulation`） |
+| **下游** | 回 `plan`，它接著檢查場景裡有沒有滲進表名與 operation、定技術決定；覆蓋缺口由 `plan` 記進 `## 缺口` 交回 `spec` |
 | **不做** | 不訪談、不發明例子、不寫 `spec.md`、不寫 step definition、不讀 `plan.md` |
 
 **不發明例子。** `Rule:`、`Example:` 與 `@rule-`／`@example-` tag 只從 `spec.md` 來；覺得少了
@@ -33,7 +33,7 @@ disable-model-invocation: true
 - `spec.md` 已對焦，要把 FR 與 AC 變成 `.feature`
 - 要跟 PM 或需求方對答案——攤開規則與例子請他點頭。`.feature` 就是對答案用的那一份，不另做第二
   份給人讀的版本——那是 Cucumber 的前提。PM 讀不動就修 `references/step-grammar.md`
-- `plan` 定了 seam、要設計 API 與 schema 之前，需要先有行為的場景（`plan` DELEGATE 進來）
+- `plan` 設計完資料模型與 API 契約，要把規格寫成場景（`plan` DELEGATE 進來）
 
 ## Skill Boundaries
 
@@ -123,7 +123,7 @@ MUST NOT: 從驗收旅程新增 `spec.md` 沒有的例子、場景或 `Then`。�
 
 IMPORTANT: `spec.md` 由 `spec` 維護，本 skill **不得寫入**。要補一條
 規則、改一個例子，都回 `spec`；問答裡沒有的，它會開一題補問題、請使用者跑 `discovery`。本 skill 通常是
-`plan` 在定了 seam 之後、設計 API 與 schema 之前 DELEGATE 的（為什麼排在設計之前，見 `plan`〈設計〉）。
+`plan` 在三份設計之後 DELEGATE 的；它只交 `spec.md` 與 seam，不交設計——場景不寫表名、endpoint、欄位（見 `plan`〈設計〉）。
 
 MUST: 只做 `spec.md` `## Document Overview` 的 `狀態` 已經是 `已對焦` 的 feature；`澄清中`、`待對焦` 的整份跳過（例外只有下一段的 `@draft`），
 並明講該回哪個 skill——還沒定案的東西寫成場景，等於**把不確定性從顯眼的問題檔搬進一份看起來已完成的規格**，之後沒有人會回頭質疑它。

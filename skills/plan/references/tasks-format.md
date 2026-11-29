@@ -28,8 +28,8 @@
 **Blocked by**: 00
 **接合點**: `api/openapi.yaml`（追加）、`api.gen.go`（產生）
 **模組**: <照抄 plan.md Implementation Decisions「動哪些模組」裡這張票碰的那幾個>
-**契約**: `lendBook`（`plan.md` `## API 契約`）
-**資料表**: `loans`（`plan.md` `## Database Schema`）
+**契約**: `lendBook`（`contracts/api.yaml`）
+**資料表**: `loans`（`contracts/database.dbml`）
 **大小**: M（一條功能切片）
 **內迴圈**: <這張票底下要寫哪些 unit test，來自 plan.md Testing Decisions 的測試分層>
 
@@ -37,7 +37,7 @@
 
 - [ ] <驗收條件 1>
 - [ ] <驗收條件 2>
-- [ ] 搬進 api/openapi.yaml 的 operation 與 plan.md 的片段一致
+- [ ] 搬進 api/openapi.yaml 的 operation 與 contracts/api.yaml 一致
 
 **驗證**
 
@@ -80,19 +80,19 @@ easy, then make the easy change.」它沒有 `涵蓋場景`，`交付什麼行�
 
 ## 契約與資料表
 
-兩行都從 `plan.md` 照抄，不自己編：
+兩行都從 `plan.md` 與 `contracts/` 照抄，不自己編：
 
-- `**契約**`：這張票涵蓋的 operation——OpenAPI 片段寫 `operationId`，程式碼層契約寫埠的方法（`借出`）。
+- `**契約**`：這張票涵蓋的 operation——`contracts/api.yaml` 寫 `operationId`，程式碼層契約寫埠的方法（`借出`）。
   它用到的 `components` 不列，`implement` 跟著 operation 一起搬
-- `**資料表**`：這張票要建或改的表，名字照 `## Database Schema`；`implement` 照那一節寫 migration
+- `**資料表**`：這張票要建或改的表，名字照 `contracts/database.dbml`；`implement` 照它寫 migration
 
 沒有就寫「無」（前置整理、只改 domain 規則的票）。一張票碰的 operation 或表，在 `## 依賴圖` 上的父節點（聚合、
 表、查詢埠）要由這張或它 `Blocked by` 的票做出來；排不出這種順序，是圖或切法有一邊錯了，進 `plan.md` 的 `## 缺口`。
 
-`## API 契約` 是 OpenAPI 片段時，有 `**契約**` 的票驗收條件**照抄**這一條：
+有 `contracts/api.yaml` 時，有 `**契約**` 的票驗收條件**照抄**這一條：
 
 ```markdown
-- [ ] 搬進 api/openapi.yaml 的 operation 與 plan.md 的片段一致
+- [ ] 搬進 api/openapi.yaml 的 operation 與 contracts/api.yaml 一致
 ```
 
 它在起點是紅的（operation 還不在 `api/openapi.yaml`），擋的是實作時順手改形狀、`plan.md` 與專案的契約從此分家。
@@ -103,7 +103,7 @@ easy, then make the easy change.」它沒有 `涵蓋場景`，`交付什麼行�
 ## 接合點與同時跑
 
 `接合點` 列的是**這張票會改、而別張票也可能改**的檔案，每一個標種類。路徑從 `plan.md` 的
-`## Implementation Decisions`、`## Database Schema` 與 `## API 契約` 推，寫路徑不寫模組名；`## Parallel Work`
+`## Implementation Decisions`、`contracts/database.dbml` 與 `contracts/api.yaml` 推，寫路徑不寫模組名；`## Parallel Work`
 答「要」時，那一節的表就是每張票 `接合點` 的聯集。只有這張票會碰的檔案不用列。沒有就寫「無」。寫法：`` `api/openapi.yaml`（追加） ``。
 
 | 種類 | 是什麼 | 例子 | 擋不擋並行 | 合回時怎麼解 |

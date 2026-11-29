@@ -2,9 +2,10 @@
 name: plan
 description: >
   SPEC 說要做成什麼，PLAN 說用什麼做、怎麼排、切成哪幾張票——照 addyosmani 的 planning-and-task-breakdown 五步走：
-  唯讀收集 `spec.md`（已對焦）與專案現況；Step 2 之前先定 seam、DELEGATE `formulation` 寫 `.feature`，再設計三份可以直接照著寫程式的東西——Domain Model
-  （聚合與不變條件）、Database Schema（表、欄位、約束）、API 契約（DELEGATE `api-and-interface-design` 寫 OpenAPI
-  片段，沒有 HTTP 時寫程式碼層介面契約），並排對過，再定技術決定七節（seam 攤給使用者確認）；然後排依賴圖、
+  唯讀收集 `spec.md`（已對焦）與專案現況；Step 2 之前先定 seam，再設計三份可以直接照著寫程式的東西——Domain Model
+  與 Database Schema（DELEGATE `data-models`，表寫成 `contracts/database.dbml`）、API 契約（DELEGATE `api-and-interface-design`，
+  寫成 `contracts/api.yaml`，沒有 HTTP 時寫程式碼層介面契約），並排對過，再 DELEGATE `formulation` 用業務語言寫 `.feature`、
+  定技術決定七節（seam 攤給使用者確認）；然後排依賴圖、
   切成 tracer bullet、寫每張票、排序與 checkpoint、問要不要並行，把切法攤給使用者看、點頭才寫
   `tasks.md`。不改 `spec.md`、`.feature` 只經 `formulation` 寫、不動 `api/openapi.yaml`、不寫程式。BDD 六步流程的 PLAN 步驟。
   觸發詞：「寫 plan」「執行計畫」「技術設計」「決定 seam」「驗收測試打在哪一層」「API 契約要怎麼定」
@@ -23,14 +24,14 @@ disable-model-invocation: true
 
 | | |
 | --- | --- |
-| **職責** | 把一份已對焦的規格變成計畫與票：定 seam、交 `formulation` 寫 `.feature`，設計聚合、資料表、API 契約並排對過，定技術決定，排依賴圖，切成一疊 tracer bullet、排好順序與 checkpoint |
+| **職責** | 把一份已對焦的規格變成計畫與票：定 seam，設計聚合、資料表、API 契約並排對過，交 `formulation` 寫 `.feature`，定技術決定，排依賴圖，切成一疊 tracer bullet、排好順序與 checkpoint |
 | **讀** | `spec.md`（`已對焦`）、`formulation` 寫出的 `.feature`、`docs/TECH.md`、`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`api/openapi.yaml`（有的話）、專案既有的結構與程式碼；再跑時同目錄既有的 `plan.md` 與 `tasks.md`（或舊的 `tasks/`） |
-| **寫** | `specs/ongoing/<date>-<feature>/plan.md`、`specs/ongoing/<date>-<feature>/tasks.md`（一張票一個票節）；`features/*.feature` 由 DELEGATE 的 `formulation` 寫 |
+| **寫** | `specs/ongoing/<date>-<feature>/plan.md`、`specs/ongoing/<date>-<feature>/contracts/api.yaml`、`specs/ongoing/<date>-<feature>/tasks.md`（一張票一個票節）；`specs/ongoing/<date>-<feature>/contracts/database.dbml` 由 DELEGATE 的 `data-models` 寫，`features/*.feature` 由 `formulation` 寫 |
 | **上游** | `spec`（`已對焦` 之後，使用者叫 `/plan`） |
-| **下游** | `implement <票號>`（一張票一個全新 session）；`formulation` 與 `api-and-interface-design` 由〈設計〉DELEGATE |
+| **下游** | `implement <票號>`（一張票一個全新 session）；`data-models`、`api-and-interface-design` 與 `formulation` 由〈設計〉DELEGATE |
 | **不做** | 不改 `spec.md`、不自己寫或改 `.feature`（只經 `formulation`）、不動 `api/openapi.yaml`、不寫 migration、不訪談需求、不寫程式、不動開工了的票（只准補 `接合點`／`Blocked by`／`大小`）、不派工 |
 
-**Plan Mode：只寫 `plan.md` 與 `tasks.md`，不寫程式、不改 `spec.md`、切法點頭才寫。**
+**Plan Mode：只寫 `plan.md`、`contracts/` 與 `tasks.md`，不寫程式、不改 `spec.md`、切法點頭才寫。**
 - 程式碼、migration、`api/openapi.yaml` 都是 `implement` 做票時才碰
 - 需求有洞寫進 `## 缺口` 交回 `spec`，不順手補、不順口問掉——要做成什麼，需求方已經在 `spec.md` 說過「就緒」
 - 票寫進 `tasks.md` 就有人照著開工，切錯的代價在實作時才付——所以先攤給使用者
@@ -52,6 +53,7 @@ disable-model-invocation: true
 | 只想把 `spec.md` 翻成 `.feature`，不排計畫 | `formulation`（單獨叫用） |
 | 要把太大的 **story** 切小 | `story-splitting`——它切的是需求，本 skill 切的是實作 |
 | 只要 API 設計的建議，不寫 `plan.md` | `api-and-interface-design`（單獨叫用） |
+| 只要聚合與資料表的建議，不寫 `plan.md` | `data-models`（單獨叫用） |
 | 要把契約搬進 `api/openapi.yaml`、寫 migration、寫 step definition 與產品程式碼、實際做某一張票 | `implement` |
 | 派幾個 agent、誰做哪一張 | 不在本 skill；這裡只講哪幾張**可以**同時做 |
 
@@ -59,13 +61,14 @@ disable-model-invocation: true
 
 - `references/plan-format.md` — `plan.md` 的骨架（整份的節序）、`## Overview`、`## Risks`、`## Parallel Work`、
   `## 缺口` 怎麼寫、範例。**〈設計〉開始寫 `plan.md` 之前先讀**
-- `references/design-format.md` — `## Domain Model`、`## Database Schema`、`## API 契約`、`## 依賴圖` 的骨架、三份並排對照、
-  範例。**〈設計〉寫三份之前先讀**
+- `references/design-format.md` — `## API 契約` 與 `contracts/api.yaml`、`## 依賴圖` 的骨架、三份並排對照、範例。
+  **〈設計〉寫 API 契約之前先讀**
 - `references/tech-format.md` — 技術決定七節的骨架、五選一的來源標記、範例。**〈設計〉寫技術決定之前先讀**
 - `references/tasks-format.md` — `tasks.md` 的骨架、誰寫哪幾行、契約與資料表、接合點與同時跑、大小、驗證、檢查點、
   三條切票規則、驗收條件要能失敗、wide refactor 的例外。**Step 3 切票之前先讀**
+- `../data-models/SKILL.md` — 〈設計〉DELEGATE，設計 `## Domain Model` 與 `contracts/database.dbml`
+- `../api-and-interface-design/SKILL.md` — 〈設計〉DELEGATE，設計 API 契約
 - `../formulation/SKILL.md` — 〈設計〉DELEGATE，把 `spec.md` 寫成 `.feature`
-- `../api-and-interface-design/SKILL.md` — 〈設計〉DELEGATE，設計 `## API 契約`
 - addyosmani/agent-skills 的 `planning-and-task-breakdown`（MIT）——整個流程的骨架：Step 1 唯讀收集（Plan Mode）、
   Step 2 依賴圖、Step 3 垂直切片、Step 4 每張票的寫法、Step 5 順序與 checkpoint；Task Sizing（XS–XL，L 以上要拆）、
   「先定契約，再並行」、「不覆寫還有沒勾的計畫」、`## Open Questions`（本專案的 `## 缺口`）、Common Rationalizations
@@ -87,7 +90,7 @@ Check if: 同目錄的 `spec.md` 狀態是 `已對焦`、`## Open Questions` 沒
 | 詞 | 意思 |
 | --- | --- |
 | `READ` | 讀檔，不寫 |
-| `WRITE` | 寫進 `plan.md` 的一節，或最後寫 `tasks.md`（本 skill 不寫別的檔） |
+| `WRITE` | 寫進 `plan.md` 的一節、`contracts/api.yaml`，或最後寫 `tasks.md`（本 skill 不寫別的檔） |
 | `CHECK` | 對照一條規則判是或否；不成立就照那一行寫的去處 |
 | `DELEGATE` | 讀另一個 skill 的 `SKILL.md`，照它做完再回來；只用在〈設計〉 |
 | `ASK` | 問使用者，等他回答 |
@@ -98,7 +101,7 @@ Check if: 同目錄的 `spec.md` 狀態是 `已對焦`、`## Open Questions` 沒
 | 步驟 | 做什麼 | 要問使用者嗎 |
 | --- | --- | --- |
 | Step 1 收集 | 唯讀：一次讀完整批與專案現況 | — |
-| 設計 | seam → `formulation` 寫 `.feature` → Domain Model、Database Schema、API 契約 → 並排對照 → 技術決定七節 → 場景在 seam 上驗得到嗎 | 要，seam 攤給使用者確認 |
+| 設計 | seam → `data-models` → `api-and-interface-design` → 並排對照 → `formulation` 寫 `.feature` → 設計有沒有滲進場景 → 技術決定七節 → 場景在 seam 上驗得到嗎 | 要，seam 攤給使用者確認 |
 | Step 2 依賴圖 | 節點是模組與契約；Risks | — |
 | Step 3 垂直切片 | 最薄的完整路徑先，其餘依 FR；wide refactor 用 expand–contract | — |
 | Step 4 寫任務 | 每張票的行為、驗收條件、驗證命令、Blocked by、模組、契約、資料表、接合點、大小 | — |
@@ -121,7 +124,7 @@ Check if: 同目錄的 `spec.md` 狀態是 `已對焦`、`## Open Questions` 沒
    | 既有的 `.feature`（有的話） | 已經在跑的場景——這次的 `.feature` 由〈設計〉DELEGATE `formulation` 寫，不在這裡讀 |
    | `docs/TECH.md`（有的話） | 技術現況：Tech Stack 到 Boundaries 從這裡抄，逐條確認現在還成立，標 `← 專案 docs/TECH.md` |
    | `docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`（有的話） | 既有的聚合與表——這次是新增還是改動；改動要寫「原本是什麼、為什麼改」 |
-   | `api/openapi.yaml`（有的話） | 既有的契約——`## API 契約` 只放新增與改動的，錯誤格式與命名照它 |
+   | `api/openapi.yaml`（有的話） | 既有的契約——`contracts/api.yaml` 只放新增與改動的，錯誤格式與命名照它 |
    | 專案的 Makefile、README、`CLAUDE.md`、架構文件、既有程式碼 | `## Commands`、`## Project Structure`、`## Code Style` 的來源，標 `← 專案 <路徑>`；找既有的 seam；哪些檔是產生的、哪些介面會長大；前置整理（prefactoring）的機會 |
    | 同目錄既有的 `plan.md`、`tasks.md`（再跑時） | 哪些票開工了——見〈再跑：重切，不重編〉 |
 
@@ -135,15 +138,15 @@ Check if: 同目錄的 `spec.md` 狀態是 `已對焦`、`## Open Questions` 沒
 
 ### 設計
 
-產出：使用者確認的 seam；`features/*.feature`（經 `formulation`）；`plan.md` 的 `## Domain Model`、`## Database Schema`、`## API 契約`、
-技術決定七節；`## 缺口` 與 `## Further Notes` 的列
+產出：使用者確認的 seam；`plan.md` 的 `## Domain Model`、`## Database Schema` 與 `contracts/database.dbml`（經 `data-models`）、`## API 契約` 與
+`contracts/api.yaml`；`features/*.feature`（經 `formulation`）；技術決定七節；`## 缺口` 與 `## Further Notes` 的列
 
 addyosmani 的 Step 2 之前插這一步——依賴圖的節點是模組與契約，契約與 schema 還沒定，圖就只能猜。
 
 #### 決定 seam —— 驗收測試打在哪一層
 
 seam 是驗收測試**打進系統的哪一層**（HTTP handler、application service、domain），會長成 step definition 的形狀——先定它，因為
-`## Testing Decisions` 照它寫、場景對著它驗。`## API 契約` 寫 OpenAPI 片段還是程式碼層契約，看有沒有 HTTP 對外介面，不看 seam。
+`## Testing Decisions` 照它寫、場景對著它驗。API 契約寫成 `contracts/api.yaml` 還是程式碼層契約，看有沒有 HTTP 對外介面，不看 seam。
 
 | 規則 | 為什麼 |
 | --- | --- |
@@ -165,35 +168,40 @@ MUST NOT: 把 seam 的討論變成需求訪談。發現需求有洞寫進 `## �
 
 IMPORTANT: seam 一旦寫進 `plan.md` 就往下傳——IMPLEMENT 照著打，REVIEW 把「沒人同意過的 seam」當成 finding。
 
-#### `.feature` —— 先寫行為，再設計
+#### 資料模型與 API 契約
 
-2. DELEGATE `../formulation/SKILL.md`（只重切時跳過，見〈再跑〉）：照它把 `spec.md` 寫成 `features/*.feature`、跑
-   `check_spec.py`、產覆蓋表。交給它的只有 `spec.md` 與它自己要讀的檔——**不給**剛定的 seam 以外的任何技術決定。
-   它回報的覆蓋缺口（`spec.md` 漏了例子、規則與例子打架）WRITE 進 `## 缺口`，交回 `spec`。
+三份的順序固定：Domain Model 與 Database Schema → API 契約。格式在 `../data-models/references/data-format.md` 與
+`references/design-format.md`。
 
-排在三份設計之前——`.feature` 只寫業務行為，設計怎麼定都不用改它；而 context 裡還沒有 operation 與表名，場景才不會寫成「Then 回應 201」「寫入 sessions 表」（綁死實作、需求方讀不懂）；
-綁設計的是 step definition，`implement` 才寫。設計反過來讀 `.feature`：每個 operation 要指得出它服務哪幾個場景。
-
-#### 三份設計
-
-三份的順序固定：Domain Model → Database Schema → API 契約，都排在 `.feature` 之後。格式與範例都在 `references/design-format.md`。
-
-3. WRITE `## Domain Model`：這次新增或改動的聚合、不變條件、跨聚合的規則。`被誰保證` 只寫聚合；動到
-   `docs/DOMAIN-MODEL.md` 既有的聚合，寫「原本是什麼、為什麼改」。
-4. WRITE `## Database Schema`：表、欄位、索引、約束；每張表寫它屬於哪個聚合，每個欄位寫 `守住哪條不變條件`。
-5. DELEGATE `../api-and-interface-design/SKILL.md`（只重切時跳過，見〈再跑〉）：交給它這次的 FR／AC、第 2 步寫的 `.feature`、`api/openapi.yaml`
-   與剛寫的 Domain Model；它交回 OpenAPI 片段（有 HTTP 對外介面時）或程式碼層介面契約（沒有時）。WRITE 進
-   `## API 契約`，每個 operation 寫出它服務哪幾條 AC。
-6. CHECK 三份並排對一次（判準表見 `references/design-format.md`〈三份並排對照〉）：每條不變條件有一個聚合、資料庫
+2. DELEGATE `../data-models/SKILL.md`（只重切時跳過，見〈再跑〉）：交給它 `spec.md` 與剛定的 seam。它寫 `## Domain Model`、
+   `## Database Schema` 的變更摘要與 `contracts/database.dbml`，高影響的修改與刪除由它問使用者；它交回的需求洞 WRITE 進 `## 缺口`。
+3. DELEGATE `../api-and-interface-design/SKILL.md`（只重切時跳過，見〈再跑〉）：交給它這次的 FR／AC、`api/openapi.yaml`
+   與剛寫的 Domain Model、`contracts/database.dbml`；它交回 OpenAPI 片段（有 HTTP 對外介面時）或程式碼層介面契約（沒有時）。OpenAPI 片段 WRITE 成
+   `contracts/api.yaml`，`## API 契約` 寫一行指向它與 operation 摘要表；程式碼層契約直接寫進 `## API 契約`。每個 operation
+   寫出它服務哪幾條 AC。
+4. CHECK 三份並排對一次（判準表見 `references/design-format.md`〈三份並排對照〉）：每條不變條件有一個聚合、資料庫
    守得住的有一個約束；每張表屬於一個聚合；每個 operation 最多寫一個聚合，除非一條跨聚合的規則說要。
    對不上 → 先判斷錯在哪：錯在某一份設計 → 這一步就找出是哪一份、改掉它，對不上的地方與怎麼改的記進
    `## Further Notes` 的「技術決定的修訂」；錯在需求（規則沒說、或兩條 FR 打架）→ `## 缺口` 交回 `spec`。
    不要不判斷就挑一份去遷就另一份。
-7. CHECK 每個 operation 指得出 AC。指不出 → 刪掉那個 operation；AC 要求的行為沒有 operation → 補上，或是需求的洞就
+5. CHECK 每個 operation 指得出 AC。指不出 → 刪掉那個 operation；AC 要求的行為沒有 operation → 補上，或是需求的洞就
    進 `## 缺口`。
 
-MUST NOT: 在這一步改 `api/openapi.yaml` 或寫 migration。`plan.md` 是契約與 schema 的來源；`implement` 做票時
+MUST NOT: 在這一步改 `api/openapi.yaml` 或寫 migration。`contracts/` 是契約與 schema 的來源；`implement` 做票時
 才照抄進專案。
+
+#### `.feature` —— 設計之後寫，只用業務語言
+
+6. DELEGATE `../formulation/SKILL.md`（只重切時跳過，見〈再跑〉）：照它把 `spec.md` 寫成 `features/*.feature`、跑
+   `check_spec.py`、產覆蓋表。交給它的只有 `spec.md`、seam 與它自己要讀的檔——**不給** `contracts/` 與 `plan.md` 的設計。
+   它回報的覆蓋缺口（`spec.md` 漏了例子、規則與例子打架）WRITE 進 `## 缺口`，交回 `spec`。
+7. CHECK 設計有沒有滲進場景：拿 `contracts/database.dbml` 的表名與欄位名、`contracts/api.yaml` 的路徑與 `operationId`
+   去 grep 這次寫的 `.feature`，再看有沒有 HTTP 狀態碼。有 → 再 DELEGATE `formulation` 改寫那幾個場景：交給它那一句與
+   「改成需求方會說的話」，措辭由它定。
+
+`.feature` 寫的是業務行為：endpoint、表名、欄位一個都不出現，設計怎麼改都不用改它；真正綁設計的是 step definition，
+那是 `implement` 做票時才寫。設計排在前面，同一個 context 裡已經有 operation 與表名，場景很容易寫成「Then 回應 201」
+「寫入 loans 表」——綁死實作，需求方也讀不懂。所以第 6 步只交 `spec.md`，第 7 步再對一次。
 
 #### 技術決定
 
@@ -217,8 +225,9 @@ MUST NOT: 在這一步改 `api/openapi.yaml` 或寫 migration。`plan.md` 是契
 
    MUST NOT: 不經 `formulation` 自己改 `.feature` 的場景，或把驗不到的場景默默標成手動測試。
 
-**做完的樣子**：seam 使用者確認過（或標了 `推論` 並記進 Further Notes）；`.feature` 由 `formulation` 寫好、覆蓋缺口進了 `## 缺口`；三份設計都寫了、並排對過，設計這邊對不上的
-當場改了並記進 Further Notes、需求那邊的進了 `## 缺口`；技術決定七節都在；每個場景對照過 seam。→ Step 2
+**做完的樣子**：seam 使用者確認過（或標了 `推論` 並記進 Further Notes）；三份設計都寫了、並排對過，設計這邊對不上的
+當場改了並記進 Further Notes、需求那邊的進了 `## 缺口`；`.feature` 由 `formulation` 寫好、沒有表名與 operation、覆蓋缺口進了
+`## 缺口`；技術決定七節都在；每個場景對照過 seam。→ Step 2
 
 ### Step 2 依賴圖
 
@@ -269,17 +278,17 @@ Step 1 記下舊的 `tasks/` 目錄 → 先照〈再跑〉併成一份 `tasks.md
 | `交付什麼行為` | 使用者角度做完之後什麼會動，不是分層清單 |
 | `涵蓋場景` | 這張票的 `@example-N.M` |
 | `Blocked by` | 這張票的驗收條件，在那張票做完之前有沒有可能綠 |
-| `接合點` | 這張票會改、別張票也可能改的檔：**路徑**＋種類（`產生`／`追加`／`爭用`／`新建`），從 `## Implementation Decisions`、`## Database Schema`、`## API 契約` 推（〈接合點與同時跑〉） |
+| `接合點` | 這張票會改、別張票也可能改的檔：**路徑**＋種類（`產生`／`追加`／`爭用`／`新建`），從 `## Implementation Decisions`、`contracts/database.dbml`、`## API 契約` 推（〈接合點與同時跑〉） |
 | `模組` | 照抄 `## Implementation Decisions`「動哪些模組」裡這張票碰的那幾個，不寫檔案路徑 |
 | `契約` | 這張票涵蓋的 `## API 契約` operation（`operationId`；程式碼層契約寫埠的方法），沒有就「無」 |
-| `資料表` | 這張票要建或改的 `## Database Schema` 表，沒有就「無」 |
+| `資料表` | 這張票要建或改的 `contracts/database.dbml` 表，沒有就「無」 |
 | `大小` | XS／S／M／L／XL（〈大小〉） |
 | `內迴圈` | `## Testing Decisions` 的測試分層 |
 | 驗收條件 | 每條在起點 commit 上是紅的（〈驗收條件要能失敗〉）；講業務規則的那條行尾標 `← AC-N.M`，只有 FR 文字、沒有 AC 例子的標 `← FR-N` |
 | `**驗證**` | 場景命令（tag 運算式由 `涵蓋場景` 組成）與閘門命令，都從 `## Commands` 抄（〈驗證〉） |
 
-1. CHECK `## API 契約` 是 OpenAPI 片段、而這張票有 `**契約**` → 驗收條件照抄
-   `- [ ] 搬進 api/openapi.yaml 的 operation 與 plan.md 的片段一致`；程式碼層契約（沒有 HTTP 對外介面）不加這一條。
+1. CHECK 有 `contracts/api.yaml`、而這張票有 `**契約**` → 驗收條件照抄
+   `- [ ] 搬進 api/openapi.yaml 的 operation 與 contracts/api.yaml 一致`；程式碼層契約（沒有 HTTP 對外介面）不加這一條。
 2. CHECK 大小。MUST NOT: 交出 L 或 XL 的票——回 Step 3 再拆。agent 在 S 與 M 做得最好；L 以上的訊號（一個全新
    session 做不完、驗收條件三條寫不完、碰到兩個互不相干的子系統、標題裡有「和」）見〈大小〉。
 3. CHECK 漏列的接合點：會長大的介面連同它的測試 stub、依賴檔、migration 目錄與序號這幾類最常漏（清單見〈接合點與
@@ -350,7 +359,7 @@ IMPORTANT: **切太細是這一步最常見的失效**，而且不會自己被�
 
 addyosmani 的「不覆寫還有沒勾的計畫」：`tasks.md` 有人照著開工了，整份重寫等於丟掉一份只存在那裡的進度。
 
-`plan.md` 已經存在時照新的 `spec.md` 改，不另開一份——〈設計〉第 2 步 DELEGATE `formulation` 照它的〈再跑〉改 `.feature`；票切出去之後改了 seam、介面、schema、聚合、API 契約，
+`plan.md` 已經存在時照新的 `spec.md` 改，不另開一份——〈設計〉第 2、3 步照新的規格改 `contracts/`，第 6 步 DELEGATE `formulation` 照它的〈再跑〉改 `.feature`；票切出去之後改了 seam、介面、schema、聚合、API 契約，
 記進 `## Further Notes` 的「技術決定的修訂」。
 
 `tasks.md` 已經存在時（還是 2026-11-16 以前的 `tasks/` 目錄時，先併成一份：照 `index.md` 的順序把每張票檔的內容放進
@@ -366,7 +375,7 @@ addyosmani 的「不覆寫還有沒勾的計畫」：`tasks.md` 有人照著開�
 - 票節 `#### 缺口` 裡 `implement` 記下的洞：屬於設計的，這一輪在設計裡補上、記進 `## Further Notes` 的「技術決定的修訂」；
   屬於需求的，進 `plan.md` 的 `## 缺口` 交回 `spec`。兩種都在票節那一條後面標「→ 已記入 plan.md」
 - 只重切：`spec.md` 與 `.feature` 在 `plan.md` 的日期之後都沒改，新的輸入只有 `tasks.md` 的 `#### 缺口` 列 → 跳過〈設計〉的
-  seam ASK、`formulation` 與 API 兩個 DELEGATE、Step 5 的並行 ASK（記下的回答照舊成立），屬於設計的列當場補上，從 Step 3 開始
+  seam ASK、`data-models`、API 與 `formulation` 三個 DELEGATE、Step 5 的並行 ASK（記下的回答照舊成立），屬於設計的列當場補上，從 Step 3 開始
 - 喚醒或修補之後：舊票 `#### 缺口` 裡已經被 `spec.md` `## Open Questions` 新題回答的列（判準：那一題的答案正是那一列在等的），
   在列尾標「→ 已回答 Q-<n>」，交給新票做；不標，下一個讀缺口的人會再猜一次
 
@@ -385,7 +394,7 @@ MUST NOT: 在這一步新增、刪除或改寫任何 FR、AC、story、範圍；
 | **技術選擇** | 哪個 library、欄位叫什麼 | `## Further Notes` 的「留給 IMPLEMENT 的技術選擇」 |
 | **執行上的選擇** | 某個檢查要不要加 | 留給 IMPLEMENT 決定 |
 | **場景驗不到** | 〈設計〉第 10 步找到的 | 換說法看得到 → 再 DELEGATE `formulation`；怎麼換都看不到 → `## 缺口` 交回 `spec`（換驗法） |
-| **`.feature` 的覆蓋缺口** | 〈設計〉第 2 步 `formulation` 回報的：`spec.md` 漏了例子、規則與例子打架 | `## 缺口`，交回 `spec` |
+| **`.feature` 的覆蓋缺口** | 〈設計〉第 6 步 `formulation` 回報的：`spec.md` 漏了例子、規則與例子打架 | `## 缺口`，交回 `spec` |
 | **三份設計對不上、依賴圖切不出票** | 表屬於兩個聚合、不變條件沒人守、operation 改兩個聚合；照圖排會把一條行為拆成兩半 | 錯在設計 → 不進 `## 缺口`：這一步當場改掉錯的那一份，記進 `## Further Notes` 的「技術決定的修訂」；錯在需求 → `## 缺口` 交回 `spec` |
 | **需求的洞** | 某條規則在某個情況下該怎麼做，沒人說過；兩條 FR 對同一個介面假設不一樣 | `## 缺口`，告訴使用者跑 `spec`；它開成補問題、交給 `discovery` 問 |
 
@@ -407,11 +416,13 @@ MUST NOT: 在這一步新增、刪除或改寫任何 FR、AC、story、範圍；
 
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
-| `specs/ongoing/<date>-<feature>/plan.md` | 設計、Step 2–5、WRITE（`## Overview` 最後寫；Step 3 兩道關沒過時提早寫） | `references/plan-format.md`（整份節序）；技術決定七節 `references/tech-format.md`；三份設計與 `## 依賴圖` `references/design-format.md` |
+| `specs/ongoing/<date>-<feature>/plan.md` | 設計、Step 2–5、WRITE（`## Overview` 最後寫；Step 3 兩道關沒過時提早寫） | `references/plan-format.md`（整份節序）；技術決定七節 `references/tech-format.md`；`## API 契約` 與 `## 依賴圖` `references/design-format.md` |
+| `specs/ongoing/<date>-<feature>/contracts/api.yaml` | 設計第 3 步（有 HTTP 對外介面時） | `references/design-format.md` |
+| `specs/ongoing/<date>-<feature>/contracts/database.dbml` | 設計第 2 步，由 DELEGATE 的 `data-models` 寫 | `../data-models/references/data-format.md` |
 | `specs/ongoing/<date>-<feature>/tasks.md` | WRITE（〈ASK 切法〉點頭後） | `references/tasks-format.md`：開頭三行（來源、哪幾張可以同時開始）、一波一節、一張票一個票節（`00` 前置整理有才寫） |
-| `features/*.feature` | 設計第 2、10 步，由 DELEGATE 的 `formulation` 寫 | `../formulation/SKILL.md` |
+| `features/*.feature` | 設計第 6、7、10 步，由 DELEGATE 的 `formulation` 寫 | `../formulation/SKILL.md` |
 
-MUST: 只寫入 `specs/ongoing/<date>-<feature>/plan.md` 與 `tasks.md`，**不修改專案既有的任何檔案**，包括 `spec.md` 與 `api/openapi.yaml`。例外兩個：
+MUST: 只寫入 `specs/ongoing/<date>-<feature>/` 的 `plan.md`、`contracts/` 與 `tasks.md`，**不修改專案既有的任何檔案**，包括 `spec.md` 與 `api/openapi.yaml`。例外兩個：
 `features/*.feature` 由〈設計〉DELEGATE 的 `formulation` 照它自己的規則寫；併舊的 `tasks/` 目錄時 `git rm -r tasks/`，單獨一個 commit（〈再跑〉）。
 
 ## Verification
@@ -419,14 +430,14 @@ MUST: 只寫入 `specs/ongoing/<date>-<feature>/plan.md` 與 `tasks.md`，**不�
 交回前逐項確認；任何一項答「否」就不交——修好，或在回報裡明說哪一項沒過：
 
 - [ ] `spec.md`、`api/openapi.yaml` 與任何程式碼沒有新增、刪除或改寫；`.feature` 只經 `formulation` 寫或改
-- [ ] `.feature` 在三份設計之前寫好，場景裡沒有 endpoint、表名、欄位；`formulation` 回報的覆蓋缺口進了 `## 缺口`
+- [ ] `.feature` 由 `formulation` 只看 `spec.md` 與 seam 寫成，grep 過場景裡沒有 `contracts/` 的表名、欄位、路徑、`operationId` 與狀態碼；覆蓋缺口進了 `## 缺口`
 - [ ] seam 攤給使用者確認過，回覆記在回報裡；談 seam 時發現的需求洞進了 `## 缺口`，沒有順口問掉
 - [ ] 三份設計並排對過；錯在設計的當場改了、記進 `## Further Notes`；錯在需求的進了 `## 缺口` 交回 `spec`；API 契約每個 operation 指得出 AC
 - [ ] 技術決定七節都在（空的寫了為什麼空），`## Implementation Decisions` 裡沒有 API 契約與 schema；每條行尾有來源，每條 `← 推論` 同時列在 `## Further Notes`
 - [ ] 每個場景都對照過 seam；有要回 `spec` 的 `## 缺口` 時沒有切票
 - [ ] `## 依賴圖` 的節點是模組與契約；`## Risks` 每條指得出從哪條規則長出來、標了影響程度
 - [ ] 每張票答得出能 demo 什麼；每張票每一欄都在（沒有就「無」），模組照抄、沒有檔案路徑，接合點是路徑加種類；沒有 L 與 XL
-- [ ] `## API 契約` 是 OpenAPI 片段時，有契約的票驗收條件裡有「搬進 api/openapi.yaml 的 operation 與 plan.md 的片段一致」；程式碼層契約的票沒有這一條
+- [ ] 有 `contracts/api.yaml` 時，有契約的票驗收條件裡有「搬進 api/openapi.yaml 的 operation 與 contracts/api.yaml 一致」；程式碼層契約的票沒有這一條
 - [ ] 每張票的 `**驗證**` 有閘門命令；有 `涵蓋場景` 的票另有場景命令，tag 運算式跟 `涵蓋場景` 一一對應
 - [ ] 指著票裡的任何一句話，說得出它來自哪條 FR、`plan.md` 的哪一個技術決定、或哪個 `@example-N.M`
 - [ ] `## Risks` 影響程度「高」的票，在 `Blocked by` 允許的範圍內排在前面
@@ -440,8 +451,8 @@ MUST: 只寫入 `specs/ongoing/<date>-<feature>/plan.md` 與 `tasks.md`，**不�
 告訴對方：
 
 1. **seam 是哪一層**、是確認 `## Open Questions` 裡問過的還是推的、使用者確認了沒
-2. **三份設計**：幾個聚合（新增／改動）、幾張表、幾個 operation，`## API 契約` 是 OpenAPI 片段還是程式碼層契約；並排時對不上幾處、其中幾處當場改了設計、幾處交回 `spec`
-3. `formulation` 寫了幾個 `.feature`、幾個場景、覆蓋表有沒有缺口；動哪些模組、幾個決定標了 `推論`；幾個場景 seam 驗不到、幾個請 `formulation` 換了說法、幾個交回 `spec`
+2. **三份設計**：幾個聚合（新增／改動）、幾張表、幾個 operation，有沒有 `contracts/api.yaml`（還是程式碼層契約）；並排時對不上幾處、其中幾處當場改了設計、幾處交回 `spec`
+3. `formulation` 寫了幾個 `.feature`、幾個場景、覆蓋表有沒有缺口、幾個場景因為滲進設計請它改寫；動哪些模組、幾個決定標了 `推論`；幾個場景 seam 驗不到、幾個請 `formulation` 換了說法、幾個交回 `spec`
 4. 幾條風險、幾條影響程度「高」
 5. 幾張票、第一張是哪一張（以及**為什麼是它**）、有沒有前置整理；幾個檢查點
 6. 要不要並行；要的話哪幾張可以同時開始、哪幾張邏輯上獨立卻因為 `爭用` 或新建的東西排成先後

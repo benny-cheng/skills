@@ -18,7 +18,7 @@ disable-model-invocation: true
 | | |
 | --- | --- |
 | **職責** | 把一個做完的 feature 併進專案的真實來源：`docs/` 四份現況檔照它增修，再把它的目錄搬進 `specs/sleeping/` |
-| **讀** | `specs/ongoing/<date>-<feature>/` 的 `spec.md`（`## Domain Concepts` 的 `### 詞彙`）、`plan.md`（技術決定、`## Domain Model`、`## Database Schema`）、`tasks.md`（全部勾完）、涵蓋的 `.feature`（`@review`）、`docs/` 既有的四份檔 |
+| **讀** | `specs/ongoing/<date>-<feature>/` 的 `spec.md`（`## Domain Concepts` 的 `### 詞彙`）、`plan.md`（技術決定、`## Domain Model`、`## Database Schema` 的變更摘要）、`contracts/database.dbml`、`tasks.md`（全部勾完）、涵蓋的 `.feature`（`@review`）、`docs/` 既有的四份檔 |
 | **寫** | `docs/CONTEXT.md`（只追加）；`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`docs/TECH.md` 裡 ai-bdd 維護的區塊；`git mv` 這個 feature 的目錄到 `specs/sleeping/` |
 | **上游** | `implement`（讓最後一張票完成的那次合回之後） |
 | **下游** | 無；要修正時由 `spec` 喚醒，搬回 `specs/ongoing/` |
@@ -38,7 +38,7 @@ disable-model-invocation: true
 | --- | --- |
 | 還有票沒勾完、或某個 `.feature` 還是 `@wip`／`@ready` | `implement` 把票做完 |
 | 要改詞彙 | `spec`（寫在 `spec.md` 的 `## Domain Concepts`；做完時由本 skill 追加進 `docs/CONTEXT.md`） |
-| 要改聚合或資料表 | `plan`（寫在 `plan.md` 的 `## Domain Model`／`## Database Schema`） |
+| 要改聚合或資料表 | `plan`（由 `data-models` 寫在 `plan.md` 的 `## Domain Model` 與 `contracts/database.dbml`） |
 | 要修正一個已經在 `specs/sleeping/` 的 feature | `spec`（先問要不要喚醒） |
 | 要判斷實作是不是真的滿足規格 | REVIEW／VERIFY（未實作） |
 
@@ -46,7 +46,7 @@ disable-model-invocation: true
 
 - `references/docs-format.md` — `docs/` 四份檔的骨架、區塊標記、修訂紀錄。**改 `docs/` 之前先讀**
 - `references/domain-model-format.md` — `docs/DOMAIN-MODEL.md` 與 `plan.md` `## Domain Model` 共用的骨架
-- `../plan/references/design-format.md` — `plan.md` 的 `## Domain Model`、`## Database Schema` 長什麼樣
+- `../data-models/references/data-format.md` — `plan.md` 的 `## Domain Model`、`## Database Schema` 與 `contracts/database.dbml` 長什麼樣
 - `../plan/references/tech-format.md` — `plan.md` 技術決定各節的格式，`docs/TECH.md` 照它
 
 ## 前置確認（Ask user）
@@ -85,7 +85,7 @@ Check if: 舊格式——`plan.md` 沒有 `## Domain Model`，或 `spec.md` 還�
 | --- | --- | --- |
 | `CONTEXT.md` | `spec.md` `## Domain Concepts` 的 `### 詞彙` | 新的詞追加在表尾；已經有、定義一樣的不動；已經有、定義不同的**停**——`spec` 第 4 步該擋下它，到這裡代表漏了 |
 | `DOMAIN-MODEL.md` | `plan.md` `## Domain Model` | 新的聚合加進去；改了既有聚合的，照那個聚合的「原本是什麼、為什麼改」記修訂紀錄 |
-| `DATABASE-SCHEMA.md` | `plan.md` `## Database Schema` | 新表加區塊；改了既有表的，照新的寫。拿掉 `守住哪條不變條件` 那一欄與表名底下「屬於 <聚合> 聚合」那一行（聚合歸屬只記在 `DOMAIN-MODEL.md`），`來源` 前面加 `<date>-<feature>` |
+| `DATABASE-SCHEMA.md` | `contracts/database.dbml`，與 `plan.md` `## Database Schema` 的變更摘要 | 新表加區塊；修改的表照 DBML 裡改完的樣子重寫那個區塊；刪除的表拿掉區塊。三種都照摘要表的「原本是什麼、為什麼改」記修訂紀錄。搬進去時拿掉欄位 `note` 的 `守住：` 與表 `Note` 裡的聚合與變更（聚合歸屬只記在 `DOMAIN-MODEL.md`），`來源` 前面加 `<date>-<feature>` |
 | `TECH.md` | `plan.md` `## Tech Stack` 到 `## Boundaries` | 只改跟現況不一樣的條目——多數 feature 這五節跟 `TECH.md` 一字不差，那就不動。`## Commands` 的 `替代閘門（本環境）` 不寫進去：它是那次環境的變通，不是專案的現況 |
 
 把要改的條目先攤成一張表（檔、區塊、原本、改成、來源），再動手。
@@ -150,7 +150,7 @@ MUST NOT: 寫 `docs/` 底下這四份以外的任何檔，或改 `specs/` 底下
 - [ ] commit 標題是 `docs: archive <date>-<feature>`
 - [ ] feature 目錄是 `git mv` 搬的，目錄裡的檔一個字都沒改；`docs/` 的改動與搬家在同一個 commit
 - [ ] 沒有改程式碼、`spec.md`、`plan.md`、票節或 `.feature`
-- [ ] `DOMAIN-MODEL.md` 照 `plan.md` `## Domain Model`、`DATABASE-SCHEMA.md` 照 `## Database Schema`（拿掉了 `守住哪條不變條件` 欄與「屬於 <聚合> 聚合」那一行）；
+- [ ] `DOMAIN-MODEL.md` 照 `plan.md` `## Domain Model`、`DATABASE-SCHEMA.md` 照 `contracts/database.dbml` 與變更摘要（拿掉了 `守住：` 與表 `Note` 裡的聚合與變更）；
   遇到舊格式（`plan.md` 沒有 `## Domain Model`、`spec.md` 有 `## Domain Model` 或 `### 聚合與不變條件`）停下請使用者重跑 `/plan`
 
 ## 完成後

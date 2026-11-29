@@ -4,7 +4,7 @@
 
 技術決定接在 `## Overview` 之後、`## Domain Model` 之前，七節，順序固定（整份的順序見
 `plan-format.md`）。它回答「用什麼做、怎麼驗」；要做成什麼在 `spec.md`，聚合、表、API 契約在三份設計
-（`design-format.md`），怎麼排、哪裡危險、能不能並行在 `plan.md` 的執行計畫。
+（`../../data-models/references/data-format.md`、`design-format.md`，表與 OpenAPI 本身在 `contracts/`），怎麼排、哪裡危險、能不能並行在 `plan.md` 的執行計畫。
 
 ```markdown
 ## Tech Stack
@@ -234,7 +234,8 @@ MUST NOT: 把 `spec.md` `### Non-Goals` 裡「不做」的能力搬進 `絕對�
 - **架構決定**：分層、交易邊界、同步或事件驅動 ← <標記>
 - **互動**：跨模組的呼叫順序 ← <標記>
 
-API 契約、schema、聚合不寫在這裡——它們各自是一節，`## API 契約`、`## Database Schema`、`## Domain Model`，見 `design-format.md`。
+API 契約、schema、聚合不寫在這裡——它們各自是一節，`## API 契約`、`## Database Schema`、`## Domain Model`，見 `design-format.md` 與
+`../../data-models/references/data-format.md`。
 
 MUST NOT: 在這一節寫具體檔案路徑與程式碼片段——它們過期得比什麼都快。`plan.md` 的
 `## Parallel Work` 接合點是例外：合回時要對著檔案解衝突，那裡必須寫路徑。

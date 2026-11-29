@@ -17,13 +17,14 @@ The plugin's subject is a six-step pipeline:
 
 (brainstorming → to spec → to plan → implement → review → verify.) Only the first four
 steps exist as skills; REVIEW and VERIFY are planned. PLAN is served by one skill, `plan`
-(following addyosmani's planning flow: collect; design — the seam, then the `.feature` files delegated to
-`formulation` (business language only, before any design), then Domain Model, Database Schema and the API
-contract side by side, the contract delegated to `api-and-interface-design`, plus the technical
-decisions with the seam confirmed by the user; dependency graph; vertical slices; write the tasks;
+(following addyosmani's planning flow: collect; design — the seam, then Domain Model and Database Schema
+delegated to `data-models` (tables as `contracts/database.dbml`), then the API contract delegated to
+`api-and-interface-design` (`contracts/api.yaml`), the three checked side by side, then the `.feature` files
+delegated to `formulation` (given only `spec.md` and the seam, then grepped for leaked table and operation names),
+plus the technical decisions with the seam confirmed by the user; dependency graph; vertical slices; write the tasks;
 order and checkpoints; `plan.md` is written during the steps, and only `tasks.md` waits for the user's nod
 on the slicing — one section per ticket, so tickets can run in parallel — and STOPs for
-`/implement <ticket>`). IMPLEMENT is served by
+`/implement <ticket>`); `data-models` can also be run alone, advice only. IMPLEMENT is served by
 `implement` (one ticket end to end: test layer red first, gate, merge-back) and `behavior-driven-development`
 (green and refactor, delegated by `implement`; `disable-model-invocation`, so only
 that delegation or a manual `/behavior-driven-development` runs it). When all of a feature's tickets are merged,
@@ -128,9 +129,10 @@ Each step reads what the previous step actually emitted: DISCOVERY writes only a
 append-only interview log `interview-log.md` (原文, sessions with stakeholders and rough stories,
 one `### Q-<n>` per question, confirmed decisions, open items — no rules, no `spec.md`), SPEC is the
 only writer of `spec.md` (copies 原文 verbatim, curates the log's questions into `## Open Questions`
-under the same numbers, writes what to build up to `已對焦`) and the `.feature` files, PLAN writes
-`plan.md` (system interfaces, technical decisions, the three designs, then the execution plan) from `spec.md` and the `.feature`
-files, then `tasks.md` (one section per ticket, in dependency order) from both, REVIEW audits the
+under the same numbers, writes what to build up to `已對焦`), PLAN writes
+`plan.md` (technical decisions, the three designs, then the execution plan), `contracts/database.dbml`
+and `contracts/api.yaml` (only what this feature adds or changes) and the `.feature` files from `spec.md`,
+then `tasks.md` (one section per ticket, in dependency order) from both, REVIEW audits the
 whole chain.
 
 ```
@@ -162,16 +164,16 @@ Each of the first three steps holds because it runs in one main working mode:
   defect**, and a `← Q-<n>` must name an answered row in `## Open Questions` — `check_spec.py`
   check 14 rejects both. No skill calls the next step: every step is a user-typed `/<skill>`; a skill
   may only DELEGATE helpers inside its own step.
-- **PLAN** owns the `.feature` files (delegated to `formulation` right after the seam, before any
-  design, so scenarios stay in business language), the technical decisions (seam, modules, test levels), the three designs
-  (Domain Model with aggregates and invariants, Database Schema, API contract as an OpenAPI
-  fragment — aggregates live in `plan.md`, not `spec.md`, whose `## Domain Concepts` holds only
-  the glossary) and the execution plan (risks, parallel work, join points) — `plan` **does not change
+- **PLAN** owns the technical decisions (seam, modules, test levels), the three designs
+  (Domain Model with aggregates and invariants in `plan.md`; tables in `contracts/database.dbml`, via `data-models`;
+  the API contract in `contracts/api.yaml`, via `api-and-interface-design` — aggregates live in `plan.md`, not
+  `spec.md`, whose `## Domain Concepts` holds only the glossary), the `.feature` files (delegated to `formulation`
+  after the designs but given only `spec.md` and the seam, so scenarios stay in business language) and the execution plan (risks, parallel work, join points) — `plan` **does not change
   `spec.md`, and touches `.feature` files only through `formulation`**; the seam is the one thing confirmed with the user,
   technical lines may be `← 推論` or `← 專案 <path>`, and holes go to `## 缺口` and back to
   `spec` (a scenario not observable at the seam is first re-delegated to `formulation` for a rewording). `plan` also
   slices tracer bullets into `tasks.md`; a rerun redoes only tickets not yet started. `implement` writes only its own ticket's section of `tasks.md`, never `plan.md` or
-  another ticket's section (it copies its operations from `plan.md`'s API contract into `api/openapi.yaml` unchanged) — that is what lets tickets run in parallel. A ticket done in a worktree
+  another ticket's section (it copies its operations from `contracts/api.yaml` into `api/openapi.yaml` unchanged, and writes migrations from `contracts/database.dbml`) — that is what lets tickets run in parallel. A ticket done in a worktree
   is merged back by the session that did it: generated files are regenerated, append-only
   conflicts are unioned, and the gate re-runs on the merged code.
 
@@ -211,7 +213,7 @@ the `/version` walking skeleton is the sole implemented slice and carries no dom
   English.** Commits follow conventional-commit titles with a `WHAT:` / `WHY:` / `HOW:` body.
   Scopes seen in history: `lab`, `bdd-spec`, `bdd-clarify`.
 - Documentation artifacts the skills produce go to the consuming repo's
-  `specs/ongoing/<date>-<feature>/` (`spec.md`, `splitting.md`, `acceptance/*.feature`, `plan.md`, `tasks.md`), one directory that can be deleted whole. When all its
+  `specs/ongoing/<date>-<feature>/` (`spec.md`, `splitting.md`, `acceptance/*.feature`, `plan.md`, `contracts/database.dbml`, `contracts/api.yaml`, `tasks.md`), one directory that can be deleted whole. When all its
   tickets are merged, `archive` `git mv`s that directory to `specs/sleeping/`; `discovery`
   moves it back to `ongoing/` (only when the user says so) to correct it. Exceptions:
   executable `.feature` files stay where the runner expects them (`features/` for

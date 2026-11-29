@@ -38,7 +38,7 @@ DISCOVERY  →  SPEC  →  PLAN  →  IMPLEMENT  →  REVIEW  →  VERIFY
 
 **帶 BDD 的那三格不等於 BDD。** DISCOVERY 的開場在對 `## 原文` 掃隱含假設——這件事
 本身不是 Discovery，卻是 Discovery（把需求逼成規則與例子）真正要用的輸入；SPEC 把問答寫成 `spec.md`、判就緒，BDD 的 Formulation（`formulation` 產的 `.feature`）
-則挪到 PLAN 開頭。只有 IMPLEMENT 跟
+則挪到 PLAN 裡、三份設計之後。只有 IMPLEMENT 跟
 Automation 重合，因為 Automation 的產物本來就是程式碼而不是膠水層（見
 [bdd.md](./bdd.md) §③）。BDD 的覆蓋也不連續：**PLAN 是夾在中間的洞**。
 
@@ -46,7 +46,7 @@ Automation 重合，因為 Automation 的產物本來就是程式碼而不是膠
 | --- | --- | --- |
 | **DISCOVERY** | brainstorming：開場把需求方的話逐字收進訪談紀錄 `interview-log.md` 的 `## 原文`、粗切 story（不是 BDD，BDD 假設 story 已經存在）＋對 `## 原文` 掃隱含假設（不是 BDD）＋把每則 story 一題一題問到規則與例子都有人答過（BDD 的 Discovery）。**只記問答，不寫規則、不寫 `spec.md`**——每個答案記原話與誰答的，最後要需求方對意圖陳述說 yes。需求進來時是模糊的，而 agent 對模糊的預設反應是猜 | Discovery ＋ 額外 |
 | **SPEC** | to spec：讀訪談紀錄寫 `spec.md`——原文照抄、問答整理成 `## Open Questions`（題號不變），再寫成規則（FR／AC 每一條行尾指回 `## 原文` 或 `## Open Questions` 的已答題，`spec`）＋業務語意的驗收旅程（`acceptance/*.feature`，不執行，`spec-by-example`）＋流程與四色卡診斷（`feature-mapping`、`example-mapping`）＋就緒判定（`example-mapping`） | 額外 |
-| **PLAN** | to plan：可執行規格（BDD 的 Formulation，`plan` 定了 seam 之後委派 `formulation`，排在設計之前）＋設計（Domain Model／Database Schema／API 契約）＋執行計畫（依賴、風險、順序、要不要並行、接合點）＋把工作切到一個 fresh session 做得完，並宣告誰卡誰、誰能同時做（`plan` 一個 skill 寫 `plan.md` 與 `tasks.md`） | Formulation；其餘**無**——BDD 明確沒有排序指引 |
+| **PLAN** | to plan：設計（Domain Model／Database Schema 委派 `data-models`、API 契約委派 `api-and-interface-design`，寫成 `contracts/`）＋可執行規格（BDD 的 Formulation，三份設計之後委派 `formulation`，只交 `spec.md` 與 seam）＋執行計畫（依賴、風險、順序、要不要並行、接合點）＋把工作切到一個 fresh session 做得完，並宣告誰卡誰、誰能同時做（`plan` 一個 skill 寫 `plan.md` 與 `tasks.md`） | Formulation；其餘**無**——BDD 明確沒有排序指引 |
 | **IMPLEMENT** | 用外迴圈驅動內迴圈，把行為做出來；一張票一個 session，做完把 `.feature` 翻到 `@review`（`implement`） | Automation |
 | **REVIEW** | 這變更真的滿足它宣稱的情境嗎？鏈斷了嗎？全新的 reviewer 對照 `spec.md`／`.feature` 審整批 | **無**——治理不在三個實踐裡 |
 | **VERIFY** | 最後一次驗證：閘門、全部情境、鏈稽核都有輸出當證據才算交付；紅的是 bug 還是規格過期？ | Automation 之後的持續活動 |
@@ -58,6 +58,28 @@ REVIEW 排在 VERIFY 前面：review 抓到的修完，最後一次驗證才算�
 PLAN 的技術設計與切票、REVIEW、VERIFY 的交付證據）都不是補丁。** 它們回答的是「協作對象
 會失憶」帶來的問題，而 BDD 從來沒有那個問題要解。
 
+### 用 SDD 的眼光看同一條流程
+
+換成 SDD 的說法（[sdd.md](./sdd.md)），這條流程可以讀成六個階段。這是本專案自己的切法，不是
+Spec Kit、Kiro 或 Tessl 的定義：
+
+| SDD 階段 | 本專案的 skill | 產物 |
+| --- | --- | --- |
+| 1. 需求定義 | `discovery` → `spec`（`feature-mapping`、`example-mapping`、`spec-by-example` 輔助） | `interview-log.md`、`spec.md` |
+| 2. 結構設計 | `plan`：seam、Domain Model（委派 `data-models`）、技術決定 | `plan.md` |
+| 3. 接口契約 | `plan`：Database Schema（委派 `data-models`）、API 契約（委派 `api-and-interface-design`） | `contracts/database.dbml`、`contracts/api.yaml` |
+| 4. 任務拆解 | `plan`：依賴圖、垂直切片、排序 | `tasks.md` |
+| 5. 代碼生成 | `implement`（綠燈與重構委派 `behavior-driven-development`） | 程式碼、step definition、`api/openapi.yaml` |
+| 6. 驗證和交付 | REVIEW、VERIFY（未實作） | — |
+
+**2、3、4 由同一個 skill 指揮。** 切票要直接看依賴圖與三份設計，拆成三個使用者叫的步驟就多兩次交接，每次交接都是意圖
+可能流失的地方；所以 `plan` 在自己那一步裡委派 `data-models` 與 `api-and-interface-design`。契約只住在 `contracts/`，
+`implement` 照抄進 `api/openapi.yaml`、照 DBML 寫 migration；只想討論聚合、表或 API、不寫檔時，單獨叫
+`/data-models` 或 `/api-and-interface-design` 拿建議。
+
+SDD 的六階段裡沒有一格對應 BDD 的 Formulation：可執行的 `.feature` 由 `plan` 在第 3 階段之後委派
+`formulation` 寫，只交 `spec.md` 與 seam，所以場景只用業務語言。
+
 ---
 
 ## 三種模式，三條紀律
@@ -68,7 +90,7 @@ PLAN 的技術設計與切票、REVIEW、VERIFY 的交付證據）都不是補�
 | --- | --- | --- | --- |
 | **DISCOVERY**（`discovery`） | agent 問、需求方答（開場建檔那一回合是需求方說、agent 記） | 原文逐字、粗切 story、一次問一題、記答案原話與誰答的、意圖陳述 | 不寫 FR／AC、不寫 Gherkin、不設計、不自己填答案 |
 | **SPEC**（`spec`／`feature-mapping`／`example-mapping`／`spec-by-example`） | agent 寫、需求方審 | `interview-log.md` 的已答題 → `spec.md` 的 FR／AC（`待對焦`）→ 兩張圖的診斷 → `acceptance/` 驗收旅程 →（`已對焦`） | 不訪談、不寫技術決定，有洞就在 `## Open Questions` 開一題、狀態改回 `澄清中`、停 |
-| **PLAN**（`plan`） | agent 定與切、工程師確認 seam、審切法與計畫 | `spec.md` → seam → `.feature`（委派 `formulation`）→ 三份設計 → 技術決定 → 依賴、風險與接合點 → tracer bullet ＋ blocking edges | `plan` 不改 `spec.md`、只經 `formulation` 動 `.feature`，有洞記進 `## 缺口` 並交回 `spec` |
+| **PLAN**（`plan`） | agent 定與切、工程師確認 seam、審切法與計畫 | `spec.md` → seam → 三份設計（`contracts/`）→ `.feature`（委派 `formulation`）→ 技術決定 → 依賴、風險與接合點 → tracer bullet ＋ blocking edges | `plan` 不改 `spec.md`、只經 `formulation` 動 `.feature`，有洞記進 `## 缺口` 並交回 `spec` |
 
 三條互相支撐：SPEC 能「不訪談」是因為 DISCOVERY 把每個答案連原話記下來了；PLAN 能
 「不改需求」是因為 SPEC 寫下了需求方點過頭的規則；DISCOVERY 能只問不寫，是因為 SPEC
@@ -134,12 +156,13 @@ skill，等於要求同一次判斷既收斂**語意**（這句話夠不夠、�
 技術決定放在 PLAN（2026-11-18 起）。2026-11-15 曾照 mattpocock 的 to-spec 把技術設計搬進 `spec.md`，
 靠**順序**守界線：技術部分在需求方說「就緒」之後才寫。試跑之後需求方改回：「我這邊也覺得不應該有技術
 部分」。界線改靠**檔案**守：`spec.md` 只寫要做成什麼，需求方判就緒時整份都讀得懂；用什麼做、seam、
-契約、schema 寫在 `plan.md` 的前半。seam 仍是工程判斷，所以由 `plan` 攤給使用者確認。
+契約、schema 寫在 `plan.md` 的前半與 `contracts/`。seam 仍是工程判斷，所以由 `plan` 攤給使用者確認。
 
-Formulation 放在 PLAN 開頭（2026-11-22 起）：seam 之後、三份設計之前。`.feature` 只寫業務行為，endpoint、
-表名一個都不出現，所以設計還沒定也寫得出來；真正綁設計的是 step definition，那是 IMPLEMENT 的事。反過來
-先設計，同一個 context 裡已經有 operation 與表名，場景就會寫成「Then 回應 201」。API 契約反過來對著場景
-設計。三份設計做完，`plan` 再把每個場景對一次 seam，驗不到的 Then（設備端的退錢、畫面顯示）先請
+Formulation 放在 PLAN 裡、三份設計之後（2026-11-29 起；2026-11-22 到 11-29 曾排在設計之前）。設計直接從 FR／AC
+推，不需要先有場景；先定契約，順序就跟 SDD 的「需求 → 設計 → 契約 → 任務」一致。`.feature` 只寫業務行為，
+endpoint、表名一個都不出現；真正綁設計的是 step definition，那是 IMPLEMENT 的事。代價是同一個 context 裡已經有
+operation 與表名，場景很容易寫成「Then 回應 201」，所以有兩道擋：`plan` 委派時只交 `spec.md` 與 seam、不交設計；
+寫完拿 `contracts/` 的表名、欄位、路徑與 `operationId` grep 場景，有就請 `formulation` 改寫。之後 `plan` 再把每個場景對一次 seam，驗不到的 Then（設備端的退錢、畫面顯示）先請
 `formulation` 換說法，換不了才交回 `spec`——試跑時這類場景是一路寫到 PLAN 都沒人擋。
 
 **沒有任何 skill 呼叫下一步。** 每個 skill 都設了 `disable-model-invocation`，每一步由使用者打

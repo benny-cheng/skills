@@ -7,7 +7,7 @@
 每個 feature 只**增修**，不重寫。改了既有條目要寫「原本是什麼、為什麼改」。專案已經有這份檔時，
 只增修 `<!-- ai-bdd:begin … -->` 區塊（`docs-format.md`〈區塊標記〉）。
 
-`plan.md` 的 `## Domain Model` 用同一個骨架，標題降一級（`../../plan/references/design-format.md`〈Domain Model〉），
+`plan.md` 的 `## Domain Model` 用同一個骨架，標題降一級（`../../data-models/references/data-format.md`〈Domain Model〉），
 只寫這個 feature 新增或改動的聚合、沒有修訂紀錄。
 
 ```markdown
@@ -30,7 +30,7 @@
 | 一個使用者最多一筆進行中的訓練 | 2026-09-09-log-a-workout FR-1 | Workout 聚合 |
 
 `被誰保證` 只寫哪個聚合（或哪條跨聚合的規則）負責守住它，不寫怎麼守——資料庫索引、鎖這類做法是
-技術決定，寫在那個 feature 的 `plan.md` 的 `## Database Schema`（`守住哪條不變條件`）或技術決定，做完時併進 `docs/DATABASE-SCHEMA.md` 或 `docs/TECH.md`。
+技術決定，寫在那個 feature 的 `contracts/database.dbml`（欄位 `note` 的 `守住：`）或技術決定，做完時併進 `docs/DATABASE-SCHEMA.md` 或 `docs/TECH.md`。
 
 ## 跨聚合的規則
 

@@ -14,7 +14,7 @@
 | --- | --- |
 | DISCOVERY | `discovery` |
 | SPEC | `spec`、`feature-mapping`、`example-mapping`、`spec-by-example`、`story-splitting` |
-| PLAN | `plan`（定 seam，設計 Domain Model／Database Schema／API 契約，委派 `formulation` 寫 `.feature`，依賴圖、垂直切片成票、排序與 Checkpoint；寫 `plan.md`、`contracts/` 與 `tasks.md`）、`data-models`（由 `plan` 委派寫聚合與 `contracts/database.dbml`）、`api-and-interface-design`（由 `plan` 委派寫 API 契約）、`formulation`（由 `plan` 委派寫可執行 `.feature`） |
+| PLAN | `plan`（定 seam，設計 Domain Model／Database Schema／API 契約，委派 `formulation` 寫 `.feature`，依賴圖、垂直切片成票、排序與 Checkpoint；寫 `plan.md`、`contracts/` 與 `tasks.md`）、`data-models`（由 `plan` 委派寫聚合與 `contracts/database.dbml`）、`api-and-interface-design`（由 `plan` 委派寫 API 契約）、`formulation`（由 `plan` 委派寫可執行 `.feature` 與 `features/dsl.md`）、`gherkin-and-dsl`（由 `formulation` 委派檢查 `.feature` 與 DSL） |
 | IMPLEMENT | `implement`（一張票：測試層先紅、閘門、合回）、`behavior-driven-development`（由 `implement` 委派 green／refactor，模型不自動觸發）、`archive`（票全部合回後：寫回 `docs/` 現況、搬進 `specs/sleeping/`） |
 | REVIEW／VERIFY | 尚未實作 |
 
@@ -37,6 +37,7 @@
 | `spec.md`（`已對焦`） | `<feature>/` | `example-mapping`（只寫需求方的決定） | `plan`：寫三份設計，再委派 `formulation` 寫可執行 `.feature`、寫技術決定 |
 | `spec.md` `## Domain Concepts`（只有 `### 詞彙`；聚合與不變條件在 `plan.md`） | `<feature>/spec.md` | `spec`（第 4 步，先讀 `docs/CONTEXT.md`） | `spec-by-example`、`formulation`：用詞對齊；`data-models`：設計 Domain Model 的起點；`archive`：併進 `docs/CONTEXT.md` |
 | 可執行 `.feature`（`@ready`／`@draft`） | `features/` | `formulation`（由 `plan` 委派） | `plan`：每個 AC 的測試層級、每張票涵蓋哪些場景；`implement`：讓場景由紅變綠 |
+| `features/dsl.md`（步驟句型詞彙表：句型、參數、Data Table、預設值、業務語言的實作語意） | `features/` | `formulation`；`gherkin-and-dsl` 檢查 | `implement`：每支 step definition 照它命中的那一列寫，對到 `contracts/` |
 | `plan.md`（技術決定：Tech Stack、Commands、Project Structure、Code Style、Boundaries、Implementation／Testing Decisions；三份設計：Domain Model、Database Schema 與 API 契約的變更摘要；依賴圖、風險、要不要並行與接合點） | `<feature>/` | `plan`（seam 經使用者確認；有洞加進 `## 缺口`） | `plan`：讀三份設計切票、每張票列碰到的 operation 與表、抄模組、內迴圈、驗證命令，高風險排前面；`implement`：照著寫程式；`archive`：聚合併進 `docs/DOMAIN-MODEL.md`、技術現況併進 `docs/TECH.md` |
 | `contracts/database.dbml`（這次新增與修改的表，DBML） | `<feature>/contracts/` | `data-models`（由 `plan` 委派） | `api-and-interface-design`：對著表設計 API；`plan`：每張票列碰到的表；`implement`：照它寫 migration；`archive`：併進 `docs/DATABASE-SCHEMA.md` |
 | `contracts/api.yaml`（這次新增與改動的 operation，OpenAPI；沒有 HTTP 時不建） | `<feature>/contracts/` | `plan`（照 `api-and-interface-design` 交回的片段） | `plan`：每張票列碰到的 operation；`implement`：把票涵蓋的 operation 照抄進 `api/openapi.yaml` |
@@ -187,10 +188,23 @@
 
 1. 讀四樣東西，只做 `已對焦` 的 feature
 2. FR → `Rule:`、AC → `Example:`、編號 → tag；歸象限、看三種結果、取場景名
-3. 每個步驟套四種形狀之一
+3. 每個步驟套四種形狀之一，在 `features/dsl.md` 恰好對到一列
 4. 句子只差資料的例子收成 `Scenario Outline`
-5. 一則 story 一個 `.feature`
-6. 跑 `check_spec.py`、產覆蓋表
+5. 一則 story 一個 `.feature`，DSL 的新列一起寫
+6. 跑 `check_spec.py`、產覆蓋表，委派 `gherkin-and-dsl` 檢查
+
+#### `gherkin-and-dsl`
+
+**職責**：檢查 `.feature` 與 `features/dsl.md`：每個步驟恰好命中一列 DSL、Gherkin 只講業務、DSL 足以直接寫 step definition。做法借自 aixbdd 的 `gherkin-and-dsl` 與 `dsl-refine`
+
+- **上游**：`formulation`（第 6 步委派，當場修意思不變的）；也可單獨叫用，單獨時只回報
+- **下游**：回 `formulation`
+- **不做**：不改 `spec.md`、不改 tag、不新增或刪除 Example、不改規則的意思、不寫 step definition
+
+1. 認模式：流程內或單獨
+2. 跑 `check_dsl.py`
+3. 照 G1–G9 判：Rule 原子、一個 When、不露技術、句型共用看意思、Data Table、參數寫法、Then 驗權威狀態、DSL 五欄、不過度抽象
+4. 流程內修、單獨回報
 
 ### IMPLEMENT
 
@@ -318,6 +332,7 @@ ai-bdd/
 │   ├── example-mapping/
 │   ├── spec-by-example/
 │   ├── formulation/
+│   ├── gherkin-and-dsl/
 │   ├── story-splitting/
 │   ├── plan/
 │   ├── data-models/

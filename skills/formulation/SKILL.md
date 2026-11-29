@@ -2,8 +2,8 @@
 name: formulation
 description: >
   把已對焦的 `spec.md` 翻成可執行的 Gherkin `.feature`——FR 變成 `Rule:` 區塊、
-  AC 變成 `Example:`、編號變成 tag 帶下去，步驟套一組封閉文法讓 step definition
-  能重用，最後跑一次雙向覆蓋稽核。不訪談、不發明例子、不改 `spec.md`。
+  AC 變成 `Example:`、編號變成 tag 帶下去，步驟套一組封閉文法、每個步驟在 `features/dsl.md` 恰好對到一列，
+  最後跑一次雙向覆蓋稽核、DELEGATE `gherkin-and-dsl` 檢查。不訪談、不發明例子、不改 `spec.md`。
   BDD 三實踐裡的 Formulation；由 `plan` 在設計完資料模型與 API 契約之後委派，只交 `spec.md` 與 seam。
   觸發詞：「寫成 feature 檔」「轉成 Gherkin」「產出驗收情境」「把例子寫成場景」
   「寫 .feature」「產生驗收測試規格」「這些規則的 scenario 長怎樣」「跟 PM 對答案」。
@@ -17,9 +17,9 @@ disable-model-invocation: true
 
 | | |
 | --- | --- |
-| **職責** | 把已對焦的 `spec.md` 翻成 Gherkin `.feature`：FR 變 `Rule:`、AC 變 `Example:`、編號變 tag，步驟套一組封閉文法 |
-| **讀** | `specs/ongoing/<date>-<feature>/spec.md`（`已對焦`）、`docs/CONTEXT.md`（有的話）、既有的 `.feature`、`specs/ongoing/<date>-<feature>/acceptance/*.feature`（只取用語） |
-| **寫** | `features/<story-slug>.feature`（測試框架已有位置就跟隨）；覆蓋表只回報、不落地 |
+| **職責** | 把已對焦的 `spec.md` 翻成 Gherkin `.feature`：FR 變 `Rule:`、AC 變 `Example:`、編號變 tag，步驟套一組封閉文法、每句在 DSL 詞彙表裡有一列 |
+| **讀** | `specs/ongoing/<date>-<feature>/spec.md`（`已對焦`）、`docs/CONTEXT.md`（有的話）、既有的 `.feature` 與 `features/dsl.md`、`specs/ongoing/<date>-<feature>/acceptance/*.feature`（只取用語） |
+| **寫** | `features/<story-slug>.feature`（測試框架已有位置就跟隨）、`features/dsl.md`；覆蓋表只回報、不落地 |
 | **上游** | `plan`（〈設計〉三份設計之後 DELEGATE；也可以使用者單獨叫 `/formulation`） |
 | **下游** | 回 `plan`，它接著檢查場景裡有沒有滲進表名與 operation、定技術決定；覆蓋缺口由 `plan` 記進 `## 缺口` 交回 `spec` |
 | **不做** | 不訪談、不發明例子、不寫 `spec.md`、不寫 step definition、不讀 `plan.md` |
@@ -44,7 +44,7 @@ disable-model-invocation: true
 | 要決定 seam（情境跑在哪一層測試） | `plan` |
 | 要定詞彙或切 story | `spec`（詞彙寫在 `spec.md` 的 `## Domain Concepts`；切 story 用 `story-splitting`） |
 | 要決定實作順序、切票 | `plan` |
-| 要稽核既有 `.feature` 寫得好不好 | 目前沒有 skill 接手（`spec-review` 未實作，見 `PLAN.md`）；在那之前跑本 skill 的 `scripts/check_spec.py`（十八項裡五項稽核 `.feature`），對照 `examples/anti-patterns.md` |
+| 要稽核既有 `.feature` 寫得好不好、步驟對不對得到 DSL | `gherkin-and-dsl`（單獨叫用只回報）；`.feature` 與 `spec.md` 的覆蓋仍跑本 skill 的 `scripts/check_spec.py` |
 
 產出是 `.feature`，**不是** `spec.md`、`plan.md`、`openapi.yaml`、migration 或任何可執行的檔案。
 
@@ -58,6 +58,8 @@ disable-model-invocation: true
 | `references/state-tags.md` | 狀態 tag 的完整詞彙表 |
 | `references/coverage-report.md` | 覆蓋表的格式 |
 | `references/artifact-location.md` | `.feature` 該放哪裡 |
+| `../gherkin-and-dsl/references/dsl-format.md` | `features/dsl.md` 的骨架、五欄、實作語意怎麼只用業務語言寫；第 3 步加一列之前 |
+| `../gherkin-and-dsl/SKILL.md` | 第 6 步 DELEGATE，檢查 `.feature` 與 DSL |
 | `examples/anti-patterns.md` | 寫完自檢；或樣板數看起來不對 |
 | `scripts/check_spec.py` | 稽核 `spec.md` 自己的形狀；有 `.feature` 之後再加上兩者的一致性 |
 
@@ -97,20 +99,20 @@ NEVER: `spec.md` 不存在、或狀態不是 `已對焦` 時，憑需求描述�
 | --- | --- | --- |
 | 1 | 讀四樣東西，只做 `已對焦` 的 feature | 不問 |
 | 2 | FR → `Rule:`、AC → `Example:`、編號 → tag；歸象限、看三種結果、取場景名 | 不問；規則與例子打架時回報 |
-| 3 | 每個步驟套四種形狀之一 | 不問 |
+| 3 | 每個步驟套四種形狀之一，在 `features/dsl.md` 對到一列 | 不問 |
 | 4 | 句子只差資料的例子收成 `Scenario Outline` | 不問 |
-| 5 | 一則 story 一個 `.feature` | 不問 |
-| 6 | 跑 `check_spec.py`、產覆蓋表 | 不問；缺口回報 |
+| 5 | 一則 story 一個 `.feature`，DSL 的新列一起寫 | 不問 |
+| 6 | 跑 `check_spec.py`、產覆蓋表，DELEGATE `gherkin-and-dsl` | 不問；缺口回報 |
 
 ### 1. 讀四樣東西
 
-產出：無，只讀——這次要做哪幾個 `已對焦` 的 feature、可用的詞彙、既有的步驟樣板
+產出：無，只讀——這次要做哪幾個 `已對焦` 的 feature、可用的詞彙、既有的步驟樣板與 DSL 的列
 
 | 讀什麼 | 為了什麼 |
 | --- | --- |
 | `specs/ongoing/<date>-<feature>/spec.md` | **唯一的規範來源**——`## User Stories` 底下的 FR 與 AC 是這一步要翻譯的全部內容，`## Personas` 是 `Feature:` 敘述裡角色的來源，`## Goals / Non-Goals` 劃出碰不得的界線 |
 | `spec.md` 的 `## Domain Concepts` 與 `docs/CONTEXT.md` | **措辭的來源**——前者是這個 feature 定下的詞，後者是專案既有的詞。同一個概念在不同 `.feature` 裡換一個說法，封閉文法的重用就從第一份開始漂移 |
-| 既有的 `.feature` | 已經定下的步驟樣板，能套就不要另造 |
+| 既有的 `.feature` 與 `features/dsl.md` | 已經定下的步驟樣板與它們的實作語意，能套就不要另造 |
 | `specs/ongoing/<date>-<feature>/acceptance/*.feature` | **用語的參考**——挑步驟句型、寫 `Feature:` 敘述、取參數名時，優先用業務方在驗收旅程裡讀過的詞，讓兩層講同一套話 |
 
 MUST NOT: 從驗收旅程新增 `spec.md` 沒有的例子、場景或 `Then`。旅程刻意少、句子不受
@@ -185,7 +187,8 @@ MUST NOT: 事後重排 `spec.md` 的 FR 與 AC 編號。**編號在 `spec` 誕�
 | **輸入輸出** | 前置（參數）：邊界、格式、範圍 | 後置（回應）：回傳的形狀 |
 
 命名帶上象限：`Rule: 前置（狀態）- <主詞>必須<單一條件>`。**單一條件**——「必須已購買**且**已訂閱」是兩條規則，拆開之後
-失敗的例子才指得出是哪個條件沒滿足；判準：兩半的**錯誤訊息不同**，就是兩條規則。
+失敗的例子才指得出是哪個條件沒滿足；判準：兩半的**錯誤訊息不同**，或只改壞其中一半這條規則還可能通過，就是兩條規則。
+`Rule:` 與 FR 一對一，所以 FR 本身含兩條規則時**不在這裡拆**：照寫、就地註解、回報要回 `spec` 拆 FR。
 
 象限是**分類，不是規則的名字**：`前置（參數）` 底下常常有好幾條。
 
@@ -234,7 +237,7 @@ MUST: 每條規則的三種結果，在覆蓋表裡各標**有／無／不適用
 
 ### 3. 步驟文法 —— 四種形狀
 
-產出：每個步驟都套進下表四種形狀之一（套不進的留一行為什麼）
+產出：每個步驟都套進下表四種形狀之一（套不進的留一行為什麼），而且在 `features/dsl.md` 恰好對到一列（新句型先加列）
 
 `.feature` 寫給**下一個要實作 step definition 的人或模型**讀，目標是**規律**，不是看得懂——實測散文式（封閉文法之前 `spec` 的產出）76 個場景長出 208 個樣板、
 172 個只用一次（step def 比場景還多，遲早分岔）；封閉文法（`examples/1-video-progress.md`）7 個場景 10 個樣板、3 個只用一次，再加二十個場景樣板表也幾乎不變長（`check_spec.py` 量的）。
@@ -295,6 +298,18 @@ Feature: 增加影片進度
 | `SHOULD NOT` | 資料表裡不放 JSON 字串 | 失去欄位名，diff 看不出改了哪個值 |
 
 每一條的理由、範例與邊界 → `references/step-grammar.md`。
+
+#### 每個步驟在 DSL 裡有一列
+
+`.feature` 給需求方讀，`features/dsl.md` 給寫 step definition 的人讀：每個步驟恰好命中一列，那一列寫參數、Data Table
+欄位、預設值與實作語意——step definition 照列寫，不必從句子猜要驗什麼。
+
+1. 步驟套得進既有的列 → 照用，不改那一列
+2. 套不進 → 先在 `features/dsl.md` 加一列（骨架與五欄見 `../gherkin-and-dsl/references/dsl-format.md`），再寫步驟
+3. 想改既有的一列（加參數、改實作語意）→ 先 grep 有哪些 `.feature` 用到它；改了會變更別的場景的意思，就另開一個看得出差別的句型
+
+MUST NOT: 在實作語意欄寫表名、欄位、endpoint、狀態碼。本 skill 拿不到 `contracts/`，寫出來的只能是猜的；寫**哪一件業務事實要成立**，
+`implement` 寫 step definition 時再對到 `contracts/`。
 套不進四種形狀時先當成設計訊號（通常代表這個 Example 混了兩件事）；
 真的要破例就在檔案裡留一行說明為什麼——沒有理由的例外會擴散。
 
@@ -324,13 +339,13 @@ IMPORTANT: 一個 Outline 涵蓋 Example 3.1 到 3.3 時，**三個 tag 都要�
 
 ### 5. 寫檔
 
-產出：`features/<story-slug>.feature`，一則 story 一個
+產出：`features/<story-slug>.feature`，一則 story 一個；`features/dsl.md` 的新列與改過的列
 
 檔名用 feature slug（`video-progress.feature`），跟 `specs/` 的 slug 一致——那是這條鏈唯一的接縫，換名字就得靠人腦記住對應。
 
 ### 6. 稽核，然後才算完成
 
-產出：`check_spec.py` 的輸出、覆蓋表（回報，不落地）、`.feature` 裡的缺口註解
+產出：`check_spec.py` 的輸出、覆蓋表（回報，不落地）、`.feature` 裡的缺口註解、`gherkin-and-dsl` 的檢查結果
 
 **這一步跑在最後**——它比對 `spec.md` `## User Stories` 段（FR／AC 的定版與 story 涵蓋哪些 FR）與寫好的 `.feature`，兩者都要存在才對得起來——合起來才拼得出「這個 `.feature` 該有哪些 `@example` tag」。
 
@@ -353,6 +368,9 @@ python3 <skill>/scripts/check_spec.py <專案根>
 
 格式照抄 `references/coverage-report.md`。
 
+最後 DELEGATE `../gherkin-and-dsl/SKILL.md`：它跑 `check_dsl.py`、照 G1–G9 判，意思不變的當場修；意思會變的（Rule 不原子、
+要多一個 Example、斷言不夠）交回來——那些是 `spec.md` 的洞，照上面的規則就地註解、回報要回 `spec`。
+
 ---
 
 ## 產物
@@ -360,6 +378,7 @@ python3 <skill>/scripts/check_spec.py <專案根>
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
 | `features/<story-slug>.feature`（測試框架已有位置就跟隨） | 5；再跑時只改對到修訂歷史的場景 | 本節（關鍵字、狀態 tag、型別 tag、方言陷阱）與 `references/step-grammar.md` |
+| `features/dsl.md`——整個專案一份 | 3、5 | `../gherkin-and-dsl/references/dsl-format.md` |
 
 覆蓋表只回報、不落地（格式 `references/coverage-report.md`）。`spec.md` 只讀不寫；`plan.md` 不讀也不寫。
 
@@ -409,8 +428,8 @@ zh-TW 方言**沒有**「規則」這個字（`zh-CN`、`ja` 有）。實測 `gh
 
 ## 產物隔離
 
-MUST: 只新增 `.feature`，**不修改專案既有的任何檔案**（含既有的 `.feature`、
-`spec.md`、`plan.md`、`docs/CONTEXT.md`）。唯一的例外是下面〈再跑：`spec.md` 改過之後〉——
+MUST: 只新增 `.feature` 與 `features/dsl.md` 的列，**不修改專案既有的任何檔案**（含既有的 `.feature`、
+`spec.md`、`plan.md`、`docs/CONTEXT.md`）；`features/dsl.md` 既有的列只在沒有別的場景會因此改意思時才改（第 3 步）。唯一的例外是下面〈再跑：`spec.md` 改過之後〉——
 那時只改那些 `.feature` 裡對到改動的場景。`.feature` 的位置由測試框架決定——有 `.feature`
 就跟隨，沒有就用專案根的 `features/`。理由與例外 → `references/artifact-location.md`。
 
@@ -440,13 +459,14 @@ MUST: 只新增 `.feature`，**不修改專案既有的任何檔案**（含既�
 - [ ] 沒有 `spec.md` 以外的例子、場景或 `Then`——包括從 `acceptance/` 旅程抄來的
 - [ ] 每個 `.feature` 恰好一個狀態 tag、一個型別 tag；沒有 `規則:`
 - [ ] 跑了 `check_spec.py`，沒有任何一項失敗，輸出貼在回報裡（只報數字的項目與跳過的項目照實列出）
+- [ ] DELEGATE 了 `gherkin-and-dsl`：`check_dsl.py` 沒有失敗，每個步驟恰好命中 `features/dsl.md` 的一列；實作語意欄沒有表名、欄位、endpoint、狀態碼
 - [ ] 沒有寫入 `spec.md`、`plan.md`、`docs/CONTEXT.md`；既有的 `.feature` 只在再跑時、只改對到修訂歷史的場景或 `plan` 指名的那個 `Then`
 
 ## 完成後
 
 告訴對方四件事：
 
-1. 產了哪些 `.feature`、各幾個場景、**幾個不重複步驟樣板**
+1. 產了哪些 `.feature`、各幾個場景、**幾個不重複步驟樣板**；`features/dsl.md` 新增與改了幾列、`gherkin-and-dsl` 修了幾處、交回幾處
 2. **覆蓋表**——哪些例子還沒有場景，為什麼
 3. 哪些象限是空的，空得合不合理
 4. `spec.md` 有沒有需要回 `spec` 補的地方（規則與例子打架、`check_spec.py` 抓到的

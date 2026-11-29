@@ -241,7 +241,8 @@ REVIEW 可以把「沒人同意過的 seam」當成 finding 抓出來。這個�
 | PLAN | `plan` | `spec.md` → `plan.md` ＋ `contracts/` ＋ `.feature`（委派 `formulation`）＋ `tasks.md`：seam 之後三份設計（Domain Model／Database Schema／API 契約），再寫 `.feature`、技術決定（seam 經使用者確認）、依賴圖、風險、垂直切片成票、順序與 Checkpoint、要不要並行、接合點 | **已實作**；2026-11-20 改照 addyosmani 的 planning 流程，併入 `task-breakdown` 並刪掉系統介面與 Wave；2026-11-20 先改寫成 system-analysis，聚合從 `spec.md` 移進來；2026-11-14 接手原 `design.md` 的技術設計；2026-11-15 切票移到 `task-breakdown`、技術設計搬到 `spec.md`；2026-11-18 技術決定搬回來 |
 | | `data-models` | `plan` 〈設計〉委派：`spec.md` 與 `docs/` 現況 → `## Domain Model` ＋ `contracts/database.dbml` | **已實作**（2026-11-29，照 aixbdd 的 data-plan） |
 | | `api-and-interface-design` | `plan` 〈設計〉委派：需求、Domain Model、`contracts/database.dbml` 與既有 `api/openapi.yaml` → OpenAPI 片段交回 `plan`，寫成 `contracts/api.yaml` | **已實作**（2026-11-20，addyosmani 原文＋職責卡） |
-| | `formulation` | `spec.md` → `.feature` | **已實作**；2026-11-22 從 SPEC 搬進 PLAN，由 `plan` 在 seam 之後、三份設計之前委派；2026-11-29 改排在三份設計之後，只交 `spec.md` 與 seam |
+| | `formulation` | `spec.md` → `.feature` | **已實作**；2026-11-22 從 SPEC 搬進 PLAN，由 `plan` 在 seam 之後、三份設計之前委派；2026-11-29 改排在三份設計之後，只交 `spec.md` 與 seam；2026-11-29 加上 `features/dsl.md` |
+| | `gherkin-and-dsl` | `formulation` 委派：`.feature` ＋ `features/dsl.md` → `check_dsl.py` 與 G1–G9，意思不變的當場修 | **已實作**（2026-11-29，照 aixbdd 的 gherkin-and-dsl 與 dsl-refine） |
 | IMPLEMENT | `implement` | 一張票一個 session，outside-in：外迴圈紅 → domain 單元測試 → 接線 → step definition → 閘門綠 → `@review` | **已實作**（2026-10-03，從 parking 實跑的做法抽出來）；原本規劃的 `-step-definitions`／`-outside-in` 兩個子 skill 併進本文，等實跑證明太長再拆 |
 | | `behavior-driven-development` | 一個範疇內一次一個 slice，red／green／refactor 三個入口擇一；`implement` 委派 green 與 refactor，red 由 `implement` 自己做 | **已實作**（2026-11-15，照 aixbdd 的 `behavior-driven-development` 與 `implement` 的委派方式；還沒實跑過） |
 | | `archive` | 票全部合回後：`spec.md` 的詞彙、`plan.md` 的 Domain Model 與技術決定、`contracts/database.dbml` 併進 `docs/CONTEXT.md`（追加）與 `DOMAIN-MODEL.md`／`DATABASE-SCHEMA.md`／`TECH.md` 的 ai-bdd 區塊，整個目錄 `git mv` 到 `specs/sleeping/` | **已實作**（2026-11-15，照 OpenSpec 的 changes／archive；還沒實跑過） |
@@ -396,6 +397,7 @@ Always-on: ~1,620 tok  每個 session 都付
 - [x] 2026-11-18 `discovery` 不寫 `spec.md`，只寫訪談紀錄 `interview-log.md`；`spec` 是 `spec.md` 唯一的寫入者
 - [x] 2026-11-22 `formulation` 從 SPEC 搬進 PLAN：`plan` 定了 seam 之後委派它，排在 Domain Model／Schema／API 之前——`.feature` 只寫業務行為，先設計的話 endpoint 與表名會滲進場景
 - [x] 2026-11-29 新增 `data-models`（照 aixbdd 的 data-plan）：聚合與表從 `plan` 抽出來，表改用 DBML 寫成 `contracts/database.dbml`、OpenAPI 寫成 `contracts/api.yaml`；`formulation` 改排在三份設計之後，只交 `spec.md` 與 seam，寫完 grep 場景裡有沒有滲進表名與 operation
+- [x] 2026-11-29 `formulation` 加上 `features/dsl.md`（句型詞彙表，每個步驟恰好命中一列，實作語意只用業務語言），新增 `gherkin-and-dsl` 檢查（`check_dsl.py` ＋ G1–G9），照 aixbdd 的 gherkin-and-dsl 與 dsl-refine
 - [ ] 重跑 `parking-billing`：`discovery` → `spec` → `plan`（含 `formulation`），驗證單檔與一次一題
 - [ ] `verify`、`review`
 - [ ] 用 `implement` 重跑一次 parking 的某張票，驗證 skill 寫的跟做的一樣

@@ -20,7 +20,8 @@ steps exist as skills; REVIEW and VERIFY are planned. PLAN is served by one skil
 (following addyosmani's planning flow: collect; design — the seam, then Domain Model and Database Schema
 delegated to `data-models` (tables as `contracts/database.dbml`), then the API contract delegated to
 `api-and-interface-design` (`contracts/api.yaml`), the three checked side by side, then the `.feature` files
-delegated to `formulation` (given only `spec.md` and the seam, then grepped for leaked table and operation names),
+delegated to `formulation` (given only `spec.md` and the seam; every step matches one row of `features/dsl.md`, checked by
+`gherkin-and-dsl`; then grepped for leaked table and operation names),
 plus the technical decisions with the seam confirmed by the user; dependency graph; vertical slices; write the tasks;
 order and checkpoints; `plan.md` is written during the steps, and only `tasks.md` waits for the user's nod
 on the slicing — one section per ticket, so tickets can run in parallel — and STOPs for
@@ -91,7 +92,13 @@ python3 skills/discovery/scripts/status.py [root]   # red cards and probe covera
 python3 skills/formulation/scripts/check_spec.py [root]   # spec.md shape + source markers resolved against its own ## Open Questions and ## 原文; checks acceptance journeys' @covers- tags; adds .feature ↔ spec.md coverage once features exist
 ```
 
-Both have stdlib unit tests:
+`check_dsl.py` belongs to `gherkin-and-dsl`:
+
+```bash
+python3 skills/gherkin-and-dsl/scripts/check_dsl.py [root]   # every step in features/*.feature matches exactly one row of features/dsl.md; duplicate rows, Data Table on a row that does not support it; unused rows reported
+```
+
+All three have stdlib unit tests:
 
 ```bash
 python3 -m unittest discover -s tests
@@ -216,7 +223,7 @@ the `/version` walking skeleton is the sole implemented slice and carries no dom
   `specs/ongoing/<date>-<feature>/` (`spec.md`, `splitting.md`, `acceptance/*.feature`, `plan.md`, `contracts/database.dbml`, `contracts/api.yaml`, `tasks.md`), one directory that can be deleted whole. When all its
   tickets are merged, `archive` `git mv`s that directory to `specs/sleeping/`; `discovery`
   moves it back to `ongoing/` (only when the user says so) to correct it. Exceptions:
-  executable `.feature` files stay where the runner expects them (`features/` for
+  executable `.feature` files and their step vocabulary `features/dsl.md` stay where the runner expects them (`features/` for
   Cucumber-family tools); the project's current truth lives in `docs/` and only `archive`
   writes it, once a feature is done — it may create `docs/CONTEXT.md` or append entries but
   must not rewrite its existing sections, and may create `docs/DOMAIN-MODEL.md`,

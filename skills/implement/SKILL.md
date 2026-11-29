@@ -18,7 +18,7 @@ disable-model-invocation: true
 | | |
 | --- | --- |
 | **職責** | 把一張票做到綠：測試層先紅、委派 `behavior-driven-development` 轉綠與整理、閘門綠、勾驗收條件、合回主線 |
-| **讀** | `tasks.md`（開頭三行與這張票的 `### <票號>` 票節）、`spec.md`（這張票的 FR／AC）、`plan.md`（技術決定、三份設計與執行計畫）、`contracts/api.yaml` 與 `contracts/database.dbml`（這張票的 operation 與表）、這張票涵蓋的 `.feature`、專案的架構文件 |
+| **讀** | `tasks.md`（開頭三行與這張票的 `### <票號>` 票節）、`spec.md`（這張票的 FR／AC）、`plan.md`（技術決定、三份設計與執行計畫）、`contracts/api.yaml` 與 `contracts/database.dbml`（這張票的 operation 與表）、這張票涵蓋的 `.feature` 與它們命中的 `features/dsl.md` 列、專案的架構文件 |
 | **寫** | 產品程式碼 `internal/…` 與 step definition `test/acceptance/steps_*.go`、`api/openapi.yaml` 與 migration、`tasks.md` 裡這張票的票節（勾選、`**檢查點**:`、`#### 缺口`）、`features/<story>.feature` 的狀態 tag（`@wip`／`@review`） |
 | **上游** | `plan`（票切好之後） |
 | **下游** | `behavior-driven-development`（第 3、4 步委派）；全部票做完之後是 `archive` |

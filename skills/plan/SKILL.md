@@ -26,7 +26,7 @@ disable-model-invocation: true
 | --- | --- |
 | **職責** | 把一份已對焦的規格變成計畫與票：定 seam，設計聚合、資料表、API 契約並排對過，交 `formulation` 寫 `.feature`，定技術決定，排依賴圖，切成一疊 tracer bullet、排好順序與 checkpoint |
 | **讀** | `spec.md`（`已對焦`）、`formulation` 寫出的 `.feature`、`docs/TECH.md`、`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`api/openapi.yaml`（有的話）、專案既有的結構與程式碼；再跑時同目錄既有的 `plan.md` 與 `tasks.md`（或舊的 `tasks/`） |
-| **寫** | `specs/ongoing/<date>-<feature>/plan.md`、`specs/ongoing/<date>-<feature>/contracts/api.yaml`、`specs/ongoing/<date>-<feature>/tasks.md`（一張票一個票節）；`specs/ongoing/<date>-<feature>/contracts/database.dbml` 由 DELEGATE 的 `data-models` 寫，`features/*.feature` 由 `formulation` 寫 |
+| **寫** | `specs/ongoing/<date>-<feature>/plan.md`、`specs/ongoing/<date>-<feature>/contracts/api.yaml`、`specs/ongoing/<date>-<feature>/tasks.md`（一張票一個票節）；`specs/ongoing/<date>-<feature>/contracts/database.dbml` 由 DELEGATE 的 `data-models` 寫，`features/*.feature` 與 `features/dsl.md` 由 `formulation` 寫 |
 | **上游** | `spec`（`已對焦` 之後，使用者叫 `/plan`） |
 | **下游** | `implement <票號>`（一張票一個全新 session）；`data-models`、`api-and-interface-design` 與 `formulation` 由〈設計〉DELEGATE |
 | **不做** | 不改 `spec.md`、不自己寫或改 `.feature`（只經 `formulation`）、不動 `api/openapi.yaml`、不寫 migration、不訪談需求、不寫程式、不動開工了的票（只准補 `接合點`／`Blocked by`／`大小`）、不派工 |
@@ -139,7 +139,7 @@ Check if: 同目錄的 `spec.md` 狀態是 `已對焦`、`## Open Questions` 沒
 ### 設計
 
 產出：使用者確認的 seam；`plan.md` 的 `## Domain Model`、`## Database Schema` 與 `contracts/database.dbml`（經 `data-models`）、`## API 契約` 與
-`contracts/api.yaml`；`features/*.feature`（經 `formulation`）；技術決定七節；`## 缺口` 與 `## Further Notes` 的列
+`contracts/api.yaml`；`features/*.feature` 與 `features/dsl.md`（經 `formulation`）；技術決定七節；`## 缺口` 與 `## Further Notes` 的列
 
 addyosmani 的 Step 2 之前插這一步——依賴圖的節點是模組與契約，契約與 schema 還沒定，圖就只能猜。
 
@@ -196,7 +196,7 @@ MUST NOT: 在這一步改 `api/openapi.yaml` 或寫 migration。`contracts/` 是
    `check_spec.py`、產覆蓋表。交給它的只有 `spec.md`、seam 與它自己要讀的檔——**不給** `contracts/` 與 `plan.md` 的設計。
    它回報的覆蓋缺口（`spec.md` 漏了例子、規則與例子打架）WRITE 進 `## 缺口`，交回 `spec`。
 7. CHECK 設計有沒有滲進場景：拿 `contracts/database.dbml` 的表名與欄位名、`contracts/api.yaml` 的路徑與 `operationId`
-   去 grep 這次寫的 `.feature`，再看有沒有 HTTP 狀態碼。有 → 再 DELEGATE `formulation` 改寫那幾個場景：交給它那一句與
+   去 grep 這次寫的 `.feature` 與 `features/dsl.md`（實作語意欄也只准業務語言），再看有沒有 HTTP 狀態碼。有 → 再 DELEGATE `formulation` 改寫那幾個場景：交給它那一句與
    「改成需求方會說的話」，措辭由它定。
 
 `.feature` 寫的是業務行為：endpoint、表名、欄位一個都不出現，設計怎麼改都不用改它；真正綁設計的是 step definition，
@@ -421,9 +421,10 @@ MUST NOT: 在這一步新增、刪除或改寫任何 FR、AC、story、範圍；
 | `specs/ongoing/<date>-<feature>/contracts/database.dbml` | 設計第 2 步，由 DELEGATE 的 `data-models` 寫 | `../data-models/references/data-format.md` |
 | `specs/ongoing/<date>-<feature>/tasks.md` | WRITE（〈ASK 切法〉點頭後） | `references/tasks-format.md`：開頭三行（來源、哪幾張可以同時開始）、一波一節、一張票一個票節（`00` 前置整理有才寫） |
 | `features/*.feature` | 設計第 6、7、10 步，由 DELEGATE 的 `formulation` 寫 | `../formulation/SKILL.md` |
+| `features/dsl.md` | 設計第 6、7 步，由 DELEGATE 的 `formulation` 寫 | `../gherkin-and-dsl/references/dsl-format.md` |
 
 MUST: 只寫入 `specs/ongoing/<date>-<feature>/` 的 `plan.md`、`contracts/` 與 `tasks.md`，**不修改專案既有的任何檔案**，包括 `spec.md` 與 `api/openapi.yaml`。例外兩個：
-`features/*.feature` 由〈設計〉DELEGATE 的 `formulation` 照它自己的規則寫；併舊的 `tasks/` 目錄時 `git rm -r tasks/`，單獨一個 commit（〈再跑〉）。
+`features/*.feature` 與 `features/dsl.md` 由〈設計〉DELEGATE 的 `formulation` 照它自己的規則寫；併舊的 `tasks/` 目錄時 `git rm -r tasks/`，單獨一個 commit（〈再跑〉）。
 
 ## Verification
 

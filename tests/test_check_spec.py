@@ -14,38 +14,37 @@ STORIES = """# spec: parking
 
 **狀態**：待對焦
 
+### 原文
+
+§3 前 30 分鐘免費。
+
 ## User Stories
 
 ### US-1 · visitor-billing
 
-身為 P-1（訪客），我想在出場前知道要付多少 ← 推論
+身為 P-1（訪客），我想在出場前知道要付多少
+
+#### AC
+
+- **AC-1.1**  停 29 分 → 收 0 元（驗 FR-1）
 
 #### FR
 
-**FR-1**  When 訪客車出場, the system shall 依停留時長計費。 ← PRD §3
-- **AC-1.1**  停 29 分 → 收 0 元 ← Q-1
+**FR-1**  When 訪客車出場, the system shall 依停留時長計費。
 
-#### Q
+#### Question
 
-**Q-2**  跨午夜怎麼算 ← 擋住 FR-1
+- Q-1：跨午夜怎麼算
+  - **來自**：補問 —「FR-1 沒說停過午夜怎麼分段」
+  - **影響**：寫不出跨日的 AC
+  - **該問誰**：場長
 """
 
-# 問答表與原文跟規則住同一份 spec.md（2026-11-18 起不再有 discovery.md）
+# 2026-11-29 起 spec.md 不追溯：沒有來源標記；Q 編號只當還沒答的題的標題，答掉就刪
 TAIL = """
 ## Open Questions
 
-| Q | 問題 | 面向 | 狀態 | 答案 |
-| --- | --- | --- | --- | --- |
-| Q-1 | 免費額度多長 | 邊界 | 已答 | 30 分 |
-| Q-2 | 跨午夜怎麼算 | 時間 | 待答 | — |
-
-### Q-2 跨午夜怎麼算
-
-**狀態**：待答　**該問誰**：場長
-
-## 原文
-
-§3 前 30 分鐘免費。
+（無）——還沒答的洞都屬於某則 story，寫在它的 `#### Question`
 """
 
 GOOD = STORIES + TAIL
@@ -72,52 +71,63 @@ def write_spec(root: Path, text: str) -> None:
     (d / "spec.md").write_text(text, encoding="utf-8")
 
 
-class UnsourcedRules(unittest.TestCase):
-    def test_sourced_lines_are_clean(self):
-        self.assertEqual(check_spec.unsourced_rules(GOOD), [])
+class NoTraceability(unittest.TestCase):
+    """2026-11-29 起 spec.md 是給人讀的完整規格：不出現 Q 編號與來源標記。
+    舊習慣一寫回去，讀的人又得在規則行尾跳過一串索引——所以機械地擋。"""
 
-    def test_inference_marker_counts_as_unsourced(self):
-        text = GOOD.replace("← PRD §3", "← 推論")
-        self.assertEqual(check_spec.unsourced_rules(text),
-                         ["**FR-1**  When 訪客車出場, the system shall 依停留時長計費。 ← 推論"])
+    def test_clean_spec_has_no_traces(self):
+        self.assertEqual(check_spec.traces_in_spec(GOOD), [])
 
-    def test_missing_marker_on_ac_counts_as_unsourced(self):
-        text = GOOD.replace("- **AC-1.1**  停 29 分 → 收 0 元 ← Q-1",
-                            "- **AC-1.1**  停 29 分 → 收 0 元")
-        self.assertEqual(check_spec.unsourced_rules(text),
-                         ["- **AC-1.1**  停 29 分 → 收 0 元"])
+    def test_q_number_is_reported(self):
+        text = GOOD.replace("（驗 FR-1）\n", "（驗 FR-1）見 Q-1\n")
+        self.assertEqual(check_spec.traces_in_spec(text), ["- **AC-1.1**  停 29 分 → 收 0 元（驗 FR-1）見 Q-1"])
 
-    def test_parenthetical_annotation_after_marker_is_still_sourced(self):
-        text = (GOOD.replace("← PRD §3", "← PRD §3（限制：問過）")
-                    .replace("← Q-1", "← Q-1（30 分整算免費）"))
-        self.assertEqual(check_spec.unsourced_rules(text), [])
+    def test_q_item_of_an_open_question_is_allowed(self):
+        # 還沒答的題在 `#### Question` 底下寫成 `- Q-<n>：…`；答掉、寫成 FR／AC 就刪掉那一項
+        self.assertIn("- Q-1：跨午夜怎麼算", GOOD)
+        self.assertEqual(check_spec.traces_in_spec(GOOD), [])
 
-    def test_joined_q_markers_are_sourced(self):
-        # 一條規則改過之後同時依據兩題答案：`← Q-1、Q-2`
-        text = GOOD.replace("← Q-1", "← Q-1、Q-2")
-        self.assertEqual(check_spec.unsourced_rules(text), [])
+    def test_inference_marker_is_reported(self):
+        text = GOOD.replace("我想在出場前知道要付多少", "我想在出場前知道要付多少 ← 推論")
+        self.assertEqual(len(check_spec.traces_in_spec(text)), 1)
 
-    def test_every_q_in_a_joined_marker_is_cited(self):
-        # 並列的每一題都要拿去對 `## Open Questions`，不能只查第一題
-        text = GOOD.replace("← Q-1", "← Q-1、Q-2")
-        self.assertIn("2", check_spec.cited_qs(text))
-
-    def test_prose_after_marker_is_unsourced(self):
-        text = GOOD.replace("← PRD §3", "← PRD §3 — 另見 Q-2")
-        self.assertEqual(len(check_spec.unsourced_rules(text)), 1)
+    def test_verbatim_text_is_not_checked(self):
+        # 原文是需求方的話，逐字照抄；裡面剛好有箭頭或 Q-1 也不能改
+        text = GOOD.replace("§3 前 30 分鐘免費。", "§3 前 30 分鐘免費 ← 這是場長說的，見 Q-1 表。")
+        self.assertEqual(check_spec.traces_in_spec(text), [])
 
 
-class CitedParagraphs(unittest.TestCase):
-    def test_all_cited_paragraphs_exist(self):
-        self.assertEqual(check_spec.missing_cited_paragraphs(GOOD), [])
+class AcBeforeFr(unittest.TestCase):
+    """2026-11-29 起 story 底下先列 AC（需求方讀得懂的驗收情境），再列 FR。AC 不再巢狀在 FR 底下，
+    所以靠行尾「（驗 FR-n）」知道它屬於哪條規則——覆蓋比對與 `@example-` tag 都靠這個對應。"""
 
-    def test_paragraph_after_a_joined_marker_is_checked(self):
-        text = GOOD.replace("← Q-1", "← Q-1、PRD §9")
-        self.assertEqual(check_spec.missing_cited_paragraphs(text), ["9"])
+    def test_ac_maps_to_the_fr_it_names(self):
+        self.assertEqual(check_spec.frs_in_spec(GOOD), {"1": {"1.1"}})
 
-    def test_citation_to_absent_paragraph_is_reported(self):
-        text = GOOD.replace("← PRD §3", "← PRD §9")
-        self.assertEqual(check_spec.missing_cited_paragraphs(text), ["9"])
+    def test_ac_without_fr_marker_is_reported(self):
+        text = GOOD.replace("（驗 FR-1）", "")
+        self.assertEqual(check_spec.unanchored_acs(text), ["1.1"])
+
+    def test_ac_marker_naming_another_fr_fails_check(self):
+        # AC-1.1 說它驗 FR-2：編號與標記打架，`@example-1.1` 會對到錯的規則
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write_spec(root, GOOD.replace("（驗 FR-1）", "（驗 FR-2）"))
+
+            code, out = run(root)
+
+            self.assertEqual(code, 1, out)
+            self.assertIn("AC-1.1", out)
+
+    def test_ac_without_marker_fails_check(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write_spec(root, GOOD.replace("（驗 FR-1）", ""))
+
+            code, out = run(root)
+
+            self.assertEqual(code, 1, out)
+            self.assertIn("驗 FR", out)
 
 
 class CheckReadsSpec(unittest.TestCase):
@@ -131,49 +141,30 @@ class CheckReadsSpec(unittest.TestCase):
             self.assertEqual(code, 0, out)
             self.assertIn("全部通過", out)
 
-    def test_technical_part_after_stories_is_not_read_as_rules(self):
-        # spec.md 的技術部分接在需求部分之後；它的決定標 `← 推論`／`← 專案 <路徑>`，
-        # 不是 FR／AC，不該被第 14 項當成沒有來源的規則，也不該被當成 story
-        tech = (
-            "\n## Implementation Decisions\n\n"
-            "- **FR-9 不是規則**：只是一行長得像 FR 的技術決定 ← 推論\n"
-            "- **動哪些模組**：新增計費模組 ← 推論\n\n"
-            "## Commands\n\n- 閘門：`make verify` ← 專案 Makefile\n"
-        )
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            write_spec(root, GOOD + tech)
-
-            code, out = run(root)
-
-            self.assertEqual(code, 0, out)
-            self.assertNotIn("FR-9", out)
-
-    def test_unsourced_fr_fails(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            write_spec(root, GOOD.replace("← PRD §3", "← 推論"))
-
-            code, out = run(root)
-
-            self.assertEqual(code, 1)
-            self.assertIn("沒有來源", out)
-            self.assertIn("FR-1", out)
-
     def test_missing_verbatim_section_reported(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            write_spec(root, GOOD.split("## 原文")[0])
+            write_spec(root, GOOD.replace("### 原文\n\n§3 前 30 分鐘免費。\n\n", ""))
 
             code, out = run(root)
 
             self.assertEqual(code, 1)
-            self.assertIn("## 原文", out)
+            self.assertIn("### 原文", out)
+
+    def test_trace_in_spec_fails_check(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write_spec(root, GOOD.replace("（驗 FR-1）\n", "（驗 FR-1） ← Q-1\n"))
+
+            code, out = run(root)
+
+            self.assertEqual(code, 1)
+            self.assertIn("Q-1", out)
 
     def test_spec_without_rules_points_at_bdd_spec(self):
         fresh = GOOD.replace(
-            "**FR-1**  When 訪客車出場, the system shall 依停留時長計費。 ← PRD §3\n"
-            "- **AC-1.1**  停 29 分 → 收 0 元 ← Q-1\n", "（空）\n")
+            "- **AC-1.1**  停 29 分 → 收 0 元（驗 FR-1）\n\n#### FR\n\n"
+            "**FR-1**  When 訪客車出場, the system shall 依停留時長計費。\n", "（空）\n")
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             write_spec(root, fresh)
@@ -183,16 +174,6 @@ class CheckReadsSpec(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("spec", out)
             self.assertNotIn("先跑 bdd-capture", out)
-
-    def test_citation_to_absent_paragraph_fails_check(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            write_spec(root, GOOD.replace("← PRD §3", "← PRD §9"))
-
-            code, out = run(root)
-
-            self.assertEqual(code, 1)
-            self.assertIn("§9", out)
 
     def test_shipped_example_spec_passes_spec_only_checks(self):
         example = (ROOT / "skills" / "spec" / "examples" / "minimal-spec.md").read_text(encoding="utf-8")
@@ -241,28 +222,6 @@ class CheckReadsSpec(unittest.TestCase):
             self.assertIn("舊版佈局", out)
             self.assertIn("`git mv prd.md spec.md`", out)
             self.assertNotIn("design.md", out)
-
-    def test_q_marker_missing_from_open_questions_fails(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            write_spec(root, GOOD.replace("收 0 元 ← Q-1", "收 0 元 ← Q-9"))
-
-            code, out = run(root)
-
-            self.assertEqual(code, 1)
-            self.assertIn("Q-9", out)
-            self.assertIn("## Open Questions", out)
-
-    def test_q_marker_pointing_at_unanswered_fails(self):
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            write_spec(root, GOOD.replace("收 0 元 ← Q-1", "收 0 元 ← Q-2"))
-
-            code, out = run(root)
-
-            self.assertEqual(code, 1)
-            self.assertIn("Q-2", out)
-            self.assertIn("已答", out)
 
     def test_root_domain_model_exits_1_and_names_git_mv(self):
         # 2026-11-15 起聚合的現況住 docs/DOMAIN-MODEL.md，specs/ 根層不再放它
@@ -338,8 +297,8 @@ class CheckReadsSpec(unittest.TestCase):
     def test_spec_without_rules_points_at_spec(self):
         # 只有粗切 story、問答與原文、還沒有 FR 的 spec.md：spec 寫到一半，下一步是 spec 寫規則
         fresh = GOOD.replace(
-            "**FR-1**  When 訪客車出場, the system shall 依停留時長計費。 ← PRD §3\n"
-            "- **AC-1.1**  停 29 分 → 收 0 元 ← Q-1\n", "")
+            "- **AC-1.1**  停 29 分 → 收 0 元（驗 FR-1）\n\n#### FR\n\n"
+            "**FR-1**  When 訪客車出場, the system shall 依停留時長計費。\n", "")
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             write_spec(root, fresh)

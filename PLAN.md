@@ -41,14 +41,14 @@
 | 步驟 | 模式 | 只做 | 不做 |
 | --- | --- | --- | --- |
 | **DISCOVERY**（`discovery`） | agent 問、需求方答（開場建檔那一回合是需求方說、agent 記） | 原文逐字、粗切 story、一次問一題、記答案原話與誰答的、意圖陳述 | 不寫 FR／AC、不寫 Gherkin、不設計、不自己填答案 |
-| **SPEC**（`spec`／`feature-mapping`／`example-mapping`／`spec-by-example`） | agent 寫、需求方審 | `spec.md` 的已答題 → FR／AC → 兩張圖的診斷 → 驗收旅程（`已對焦`） | 不訪談、不寫技術決定，有洞就在 `## Open Questions` 開一題、改回 `澄清中`、停 |
+| **SPEC**（`spec`／`feature-mapping`／`example-mapping`／`spec-by-example`） | agent 寫、需求方審 | `interview-log.md` 的已答題 → `spec.md` 的 AC／FR（不標來源）→ 兩張圖的診斷 → 驗收旅程（`已對焦`） | 不訪談、不寫技術決定，有洞就在受影響 story 的 `#### Question` 加一題、改回 `澄清中`、停 |
 | **PLAN**（`plan`／`data-models`／`api-and-interface-design`／`formulation`） | agent 定與排、工程師審（seam 經使用者確認） | `spec.md` → seam → 三份設計（`contracts/`）→ `.feature` → 技術決定 → 依賴、風險與接合點 → tracer bullet ＋ blocking edges | `plan` 不改 `spec.md`、只經 `formulation` 動 `.feature`，有洞記進 `## 缺口` 並交回 `spec` |
 
 「agent 補一個合理的答案然後繼續」這個風險，舊版靠「DISCOVERY 不寫檔」擋，
-而 2026-09-14 的設計承認那條從來沒真的成立過。現在改靠「每條 FR／AC 必須指得出
-來源」擋：`← PRD §n` 或 `← Q-<n>`，`check_spec.py` 第 14 項機械地抓，並確認
-`← Q-<n>` 在同一份檔的 `## Open Questions` 找得到、而且是已答。擋的是同一件事，
-但從「不准做」改成「做了要留證據」。
+而 2026-09-14 的設計承認那條從來沒真的成立過。2026-10-02 到 11-29 改靠「每條 FR／AC 必須指得出
+來源」擋：`← PRD §n` 或 `← Q-<n>`，`check_spec.py` 第 14 項機械地抓。2026-11-29 為了讓 `spec.md` 是一份
+讀得下去的完整規格，拿掉了來源標記與抄進來的問答——現在只剩「每條都要說得出是紀錄哪一題」這條規則與人審，
+**是一個已知的倒退**，等 REVIEW 做鏈稽核時再看能不能從紀錄這一側補回機械檢查。
 
 紀律的出處：Matt Pocock 的 `to-spec`——「The spec is a record of decisions
 already made, not a place where new ones get made.」
@@ -98,9 +98,9 @@ docs/TECH.md                     ARCHIVE  Tech Stack 到 Boundaries 的現況
 **技術決定住 `plan.md`（2026-11-18 起）。** 2026-11-15 照 mattpocock 的 `to-spec` 把技術設計搬進 `spec.md`；
 需求方在試跑後改回：「我這邊也覺得不應該有技術部分」——`spec.md` 只寫要做成什麼，需求方判就緒時整份
 都讀得懂。`plan.md` 前半是技術決定、後半是執行計畫。`spec.md` 的骨架照 aixbdd 的 `specify` 排序，原有的
-規則（來源標記、FR 底下掛 AC、EARS、Personas 五欄）全部保留。
+規則（EARS、Persona 五欄）保留；來源標記與「FR 底下掛 AC」在 2026-11-29 改掉（AC 排在 FR 前面、各自標驗哪條 FR）。
 問答住在 `discovery` 只追加的 `interview-log.md`，`spec` 照抄進 `spec.md` 再寫規則（2026-11-18 起）：每份檔只有一個寫入者，
-**只有一處寫規則**由 `check_spec.py` 第 14 項守；紀錄與 `spec.md` 的問答表對不上時以紀錄的原話為準。
+**只有一處寫規則**；2026-11-29 起問答不再抄進 `spec.md`，規格與紀錄對不上時以紀錄的原話為準。
 
 可執行的 `.feature` 是唯一不進 `specs/` 的產物（`acceptance/` 的旅程不執行，所以留在 `specs/`）——它同時是規格與可執行測試，
 **位置由測試框架決定**。鏈的完整性靠 tag 與 slug 維繫，不是靠同目錄。
@@ -112,16 +112,19 @@ docs/TECH.md                     ARCHIVE  Tech Stack 到 Boundaries 的現況
 | 節 | 內容 | 誰寫 |
 | --- | --- | --- |
 | Document Overview | 狀態（澄清中／待對焦／已對焦）、結束方式、修訂歷史、核心關係人 | DISCOVERY 建；SPEC 寫待對焦；`example-mapping` 寫已對焦 |
-| Context / Problem | 要解決的問題、現況的痛點 | SPEC，行尾 `← PRD §n`／`← Q-<n>` |
-| Personas | `### P-<n>` 五欄（受影響的人） | SPEC，從角色那幾題 |
-| Goals / Non-Goals | 做成之後的樣子；這次不做的（延後或不做、為什麼） | SPEC |
-| User Stories | `### US-<n> · <slug>` ＋ 優先級 ＋ `#### FR`（AC 巢狀）／`#### NFR`／`#### Q` | DISCOVERY 粗切（標題＋「身為…」）；SPEC 寫其餘 |
+| （Document Overview 底下）`### 原文` | 需求方的話，逐字 | SPEC 從紀錄照抄 |
+| Background and Goals | `### Background`、`### Goals`、`### Non-Goals`、`### Persona`（`#### P-<n>` 五欄） | SPEC |
+| Scope | 每則 story 一列＋最小可上線 | SPEC |
+| User Stories | `### US-<n> · <slug>` ＋ 優先級 ＋ `#### AC`（各標驗哪條 FR）／`#### FR`／`#### NFR`／`#### Question` | DISCOVERY 粗切（標題＋「身為…」）；SPEC 寫其餘 |
 | Non-Functional Requirements | 跨 story、量化的品質屬性 | SPEC |
 | Domain Concepts | 詞彙（聚合與不變條件在 `plan.md` 的 Domain Model，2026-11-20 起） | SPEC；做完時 ARCHIVE 併進 `docs/` |
 | Edge Cases | 失敗、併發、空值、重複、權限邊界——指向 AC 的索引 | SPEC |
 | Assumptions / Constraints | 未驗證的假設、外部限制 | SPEC |
-| Open Questions | 五欄表 ＋ 每題小節（答案原話、誰答的、決策史）；寫規格時發現的洞也開成一題 | DISCOVERY；SPEC 與診斷 skill 只開待答題 |
+| Open Questions | 不屬於任何 story、還沒答的題，`- Q-<n>：…`，答掉就刪（2026-11-29 以前是整份問答表＋每題小節） | SPEC 與診斷 skill |
 | Success Metrics | 上線後怎麼判斷成功 | SPEC |
+
+（實際順序：Document Overview → Background and Goals → Scope → User Stories → NFR → Domain Concepts → Success Metrics
+→ Assumptions / Constraints → Edge Cases → Open Questions → Further Notes。）
 
 `plan.md` 的技術決定（格式契約在 `skills/plan/references/tech-format.md`）：
 
@@ -261,13 +264,13 @@ REVIEW 可以把「沒人同意過的 seam」當成 finding 抓出來。這個�
 
 ### Example Mapping 的兩個訊號在哪裡看
 
-規則與例子住在 `spec.md` 每則 story 的 `#### FR`，所以 Example Mapping
+規則與例子住在 `spec.md` 每則 story 的 `#### AC` 與 `#### FR`，所以 Example Mapping
 原本靠數卡片的兩個訊號都還在，只是各有兩個來源：
 
 | 訊號 | 卡片 | 現在看哪裡 |
 | --- | --- | --- |
 | story 太大 → 該切 | 藍卡（規則）太多 | `spec.md` 該 story 底下 `#### FR` 的條數 |
-| 不確定性高 → 未就緒 | 紅卡（問題）太多 | `## Open Questions` 的待答列數，等於 `status.py` 的待答數 |
+| 不確定性高 → 未就緒 | 紅卡（問題）太多 | 該 story `#### Question` 的題數；全 feature 的待答數看 `status.py`（數紀錄） |
 
 兩個訊號都不是硬門檻——實測中 `visitor-fee-and-exit` 觸發了「story 太大」
 （10 條規則、三則裡最高）而**被有理由地否決**：那些規則是同一個行為的不同分支，
@@ -275,7 +278,7 @@ REVIEW 可以把「沒人同意過的 seam」當成 finding 抓出來。這個�
 
 ### 追問覆蓋改成算出來的
 
-十六個追問面向的覆蓋**從 `spec.md` 的 `## Open Questions` 算**：每一列的 `面向` 欄
+十六個追問面向的覆蓋**從 `interview-log.md` 的 `## 問答` 算**：每一題的 `**面向**` 欄
 宣告它蓋哪個面向，`skills/discovery/scripts/status.py` 聚合出「哪幾個面向一題
 都沒有」。這符合本專案既有的「進度是算出來的，不另存一份」原則——存一份彙總
 等於同一個數字兩個地方，而它們遲早不一樣。
@@ -330,10 +333,10 @@ Always-on: ~1,620 tok  每個 session 都付
 ## 可追溯鏈
 
 ```
-需求方的話（spec.md ## 原文）→ Story → FR → AC → Scenario → Ticket → Step → 程式碼
-                                      ↑        ↑                   ↑       ↑
-                               開場粗切      SPEC 定版            一票一   seam 決定
-                                             行尾 ← Q-n / PRD §n  session  在 PLAN
+需求方的話（spec.md ### 原文）→ Story → AC／FR → Scenario → Ticket → Step → 程式碼
+                                       ↑        ↑                   ↑       ↑
+                                開場粗切      SPEC 定版            一票一   seam 決定
+                                             （不追溯，2026-11-29）session  在 PLAN
                                                   ↓
             回饋 ← 線上行為 ← 發布 ← 審查 ← 測試執行 ←┘
 ```
@@ -352,6 +355,9 @@ Always-on: ~1,620 tok  每個 session 都付
 - **2026-10-02**：**留在 DISCOVERY，但換了載體。** 編號在 `prd.md` 誕生，
   `clarify-log.md` 與 `input.md` 消失，`spec.md` 只剩技術節。來源標記取代
   「不寫檔」成為守門規則：沒有 `← Q-<n>` 或 `← PRD §n` 的 FR／AC 是缺陷。
+- **2026-11-29**：**來源標記拿掉。** 一份試跑的 `spec.md` 一半是問答副本，需求方讀不下去：「這一份 spec 應該是
+  完整的 spec，好像不應該再出現 QXX 什麼的東西」。定版點不變（編號仍在 SPEC 誕生），但「需求方的話 → FR／AC」
+  這一段從機械檢查退回人審。
 
 還有一處改動至今未變：
 
@@ -399,6 +405,7 @@ Always-on: ~1,620 tok  每個 session 都付
 - [x] 2026-11-29 新增 `data-models`（照 aixbdd 的 data-plan）：聚合與表從 `plan` 抽出來，表改用 DBML 寫成 `contracts/database.dbml`、OpenAPI 寫成 `contracts/api.yaml`；`formulation` 改排在三份設計之後，只交 `spec.md` 與 seam，寫完 grep 場景裡有沒有滲進表名與 operation
 - [x] 2026-11-29 `formulation` 加上 `features/dsl.md`（句型詞彙表，每個步驟恰好命中一列，實作語意只用業務語言），新增 `gherkin-and-dsl` 檢查（`check_dsl.py` ＋ G1–G9），照 aixbdd 的 gherkin-and-dsl 與 dsl-refine
 - [x] 2026-11-29 `## Implementation Decisions` 照 sdd-in-action 的 design.md 補四項：模組表加「不負責」、重大決定記選項與不選的理由、執行時的架構圖、NFR 落成處理方式（沒有 NFR 或 AC 要求的失敗處理進 `## 缺口`，不自己定）
+- [x] 2026-11-29 `spec.md` 收斂：開頭改成 `### 原文`（搬到 Document Overview 底下）＋ `## Background and Goals`（Background／Goals／Non-Goals／Persona）＋ `## Scope`；不追溯（拿掉 `← PRD §n`／`← Q-<n>`、問答表與每題小節、`check_spec.py` 第 9–11、14、16 項，新增第 19 項擋標記寫回來）；story 底下改成 `#### AC`（各標驗 FR）→ `#### FR` → `#### NFR` → `#### Question`（`- Q-<n>：…`，題號暫時、答掉就刪），照 aixbdd 的 `specify` 範本
 - [ ] 重跑 `parking-billing`：`discovery` → `spec` → `plan`（含 `formulation`），驗證單檔與一次一題
 - [ ] `verify`、`review`
 - [ ] 用 `implement` 重跑一次 parking 的某張票，驗證 skill 寫的跟做的一樣

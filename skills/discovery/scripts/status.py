@@ -125,7 +125,7 @@ def legacy_hint(specs_dir: Path) -> str | None:
     for disc in sorted(specs_dir.glob("*/discovery.md")):
         return (f"{disc.parent} 是 11-18 以前的兩檔佈局：`git mv discovery.md interview-log.md`，"
                 f"照 `skills/discovery/references/interview-log-format.md` 改成五節（問答表的每一列開成一題 "
-                f"`### Q-<n> · …`），再跑 spec 從它重寫 `spec.md` 的 `## 原文` 與 `## Open Questions`")
+                f"`### Q-<n> · …`），再跑 spec 從它重寫 `spec.md`")
     for spec in sorted(specs_dir.glob("*/spec.md")):
         if not (spec.parent / "interview-log.md").exists():
             # 不擋下來，這個 feature 會安靜地從儀表板上消失

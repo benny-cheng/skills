@@ -4,7 +4,7 @@
 用法：
     python3 check_spec.py [專案根目錄]        # 預設當前目錄
 
-檢查十八件事，全部是機械性的：
+檢查十四件事，全部是機械性的（編號是引用位址，取消的項目不重排）：
 
   1. 覆蓋——雙向。spec.md 有例子而 feature 沒有的（漏做），
      以及 feature 指向 spec.md 裡不存在的例子（發明出來的驗收條件）。
@@ -15,7 +15,7 @@
   4. 方言陷阱——中文「規則:」不是關鍵字，會被解析成散文。
   5. 步驟樣板重用率——封閉文法有沒有真的套上。沒有及格線，只報數字：
      散文式實測 76 場景／208 樣板；封閉文法 7 場景／10 樣板。
-     十八項裡只有這一項不會把退出碼變成 1。
+     十四項裡只有這一項不會把退出碼變成 1。
   6. FR 完整性——spec.md 裡有沒有 FR 完全沒掛任何例子；沒有例子，
      FORMULATION 就無從寫出場景，只能發明。
   7. v2 殘留——`## User Stories` 底下還有 `#### FR-2` 這種標題形式的規則。
@@ -24,36 +24,33 @@
      stories_in_spec() 而言也是「不存在」；文件有兩則以上 story 時，那則
      story 連同它的 `.feature` 會安靜地從覆蓋比對裡消失，跟第 7 項是同一
      種缺陷。層級寫錯（`#### US-1 · x`）與行內寫錯（少了 `·`）都算。
-  9. 紅卡群組的形式——`#### Q` 與 `**Q-<n>**` 都是精確形式；偏掉的行會讓
-     第 10、11 項一張紅卡都收不到，於是那兩項無法失敗。
- 10. 懸空的紅卡指標——`#### Q` 指向同一份 spec.md `## Open Questions` 表裡沒有的題號。
- 11. 紅卡只列待答——`#### Q` 指向表裡狀態不是「待答」的題號。已答的答案
-     已經長成某條 FR 或 AC，留著會讓地圖上的紅卡數量永遠不歸零。
- 12. AC 編號對帳——`AC-<n>.<m>` 的 `<n>` 必須等於它掛在底下的那條 FR。
+  9–11.（2026-11-29 取消）`#### Q` 紅卡群組與它對 `## Open Questions` 表的指標——spec.md
+     不再有 Q 編號，story 底下只留一行 `[NEEDS CLARIFICATION: …]`。
+ 12. AC 編號對帳——每條 AC 行尾要有「（驗 FR-n）」，而且 `AC-<n>.<m>` 的 `<n>` 必須等於它驗的那條 FR。
  13. 無主的 FR——有 FR 不屬於任何一則 story。沒有 story 認領它，就沒有任何
      `.feature` 被要求帶它的 `@example-` tag，那些 AC 於是安靜地不見了。
      第 8 項抓標題本身寫壞，這一項抓對應關係斷掉：FR 擺在第一個 story 標題
      之前，每一行都合規，照樣沒有人認領。
- 14. 來源——spec.md `## User Stories` 底下每條 FR 與 AC 行尾都要有 `← PRD §x` 或
-     `← Q-<n>`。`推論` 不算：規則或例子標推論，就是 agent 自己補的。`← Q-<n>`
-     還得指到 `## Open Questions` 表裡狀態 `已答` 的一題。
- 15. spec.md 的 `## 原文` 一節在不在——它是 `PRD §x` 唯一的依據。
- 16. 引用的段落在不在——每個 `← PRD §n` 的 `§n` 都要在 spec.md `## 原文` 裡。
+ 14.（2026-11-29 取消）FR／AC 的來源標記——spec.md 不再追溯，見第 19 項。
+ 15. spec.md 的 `### 原文`（`## Document Overview` 底下）在不在——讀規格的人靠它對得上這份規格在回答什麼。
+ 16.（2026-11-29 取消）`← PRD §n` 指到的段落在不在——不再有來源標記。
  17. 驗收旅程的引用——同目錄 `acceptance/*.feature` 每個 `@covers-<n>.<m>` 都要是
      spec.md 裡的 AC，每個 `Example:` 上方至少一個。沒有 `acceptance/` 就跳過。
      旅程不執行，不算 .feature：找 .feature 時排除 `specs/` 底下。
  18. `## Domain Concepts` 在不在——狀態是「已對焦」時要有這一節，沒有新詞、沒改聚合寫「（無）」。
+ 19. 不追溯——`### 原文` 以外不出現 `←` 來源標記；`Q-<n>` 只准當還沒答的題的那一項（`- Q-<n>：…`）。spec.md 是給人讀的完整規格，
+     問答的來龍去脈在旁邊的 interview-log.md；舊習慣寫回來時讀的人又得跳過一串索引。
 
 退出碼 0 = 全過，1 = 有問題。適合放進 CI。找不到 specs/、沒有 spec.md、
 `## User Stories` 底下沒有任何 story 也各自退出 1——那些是「先跑上一步」，
-不算在上面十八項一致性檢查裡。
+不算在上面十四項一致性檢查裡。
 
-找不到 .feature 不在此列。第 6-18 項只讀 spec.md，而 DISCOVERY 交件到 FORMULATION
+找不到 .feature 不在此列。第 6 項以後只讀 spec.md，而 DISCOVERY 交件到 FORMULATION
 開跑之間正是它們最該跑的時候，所以那時只跳過需要 .feature 的第 1-5 項並在開頭
 明講跳過了哪幾項；spec.md 乾淨就退出 0。
 
 只讀不寫。找不到什麼就說找不到，不猜——但 specs/ 與 .feature 不對稱：
-前者是停，後者是照說不誤，然後把跑得到的十三項跑完。
+前者是停，後者是照說不誤，然後把跑得到的九項跑完。
 FR／AC 的定版編號與 story 由哪些 FR 組成，都讀自
 specs/ongoing/<date>-<feature>/spec.md 同一個 `## User Stories` 段——FR 掛在它的
 story 底下，一次遍歷就同時拿到兩者，不再是兩份文件、兩份清單。
@@ -76,43 +73,53 @@ def find_features(root: Path) -> Path:
     return sorted(hits, key=lambda p: len(p.parts))[0] if hits else None
 
 
+AC_LINE = re.compile(r"^\s*-\s*\*\*AC-(\d+\.\d+)\*\*")
+VERIFIES = re.compile(r"（驗 FR-(\d+)）")
+
+
 def frs_in_spec(text: str) -> dict[str, set[str]]:
     """spec.md 的 `## User Stories` 段：FR 編號 -> AC 編號集合。
 
-    v3 把 FR 從標題改成 `#### FR` 分組底下的粗體項目，AC 則是掛在它底下的
-    清單項。理由是 AC 還要再往下掛 Given/When/Then 三行，用標題會走到 H6。
+    2026-11-29 起一則 story 底下先列 `#### AC`、再列 `#### FR`：AC 給需求方讀，排在前面，
+    不再巢狀在它的 FR 底下。哪條 AC 屬於哪條 FR，看 AC 行裡的「（驗 FR-n）」；
+    沒有標記的 AC 由 unanchored_acs() 報出來，這裡暫且照編號的 `<n>` 歸給 FR-n。
 
     FR 編號全域唯一，不是每則 story 各自從 1 起算——否則 AC-1.1 會指向
     兩個地方，`.feature` 的 @example-1.1 就失去意義。
 
-    碰到任何標題就把 current 清掉。`#### FR`／`#### NFR`／`#### Q` 三個分組
-    與 `### US-` 都是 FR 的祖先或兄弟，它們底下的項目不屬於上一條 FR。
-
     AC 只認契約宣告的 `- **AC-<n>.<m>**` 項目形式。用自由文字掃會把散文裡
-    合法的交叉引用（「此規則與 AC-2.1 的計時起點相同」）記成這條 FR 的例子，
-    然後對著 `.feature` 報一則假的「漏了 AC-2.1」——叫作者去修一個沒有錯的
-    句子，而契約從來沒有禁止在散文裡引用 AC。
+    合法的交叉引用（「此規則與 AC-2.1 的計時起點相同」）記成例子，
+    然後對著 `.feature` 報一則假的「漏了 AC-2.1」。
     """
     section = re.search(
         r"^## User Stories\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
     if not section:
         return {}
     out: dict[str, set[str]] = {}
-    current = None
     for line in section.group(1).splitlines():
-        if line.startswith("#"):
-            current = None
-            continue
         fr = re.match(r"^\*\*FR-(\d+)\*\*", line)
         if fr:
-            current = fr.group(1)
-            out.setdefault(current, set())
+            out.setdefault(fr.group(1), set())
             continue
-        if current:
-            ac = re.match(r"^\s*-\s*\*\*AC-(\d+\.\d+)\*\*", line)
-            if ac:
-                out[current].add(ac.group(1))
+        ac = AC_LINE.match(line)
+        if ac:
+            marker = VERIFIES.search(line)
+            owner = marker.group(1) if marker else ac.group(1).split(".")[0]
+            out.setdefault(owner, set()).add(ac.group(1))
     return out
+
+
+def unanchored_acs(text: str) -> list[str]:
+    """`## User Stories` 段裡沒有「（驗 FR-n）」的 AC 編號。
+
+    AC 排在 FR 前面之後，從屬關係不再由位置決定；沒有標記，讀的人就得靠編號自己接回去。
+    """
+    section = re.search(
+        r"^## User Stories\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    if not section:
+        return []
+    return [m.group(1) for line in section.group(1).splitlines()
+            if (m := AC_LINE.match(line)) and not VERIFIES.search(line)]
 
 
 def v2_forms_in_spec(text: str) -> list[str]:
@@ -162,70 +169,6 @@ def malformed_story_headings(text: str) -> list[str]:
             and not re.match(r"^### US-\d+ · \S+\s*$", line)]
 
 
-def qs_in_stories(text: str) -> tuple[set[str], list[str]]:
-    """`## User Stories` 段的 `#### Q` 分組：引用的 Q 編號，以及形式不對的行。
-
-    story 底下的紅卡只是指標——狀態、面向、答案、決策史都住在
-    `## Open Questions`。這裡只收編號，好跟那張表對帳。
-
-    形式稍偏就回傳空集合是這個檢查最危險的失敗方式：`#### Q（待答）` 不是
-    `#### Q`，`- Q-77  …` 不是 `- **Q-77**  …`，兩者都讓底下的紅卡一張都收
-    不到，於是懸空指標檢查**無法失敗**。契約寫的是精確形式，所以偏掉的行要
-    報錯，不是被容納。
-
-    形式與編號一起回傳，是因為「哪幾行算在這個分組裡」只有這一份狀態機。
-    拆成兩支函式就會有兩份，而它們遲早對分組的邊界有不同意見——那時形式
-    檢查會安靜地掃錯範圍。
-    """
-    section = re.search(
-        r"^## User Stories\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
-    if not section:
-        return set(), []
-    out: set[str] = set()
-    malformed: list[str] = []
-    in_q = False
-    for line in section.group(1).splitlines():
-        if line.startswith("#"):
-            in_q = re.match(r"^#### Q\s*$", line) is not None
-            if not in_q and line.startswith("#### Q"):
-                malformed.append(line.strip())
-            continue
-        if in_q:
-            found = re.findall(r"\*\*Q-(\d+)\*\*", line)
-            if found:
-                out.update(found)
-            elif re.search(r"Q-\d", line):
-                malformed.append(line.strip())
-    return out, malformed
-
-
-def qs_in_table(text: str) -> dict[str, str]:
-    """`## Open Questions` 表：Q 編號 -> 「狀態」欄。
-
-    只讀那一節：`## Document Overview` 底下的版本修訂歷史也是五欄表，
-    對整份掃會把它的每一列都當成一題。
-
-    狀態一起讀出來，是因為契約要求 `#### Q` 只列「待答」的題目——已答的
-    答案已經長成某條 FR 或 AC，留在紅卡群組裡會讓地圖上的紅卡數量永遠
-    不歸零。欄序固定 `| Q | 問題 | 面向 | 狀態 | 答案 |`，跟 `status.py`
-    讀的是同一張表的同一欄。
-    """
-    section = re.search(
-        r"^## Open Questions\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
-    if not section:
-        return {}
-    out: dict[str, str] = {}
-    for line in section.group(1).splitlines():
-        line = line.strip()
-        if not line.startswith("|"):
-            continue
-        cells = [c.strip() for c in line.strip("|").split("|")]
-        m = re.fullmatch(r"Q-(\d+)", cells[0])
-        if m:
-            out[m.group(1)] = cells[3] if len(cells) > 3 else ""
-    return out
-
-
 def stories_in_spec(text: str) -> dict[str, set[str]]:
     """spec.md 的 `## User Stories` 段：story-slug -> 它涵蓋的 FR 編號集合。
 
@@ -273,59 +216,37 @@ def orphan_frs(text: str) -> list[str]:
     return sorted(set(frs_in_spec(text)) - owned, key=int)
 
 
-# 標記後面允許一個全形或半形括號的註記（`← Q-4（休館日順延）`、
-# `← PRD §5（限制：問過）`），格式參考檔自己的範例就這樣寫；其餘散文不算。
-# 一條規則可以並列幾個來源：`← Q-18、Q-35`（改過之後同時依據兩題答案）
-MARKER = r"(?:PRD §[^\s、]+?|Q-\d+)"
-SOURCED = re.compile(rf"←\s*{MARKER}(?:、{MARKER})*\s*(?:[（(][^（()）]*[)）])?\s*$")
-CITED = re.compile(r"(?:←\s*|、)PRD §(\d+)")
+def has_verbatim_section(text: str) -> bool:
+    """`### 原文`（`## Document Overview` 底下）在不在。
 
-
-def unsourced_rules(text: str) -> list[str]:
-    """`## User Stories` 段裡沒有 `← PRD §x` 或 `← Q-<n>` 來源的 FR／AC 行。
-
-    來源標記三選一，但規則與例子只准前兩種：`推論` 在這兩種行上的意思正是
-    「agent 自己補了一條合理的」——那是 DISCOVERY 不寫檔那條舊紀律要擋的
-    東西，現在改用這個檢查擋。story 句子、NFR、persona 的「他要什麼」不在
-    此列，它們本來就允許推導。
-
-    只認契約宣告的兩種行首：`**FR-<n>**` 與 `- **AC-<n>.<m>**`。散文裡提到
-    FR-2 不算一條規則。
+    需求方的話是讀這份規格的起點：沒有它，讀的人對不上這份規格在回答什麼。
+    spec 從 interview-log.md 逐字照抄，之後不得改寫。2026-11-29 以前它是最後一節
+    `## 原文`，舊檔照樣認。
     """
-    section = re.search(
-        r"^## User Stories\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
-    if not section:
-        return []
+    return re.search(r"^#{2,3} 原文\s*$", text, re.M) is not None
+
+
+TRACE = re.compile(r"←|\bQ-\d+")
+OPEN_Q_ITEM = re.compile(r"^- Q-\d+[：:]")
+
+
+def traces_in_spec(text: str) -> list[str]:
+    """`### 原文` 以外出現 `Q-<n>` 或 `←` 的行；還沒答的題那一項 `- Q-<n>：…`（story 的 `#### Question`
+    或 `## Open Questions` 底下）除外，但項目底下的子項照樣查。
+
+    2026-11-29 起 spec.md 不追溯：FR／AC 不標來源、不引題號，來龍去脈只在 interview-log.md。
+    題號只當還沒答的題的標題，答掉就連同小節刪掉。原文是需求方的話，逐字照抄，所以跳過。
+    """
     out: list[str] = []
-    for line in section.group(1).splitlines():
-        is_rule = re.match(r"^\*\*FR-\d+\*\*", line) is not None
-        is_example = re.match(r"^\s*-\s*\*\*AC-\d+\.\d+\*\*", line) is not None
-        if (is_rule or is_example) and not SOURCED.search(line.rstrip()):
+    in_verbatim = False
+    for line in text.splitlines():
+        if line.startswith("#"):
+            in_verbatim = re.match(r"^#{2,3} 原文\s*$", line) is not None
+        if in_verbatim or OPEN_Q_ITEM.match(line):
+            continue
+        if TRACE.search(line):
             out.append(line.strip())
     return out
-
-
-def missing_cited_paragraphs(text: str) -> list[str]:
-    """被 `← PRD §n` 引用、但 `## 原文` 裡沒有 `§n` 段落的 n。
-
-    `## 原文` 存在只證明有一段原文，不證明每個標記指得到東西。一個指向
-    不存在段落的 `§n` 跟指對的在檔案上長得一模一樣——這正是 D4 要擋的
-    「悄悄指錯」。只認 `§<數字>` 開頭的段落；原文沿用自己的章節編號時，
-    DISCOVERY 記進 interview-log.md 時要把那個編號寫成 `§n` 形式，spec 照抄。
-    """
-    section = re.search(r"^## 原文\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
-    present = set(re.findall(r"^§(\d+)", section.group(1), re.M)) if section else set()
-    cited = set(CITED.findall(text))
-    return sorted(cited - present, key=int)
-
-
-def has_verbatim_section(text: str) -> bool:
-    """`## 原文` 一節在不在。
-
-    它是 `PRD §x` 標記唯一的依據。沒有這一節，每個 `← PRD §x` 都指向一段從未
-    寫下的話，而且不會報錯——只會悄悄指錯。spec 從 interview-log.md 逐字照抄，之後不得改寫。
-    """
-    return re.search(r"^## 原文\s*$", text, re.M) is not None
 
 
 def step_templates(texts: list[str]) -> tuple[int, int, int]:
@@ -395,21 +316,9 @@ def legacy_hint(specs_dir: Path) -> str | None:
     for disc in sorted(specs_dir.glob("*/discovery.md")):
         return (f"{disc.parent} 是 11-18 以前的兩檔佈局：`git mv discovery.md interview-log.md`，"
                 f"照 `skills/discovery/references/interview-log-format.md` 改成五節（問答表的每一列開成一題 "
-                f"`### Q-<n> · …`），再跑 spec 從它重寫 `spec.md` 的 `## 原文` 與 `## Open Questions`")
+                f"`### Q-<n> · …`），再跑 spec 從它重寫 `spec.md`")
     return None
 
-
-
-def cited_qs(text: str) -> set[str]:
-    """`## User Stories` 底下 FR／AC 行尾 `← Q-<n>` 的 <n>。"""
-    section = text.split("## User Stories", 1)[-1] if "## User Stories" in text else ""
-    section = re.split(r"^## ", section, maxsplit=1, flags=re.M)[0]
-    out: set[str] = set()
-    for line in section.splitlines():
-        if re.match(r"^\s*(-\s*)?\*\*(FR|AC)-", line):
-            for marker in re.findall(r"←\s*([^（(]*)", line):
-                out.update(re.findall(r"Q-(\d+)", marker))
-    return out
 
 
 def journey_covers(text: str) -> tuple[set[str], list[str]]:
@@ -446,9 +355,9 @@ def check(root: Path) -> int:
     if not specs_root.is_dir():
         print(f"找不到 {specs_root} —— 沒有 DISCOVERY 的產物可以比對")
         return 1
-    # 十八項裡有十三項只讀 spec.md（第 6-18 項）。DISCOVERY 交件到 FORMULATION
+    # 十四項裡有九項只讀 spec.md（第 6 項以後）。DISCOVERY 交件到 FORMULATION
     # 開跑之間還沒有任何 .feature，而那正是 spec.md 最需要被檢查的時刻——
-    # 早退會讓那十三項在整段空窗期一項都跑不到，壞掉的 spec.md 於是要等到
+    # 早退會讓那九項在整段空窗期一項都跑不到，壞掉的 spec.md 於是要等到
     # 下一個 skill 才被發現。所以缺 .feature 不再是「不能跑」，是「跑得到
     # 的先跑，跑不到的明講跳過」。
     spec_only = feat_dir is None
@@ -461,7 +370,7 @@ def check(root: Path) -> int:
     problems = 0
     if spec_only:
         print(f"specs: {specs_dir}    feature: 找不到任何 .feature\n"
-              f"只跑 spec.md 自己的十三項檢查；覆蓋比對、狀態 tag、方言陷阱、"
+              f"只跑 spec.md 自己的九項檢查；覆蓋比對、狀態 tag、方言陷阱、"
               f"缺口註解、樣板重用率五項需要 .feature，跳過。")
     else:
         print(f"specs: {specs_dir}    feature: {feat_dir}\n")
@@ -481,37 +390,17 @@ def check(root: Path) -> int:
         stext = spec_path.read_text(encoding="utf-8")
 
         if not has_verbatim_section(stext):
-            print(f"✗ {spec_path.parent.name} 的 spec.md 沒有 `## 原文` 一節，"
-                  f"每個 `← PRD §x` 都指向不存在的話 —— spec 要把 interview-log.md 的 `## 原文` 逐字抄進來")
+            print(f"✗ {spec_path.parent.name} 的 spec.md 沒有 `### 原文`——"
+                  f"spec 要把 interview-log.md 的 `## 原文` 逐字抄進 `## Document Overview` 底下")
             problems += 1
-        else:
-            absent = missing_cited_paragraphs(stext)
-            if absent:
-                print(f"✗ {spec_path.parent.name} 引用了 `## 原文` 裡沒有的段落："
-                      f"{', '.join('§' + n for n in absent)} —— 標記指向一句沒人說過的話")
-                problems += 1
 
-        unsourced = unsourced_rules(stext)
-        if unsourced:
-            print(f"✗ {spec_path.parent.name} 這些 FR／AC 沒有來源（只准 `← PRD §x` "
-                  f"或 `← Q-<n>`，`推論` 不算）：")
-            for line in unsourced:
+        # 第 19 項：完整的規格不出現問答編號與來源標記。
+        traces = traces_in_spec(stext)
+        if traces:
+            print(f"✗ {spec_path.parent.name} 的 spec.md 出現 `Q-<n>` 或 `←`——規格不追溯，"
+                  f"來龍去脈留在 interview-log.md：")
+            for line in traces:
                 print(f"    {line}")
-            problems += 1
-
-        # 第 14 項的延伸：標記指得到題，那題還得是已答——指到待答的題，
-        # 等於規則建立在一個還沒有人回答的問題上。
-        dq = qs_in_table(stext)
-        cited = cited_qs(stext)
-        ghost = sorted(cited - set(dq), key=int)
-        if ghost:
-            print(f"✗ {spec_path.parent.name} 的 `← Q-<n>` 在 `## Open Questions` 沒有這一題："
-                  f"{', '.join('Q-' + q for q in ghost)}")
-            problems += 1
-        open_ = sorted((q for q in cited & set(dq) if not dq[q].startswith("已答")), key=int)
-        if open_:
-            print(f"✗ {spec_path.parent.name} 的 `← Q-<n>` 指向還不是已答的題："
-                  f"{', '.join(f'Q-{q}（{dq[q]}）' for q in open_)}")
             problems += 1
 
         frs = frs_in_spec(stext)
@@ -560,45 +449,21 @@ def check(root: Path) -> int:
                   f"{', '.join('FR-' + b for b in barren)}")
             problems += 1
 
-        # 形式不對的紅卡群組收不到任何編號，下面兩個檢查因此無法失敗——
-        # 所以形式本身要先報錯，不能被容納成「這則 story 沒有紅卡」。
-        q_ids, q_malformed = qs_in_stories(stext)
-        q_table = dq
-        if q_malformed:
-            print(f"✗ {spec_path.parent.name} 的 `#### Q` 形式不對，紅卡收不到："
-                  f"{', '.join(q_malformed)}")
-            problems += 1
-
-        # story 底下的紅卡是指標，指到 `## Open Questions` 沒有的題號就是
-        # 斷掉的引用——通常是題目被刪了卻沒回頭清 story，或編號打錯。
-        # v2 的結構做不到這個檢查（紅卡不掛在 story 上），v3 才有。
-        dangling = sorted(q_ids - set(q_table), key=int)
-        if dangling:
-            print(f"✗ {spec_path.parent.name} 的 story 引用了 `## Open Questions` "
-                  f"裡沒有的問題：{', '.join('Q-' + d for d in dangling)}")
-            problems += 1
-
-        # 已答的不是紅卡了——它的答案已經長成某條 FR 或 AC。留在 `#### Q`
-        # 會讓地圖上的紅卡數量永遠不歸零，而那正是就緒判定要數的東西。
-        # 懸空的題號在上面報過了，這裡不重複報。
-        answered = sorted((q for q in q_ids if q_table.get(q, "待答") != "待答"),
-                          key=int)
-        if answered:
-            named = ", ".join(f"Q-{q}（{q_table[q] or '表缺狀態欄'}）" for q in answered)
-            print(f"✗ {spec_path.parent.name} 的 `#### Q` 列了狀態不是「待答」的"
-                  f"問題：{named}")
-            problems += 1
-
-        # AC 的 <n> 必須等於它掛在底下的那條 FR。巢狀讓這件事在寫的時候
-        # 不容易弄錯，但打字錯不會被結構擋下來——`AC-9.1` 打在 `**FR-1**`
-        # 底下會被記成 FR-1 的例子，然後在下面的覆蓋比對裡變成一則
+        # AC 的 <n> 必須等於它「（驗 FR-n）」的那條 FR。標記讓這件事在寫的時候
+        # 看得見，但打字錯不會被結構擋下來——`AC-9.1` 標成「（驗 FR-1）」
+        # 會被記成 FR-1 的例子，然後在下面的覆蓋比對裡變成一則
         # 「@example-9.1 不見了」的訊息，指著 .feature 說它漏寫，而錯在 spec.md。
+        loose = unanchored_acs(stext)
+        if loose:
+            print(f"✗ {spec_path.parent.name} 這些 AC 沒有「（驗 FR-n）」，看不出驗哪條規則："
+                  f"{', '.join('AC-' + a for a in loose)}")
+            problems += 1
         mismatched = sorted(
             (fr, ac) for fr, acs in frs.items() for ac in acs
             if ac.split(".")[0] != fr)
         if mismatched:
             print(f"✗ {spec_path.parent.name} 這些 AC 的編號對不上它所屬的 FR："
-                  f"{', '.join(f'AC-{ac} 掛在 FR-{fr} 底下' for fr, ac in mismatched)}")
+                  f"{', '.join(f'AC-{ac} 標的是驗 FR-{fr}' for fr, ac in mismatched)}")
             problems += 1
 
         # 第 17 項：驗收旅程不執行，`@covers-` 是它跟 spec.md 唯一的錨點。

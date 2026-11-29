@@ -89,7 +89,7 @@ python3 skills/discovery/scripts/status.py [root]   # red cards and probe covera
 `check_spec.py` belongs to `formulation`:
 
 ```bash
-python3 skills/formulation/scripts/check_spec.py [root]   # spec.md shape + source markers resolved against its own ## Open Questions and ## 原文; checks acceptance journeys' @covers- tags; adds .feature ↔ spec.md coverage once features exist
+python3 skills/formulation/scripts/check_spec.py [root]   # spec.md shape (### 原文 present, AC marked with the FR it verifies, no `←` markers or stray Q-<n>); checks acceptance journeys' @covers- tags; adds .feature ↔ spec.md coverage once features exist
 ```
 
 `check_dsl.py` belongs to `gherkin-and-dsl`:
@@ -135,15 +135,16 @@ projects individual skills borrowed from. Add a row there when a new reference i
 Each step reads what the previous step actually emitted: DISCOVERY writes only an
 append-only interview log `interview-log.md` (原文, sessions with stakeholders and rough stories,
 one `### Q-<n>` per question, confirmed decisions, open items — no rules, no `spec.md`), SPEC is the
-only writer of `spec.md` (copies 原文 verbatim, curates the log's questions into `## Open Questions`
-under the same numbers, writes what to build up to `已對焦`), PLAN writes
+only writer of `spec.md` (copies 原文 verbatim under `## Document Overview`, then writes what to build up to `已對焦`:
+background and goals, scope, stories with AC → FR → NFR → Question; no source markers and no copied Q&A —
+since 2026-11-29 the spec is a complete document for readers and the trail lives only in the log), PLAN writes
 `plan.md` (technical decisions, the three designs, then the execution plan), `contracts/database.dbml`
 and `contracts/api.yaml` (only what this feature adds or changes) and the `.feature` files from `spec.md`,
 then `tasks.md` (one section per ticket, in dependency order) from both, REVIEW audits the
 whole chain.
 
 ```
-需求方的話（interview-log.md → spec.md ## 原文）→ Story → FR → AC → Scenario → Ticket → Step → 程式碼
+需求方的話（interview-log.md → spec.md ### 原文）→ Story → AC／FR → Scenario → Ticket → Step → 程式碼
 ```
 
 Every arrow is a place intent can be lost. Changing an artifact's format breaks the chain,
@@ -160,16 +161,18 @@ Each of the first three steps holds because it runs in one main working mode:
   with an intent restatement the originator must answer yes to. Every answer is recorded on
   the spot in `interview-log.md` with the originator's words and who answered.
   **It writes no `spec.md` and no FR/AC.** It is the only skill that asks the originator questions.
-- **SPEC** is writing mode: `spec` reads the log, copies its 原文 and questions into `spec.md`
-  (the log is evidence and never edited; on a mismatch its wording wins) and turns the answered ones into FR/AC,
+- **SPEC** is writing mode: `spec` reads the log, copies its 原文 into `spec.md`
+  (the log is evidence and never edited; on a mismatch its wording wins) and turns the answered questions into FR/AC,
   `feature-mapping` (whole feature, breadth) and `example-mapping` (one story, depth)
   diagnose it, `spec-by-example` writes acceptance journeys the originator reads, `example-mapping`
   takes it to `已對焦` —
-  **none of them interviews**; a hole is opened as a new `待答` `Q-<n>` in `## Open Questions`,
-  the status goes back to `澄清中`, and the user runs `/discovery`, which reads those questions, appends them to
-  the log under the same number and asks them. **An FR or AC without `← PRD §n` or `← Q-<n>` is a
-  defect**, and a `← Q-<n>` must name an answered row in `## Open Questions` — `check_spec.py`
-  check 14 rejects both. No skill calls the next step: every step is a user-typed `/<skill>`; a skill
+  **none of them interviews**; a hole is opened as a `- Q-<n>：…` item under the affected story's `#### Question`
+  (or `## Open Questions` when it belongs to no story; the number is temporary and deleted once answered),
+  the status goes back to `澄清中`, and the user runs `/discovery`, which reads those items, appends them to
+  the log under its own next number and asks them. **Every FR or AC must come from an answered question in the log
+  or a paragraph of 原文**, but since 2026-11-29 the spec no longer carries `← PRD §n`／`← Q-<n>` markers, so nothing
+  mechanical tells a rule the originator stated from one the agent invented — that line is held by the rule and by
+  review alone (`check_spec.py` check 19 only stops markers from creeping back). No skill calls the next step: every step is a user-typed `/<skill>`; a skill
   may only DELEGATE helpers inside its own step.
 - **PLAN** owns the technical decisions (seam, modules, test levels), the three designs
   (Domain Model with aggregates and invariants in `plan.md`; tables in `contracts/database.dbml`, via `data-models`;

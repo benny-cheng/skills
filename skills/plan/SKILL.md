@@ -120,7 +120,7 @@ Check if: 同目錄的 `spec.md` 狀態是 `已對焦`、`## Open Questions` 沒
    | `spec.md` 的 `## User Stories` | 每條 FR 與 AC——seam 要看過具體的 AC 才推得出來，測試層級要逐個 AC 標，票要指得出涵蓋哪幾條；風險要指得出從哪條規則長出來 |
    | `spec.md` 的 `## Domain Concepts` 的 `### 詞彙` | 聚合、表、operation、票的標題照這些詞，不另起一套 |
    | `spec.md` 的 `## Assumptions / Constraints`、`## Non-Functional Requirements` | 外部限制與品質屬性，`## Tech Stack`、`## Boundaries`、`## Risks` 的來源 |
-   | `spec.md` `## Open Questions` 裡技術面向、狀態 `已答` 的題 | **技術決定的原始素材**（seam、模組邊界、契約、既有資產、測試慣例），行尾標 `← Q-<n>` |
+   | 同目錄 `interview-log.md` 的 `## 問答` 裡技術面向（`**面向**` 是 seam、模組邊界、介面與型別契約、排序契約／決定性、既有資產／測試慣例）、狀態 `已答` 的題 | **技術決定的原始素材**，行尾標 `← Q-<n>`（指紀錄的題號；`spec.md` 不放問答） |
    | 既有的 `.feature`（有的話） | 已經在跑的場景——這次的 `.feature` 由〈設計〉DELEGATE `formulation` 寫，不在這裡讀 |
    | `docs/TECH.md`（有的話） | 技術現況：Tech Stack 到 Boundaries 從這裡抄，逐條確認現在還成立，標 `← 專案 docs/TECH.md` |
    | `docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`（有的話） | 既有的聚合與表——這次是新增還是改動；改動要寫「原本是什麼、為什麼改」 |
@@ -157,14 +157,14 @@ seam 是驗收測試**打進系統的哪一層**（HTTP handler、application se
 
 1. ASK 把 seam 攤出來確認再寫（只重切時跳過，見〈再跑〉）。三種情況：
 
-   | `## Open Questions` 裡 `面向` 為 `seam` 的題 | 怎麼做 |
+   | 紀錄 `## 問答` 裡 `**面向**` 為 `seam` 的題 | 怎麼做 |
    | --- | --- |
    | `已答` | 只是確認，行尾標 `← Q-<n>` |
-   | `n/a`（答案欄寫了為什麼不適用） | 照那個理由選最外層能驗到行為的一層，行尾標 `← Q-<n>` |
+   | `n/a`（`**收斂結果**` 寫了為什麼不適用） | 照那個理由選最外層能驗到行為的一層，行尾標 `← Q-<n>` |
    | 沒有這題，或還 `待答` | 提出你的判斷給使用者確認：他確認或改了，標 `← 使用者 <日期>`；沒得到回答才標 `← 推論`，`## Further Notes` 的「推論的技術決定」記一條「seam 沒問過」 |
 
 MUST NOT: 把 seam 的討論變成需求訪談。發現需求有洞寫進 `## 缺口` 交回 `spec`，**不要順手問掉**——這一步沒有寫
-`## Open Questions` 的權限，順口問到的答案只活在這一次對話裡。
+`spec.md` 或紀錄的權限，順口問到的答案只活在這一次對話裡。
 
 IMPORTANT: seam 一旦寫進 `plan.md` 就往下傳——IMPLEMENT 照著打，REVIEW 把「沒人同意過的 seam」當成 finding。
 
@@ -377,8 +377,8 @@ addyosmani 的「不覆寫還有沒勾的計畫」：`tasks.md` 有人照著開�
   屬於需求的，進 `plan.md` 的 `## 缺口` 交回 `spec`。兩種都在票節那一條後面標「→ 已記入 plan.md」
 - 只重切：`spec.md` 與 `.feature` 在 `plan.md` 的日期之後都沒改，新的輸入只有 `tasks.md` 的 `#### 缺口` 列 → 跳過〈設計〉的
   seam ASK、`data-models`、API 與 `formulation` 三個 DELEGATE、Step 5 的並行 ASK（記下的回答照舊成立），屬於設計的列當場補上，從 Step 3 開始
-- 喚醒或修補之後：舊票 `#### 缺口` 裡已經被 `spec.md` `## Open Questions` 新題回答的列（判準：那一題的答案正是那一列在等的），
-  在列尾標「→ 已回答 Q-<n>」，交給新票做；不標，下一個讀缺口的人會再猜一次
+- 喚醒或修補之後：舊票 `#### 缺口` 裡已經被紀錄新題回答、`spec.md` 也照著改了的列（判準：那一題的答案正是那一列在等的），
+  在列尾標「→ 已回答 Q-<n>（interview-log.md）」，交給新票做；不標，下一個讀缺口的人會再猜一次
 
 ## 不改規格：有洞怎麼辦
 
@@ -452,7 +452,7 @@ MUST: 只寫入 `specs/ongoing/<date>-<feature>/` 的 `plan.md`、`contracts/` �
 
 告訴對方：
 
-1. **seam 是哪一層**、是確認 `## Open Questions` 裡問過的還是推的、使用者確認了沒
+1. **seam 是哪一層**、是確認紀錄裡問過的還是推的、使用者確認了沒
 2. **三份設計**：幾個聚合（新增／改動）、幾張表、幾個 operation，有沒有 `contracts/api.yaml`（還是程式碼層契約）；並排時對不上幾處、其中幾處當場改了設計、幾處交回 `spec`
 3. `formulation` 寫了幾個 `.feature`、幾個場景、覆蓋表有沒有缺口、幾個場景因為滲進設計請它改寫；動哪些模組、幾個決定標了 `推論`；幾個場景 seam 驗不到、幾個請 `formulation` 換了說法、幾個交回 `spec`
 4. 幾條風險、幾條影響程度「高」

@@ -29,9 +29,9 @@
 
 | 中間產物 | 位置 | 誰產生 | 誰接著用（用來做什麼） |
 | --- | --- | --- | --- |
-| `interview-log.md`（訪談紀錄，只追加：`## 原文`、`## Session`、`## 問答`、`## Confirmed Decisions`、`## Remaining Open Items`） | `<feature>/` | `discovery`（原文逐字、關係人、粗切 story、逐題的問答原話、結束方式） | `spec`：照抄原文與問答、從已答的題寫規則；`status.py`：算進度 |
+| `interview-log.md`（訪談紀錄，只追加：`## 原文`、`## Session`、`## 問答`、`## Confirmed Decisions`、`## Remaining Open Items`） | `<feature>/` | `discovery`（原文逐字、關係人、粗切 story、逐題的問答原話、結束方式） | `spec`：照抄原文、從已答的題寫規則（問答不抄，規則不標來源）；`plan`：讀技術面向的答案；`status.py`：算進度 |
 | `spec.md`（`待對焦`） | `<feature>/` | `spec`（唯一的寫入者） | `feature-mapping`：攤整個 feature 的流程、找缺的替代流程與反例；`example-mapping`：攤四色卡、跑診斷、問就緒；`spec-by-example`：寫驗收旅程；`story-splitting`：重切 story |
-| `spec.md` `## Open Questions` 的補問題（寫規格時發現的洞，`Q-<n>` 待答） | `<feature>/spec.md` | `spec`、`feature-mapping`、`spec-by-example`、`example-mapping`（未就緒時） | `spec`：狀態改回 `澄清中`、停；`discovery`：只讀，在紀錄追加同號的題先問 |
+| `spec.md` 的補問題（寫規格時發現的洞，受影響 story 的 `#### Question` 或 `## Open Questions` 一題 `- Q-<n>：…`，題號暫時、答掉就刪） | `<feature>/spec.md` | `spec`、`feature-mapping`、`spec-by-example`、`example-mapping`（未就緒時） | `spec`：狀態改回 `澄清中`、停；`discovery`：只讀，在紀錄用自己的題號追加一題先問 |
 | `splitting.md`（切分紀錄） | `<feature>/` | `story-splitting` | `spec`：照切法寫 story，FR 編號不重編 |
 | 驗收旅程 `*.feature`（不執行） | `<feature>/acceptance/` | `spec-by-example` | 需求方：對著旅程判就緒；`example-mapping`：提就緒問句；`formulation`：只借用語 |
 | `spec.md`（`已對焦`） | `<feature>/` | `example-mapping`（只寫需求方的決定） | `plan`：寫三份設計，再委派 `formulation` 寫可執行 `.feature`、寫技術決定 |
@@ -75,15 +75,15 @@
 
 - **上游**：`discovery`
 - **下游**：`feature-mapping` ＋ `example-mapping` ＋ `spec-by-example`（判就緒）→ `已對焦` → 交回，使用者接著叫 `plan`
-- **不做**：不訪談、不填答案、不改 `## 原文`、FR／AC 不標 `推論`、不自己寫 `已對焦`、不寫 `.feature` 也不呼叫 `formulation`、不寫 `docs/`、不寫技術決定與 seam、不排風險與並行（都是 `plan`）、不切票
+- **不做**：不訪談、不填答案、不改 `### 原文`、不標來源也不抄問答、不自己寫 `已對焦`、不寫 `.feature` 也不呼叫 `formulation`、不寫 `docs/`、不寫技術決定與 seam、不排風險與並行（都是 `plan`）、不切票
 
-1. 寫需求部分（`待對焦`）：story 與優先級、FR／AC、Edge Cases
+1. 寫需求部分（`待對焦`）：原文、背景與目標、Scope、每則 story 的 AC → FR → NFR → Question、Edge Cases
 2. 收尾檢查，必要時重切 story
 3. 自檢 `check_spec.py`
 4. 詞彙 → `spec.md` 的 `## Domain Concepts`（聚合與不變條件留給 `plan`）
 5. `feature-mapping` 與 `example-mapping` 診斷 → `spec-by-example` 寫旅程 → 就緒問句
 6. 需求方答「就緒」→ `已對焦` → 交回，停
-7. 有洞（不就緒、寫不出來源、旅程有 `# [need clarification]`）→ 開補問題、狀態改回 `澄清中`，停
+7. 有洞（不就緒、說不出來自哪一題、旅程有 `# [need clarification]`）→ 開補問題、狀態改回 `澄清中`，停
 
 #### `feature-mapping`
 
@@ -94,7 +94,7 @@
 - **不做**：不訪談、不改 US／FR／AC、不寫狀態、不判就緒、不寫 Gherkin、不產出 `feature-map.md`
 
 1. 認模式：流程內或單獨
-2. 排主流程：從 `## 原文` 抽出整個 feature 的步驟順序
+2. 排主流程：從 `### 原文` 抽出整個 feature 的步驟順序
 3. 攤列：每條 AC 一列，依 FR 分組，對齊到主流程
 4. 跑三條診斷
 5. 流程內：缺口寫進補問；印地圖與結果，交回 `spec`
@@ -122,7 +122,7 @@
 
 1. 讀 `spec.md`，挑旅程
 2. 照 `rules/journey-format.md` 寫旅程
-3. 定不下來的，就地標記並同時在 `spec.md` 的 `## Open Questions` 開一題
+3. 定不下來的，就地標記並同時在 `spec.md` 加一題補問題
 4. 跑 `check_spec.py`，第 17 項要過
 5. 交回 `spec` 或 `example-mapping`
 

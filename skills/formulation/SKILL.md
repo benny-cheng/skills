@@ -84,7 +84,7 @@ disable-model-invocation: true
 不必問。`.feature` 的位置偵測得到（見「產物隔離」），要跑哪些 story 有預設值。
 
 MUST NOT: 在這裡問問題。**不訪談**——憑空長出來的內容是缺陷。`spec.md` 的
-`## Open Questions` 還有待答時，那些對應的規則就寫不出來，不要順手決定掉。
+`## Open Questions` 還有條目時，那些對應的規則就寫不出來，不要順手決定掉。
 
 NEVER: `spec.md` 不存在、或狀態不是 `已對焦` 時，憑需求描述直接寫 `.feature`。那會
 產出一份沒有人同意過的規格，而它看起來跟真的一模一樣。唯一的例外是下面的 `@draft`：
@@ -110,7 +110,7 @@ NEVER: `spec.md` 不存在、或狀態不是 `已對焦` 時，憑需求描述�
 
 | 讀什麼 | 為了什麼 |
 | --- | --- |
-| `specs/ongoing/<date>-<feature>/spec.md` | **唯一的規範來源**——`## User Stories` 底下的 FR 與 AC 是這一步要翻譯的全部內容，`## Personas` 是 `Feature:` 敘述裡角色的來源，`## Goals / Non-Goals` 劃出碰不得的界線 |
+| `specs/ongoing/<date>-<feature>/spec.md` | **唯一的規範來源**——`## User Stories` 底下的 FR 與 AC 是這一步要翻譯的全部內容，`### Persona` 是 `Feature:` 敘述裡角色的來源，`### Goals`／`### Non-Goals` 劃出碰不得的界線 |
 | `spec.md` 的 `## Domain Concepts` 與 `docs/CONTEXT.md` | **措辭的來源**——前者是這個 feature 定下的詞，後者是專案既有的詞。同一個概念在不同 `.feature` 裡換一個說法，封閉文法的重用就從第一份開始漂移 |
 | 既有的 `.feature` 與 `features/dsl.md` | 已經定下的步驟樣板與它們的實作語意，能套就不要另造 |
 | `specs/ongoing/<date>-<feature>/acceptance/*.feature` | **用語的參考**——挑步驟句型、寫 `Feature:` 敘述、取參數名時，優先用業務方在驗收旅程裡讀過的詞，讓兩層講同一套話 |
@@ -124,7 +124,7 @@ MUST NOT: 從驗收旅程新增 `spec.md` 沒有的例子、場景或 `Then`。�
 寫新樣板之前先 grep 一次既有的 `.feature`——第三項最容易被跳過、代價最貴：封閉文法的價值全在重用，另造一個形狀等於白做。
 
 IMPORTANT: `spec.md` 由 `spec` 維護，本 skill **不得寫入**。要補一條
-規則、改一個例子，都回 `spec`；問答裡沒有的，它會開一題補問題、請使用者跑 `discovery`。本 skill 通常是
+規則、改一個例子，都回 `spec`；問答裡沒有的，它會加一題補問題、請使用者跑 `discovery`。本 skill 通常是
 `plan` 在三份設計之後 DELEGATE 的；它只交 `spec.md` 與 seam，不交設計——場景不寫表名、endpoint、欄位（見 `plan`〈設計〉）。
 
 MUST: 只做 `spec.md` `## Document Overview` 的 `狀態` 已經是 `已對焦` 的 feature；`澄清中`、`待對焦` 的整份跳過（例外只有下一段的 `@draft`），
@@ -142,9 +142,12 @@ spec.md 的 `## User Stories` 段      .feature
 ─────────────────────────────────────────────────────────────
 這則 story 的切法說明                →    Feature: 與其下的敘述
 **FR-2**  影片進度不可回退            →    Rule: 影片進度必須單調遞增
-- **AC-2.2** 進度 70% 想改 60%        →    @rule-2 @example-2.2
+- **AC-2.2** 進度 70% 想改 60%（驗 FR-2）→ 收進 Rule 2：@rule-2 @example-2.2
                                           Example: 進度回退時操作失敗
 ```
+
+`spec.md` 的 story 底下先列 `#### AC`、再列 `#### FR`；每條 AC 行尾的「（驗 FR-n）」說它屬於哪條規則，照它把 AC
+收進那條 FR 的 `Rule:`，不看 AC 在檔裡的位置。
 
 | `spec.md`（PRD 詞彙） | `.feature`（Gherkin 詞彙） |
 | --- | --- |
@@ -162,7 +165,7 @@ MUST: 每個 Example 至少對應一個場景，且**不新增 `spec.md` 裡沒�
 一個 ID 才能穩定指涉。編一個不算發明驗收條件——**ID 是定址，不是行為**。同一類還有：可執行場景
 需要、但 AC 沒寫的值（借出那一刻的時分、「R-001 有效」的讀者證期限、刷書的時刻），只要它不影響斷言。
 判準只有一條：把這個值換成別的，有沒有任何一條斷言的真假會變？會變就不是填充值，是行為——
-那個例子跳過、就地註解、回報要回 `spec` 在 `spec.md` 的 `## Open Questions` 開一題補問題。補了填充值的場景，在 `.feature` 就地留一行
+那個例子跳過、就地註解、回報要回 `spec` 在 `spec.md` 加一題補問題。補了填充值的場景，在 `.feature` 就地留一行
 註解說哪個值是補的。
 
 SHOULD: 用 UUID，不用 1、2、3——序號**可以猜**，「查別人的訂單回權限不足、查不存在的回訂單不存在」在序號下就是一個枚舉工具；ID 的形式是規格的一部分，不是排版偏好。
@@ -231,7 +234,7 @@ MUST: 每條規則的三種結果，在覆蓋表裡各標**有／無／不適用
 | 情況 | 怎麼做 |
 | --- | --- |
 | 例子的錯**可以從規則推導出來**（算術錯誤） | 規則為準，照規則算出來的數字寫場景；就地註解算式與差異，回報建議回 `spec` |
-| 規則本身含糊，兩種讀法都說得通（規格衝突） | 不要挑：跳過那個例子、就地註解、回報要回 `spec` 在 `spec.md` 的 `## Open Questions` 開一題補問題 |
+| 規則本身含糊，兩種讀法都說得通（規格衝突） | 不要挑：跳過那個例子、就地註解、回報要回 `spec` 在 `spec.md` 加一題補問題 |
 
 撞到時先讀 `references/rule-example-conflict.md`——規則、理由與判準的界線都在那裡。
 
@@ -353,13 +356,13 @@ IMPORTANT: 一個 Outline 涵蓋 Example 3.1 到 3.3 時，**三個 tag 都要�
 python3 <skill>/scripts/check_spec.py <專案根>
 ```
 
-**不能因為 `spec` 跑過同一支腳本而省略**——沒有 `.feature` 時它只跑十三項，需要 `.feature` 的五項（雙向覆蓋、狀態 tag、方言陷阱、
-缺口註解、樣板重用率）明講跳過；十八項全開只在這裡。
+**不能因為 `spec` 跑過同一支腳本而省略**——沒有 `.feature` 時它只跑九項，需要 `.feature` 的五項（雙向覆蓋、狀態 tag、方言陷阱、
+缺口註解、樣板重用率）明講跳過；十四項全開只在這裡。
 
-十八項的完整清單與各自的理由在 `scripts/check_spec.py` 開頭的說明：前五項需要 `.feature`
-（上面那五項），其餘十三項只讀 `spec.md` 與 `acceptance/`——FR 有沒有掛 AC、
-標題形式、`#### Q` 紅卡、AC 編號對帳、無主的 FR、`← PRD §x`／`← Q-<n>` 來源（`推論` 不算）、
-`## 原文` 與它的段落、驗收旅程的 `@covers-`。只讀不寫，退出碼可直接進 CI。
+十四項的完整清單與各自的理由在 `scripts/check_spec.py` 開頭的說明（編號不重排，取消的項目留著標「取消」）：前五項需要
+`.feature`（上面那五項），其餘九項只讀 `spec.md` 與 `acceptance/`——FR 有沒有掛 AC、標題形式、AC 編號對帳、無主的 FR、
+`### 原文` 在不在、驗收旅程的 `@covers-`、已對焦時的 `## Domain Concepts`、`spec.md` 不出現 `Q-<n>` 與 `←`。只讀不寫，
+退出碼可直接進 CI。
 
 - **發明比漏做更該優先看**——漏一條會被覆蓋數字抓到；憑空多一條看起來很完整，沒有人有理由懷疑它
 - 樣板重用率沒有及格線，參考點是步驟 3 的兩組實測（`examples/anti-patterns.md`）；只用一次的樣板數逼近場景數，代表文法沒有真的套上
@@ -387,7 +390,7 @@ python3 <skill>/scripts/check_spec.py <專案根>
 
 **關鍵字用英文，名稱與步驟用中文。** 不加 `# language:` 那一行（英文是預設方言）。完整骨架見步驟 3 的範例。
 
-`Feature:` 底下的敘述寫這則 story 的「作為⋯我要⋯以便⋯」：角色抄 `spec.md` 的 `## Personas`，能力與價值從涵蓋的 FR 濃縮（起點是
+`Feature:` 底下的敘述寫這則 story 的「作為⋯我要⋯以便⋯」：角色抄 `spec.md` 的 `### Persona`，能力與價值從涵蓋的 FR 濃縮（起點是
 `## User Stories` 的切法說明）——它是這份規格存在的理由，而讀 `.feature` 的人不會同時開著 `spec.md`。
 
 ### 狀態 tag —— 每個檔恰好一個

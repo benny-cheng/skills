@@ -17,7 +17,7 @@ disable-model-invocation: true
 | --- | --- |
 | **職責** | 把一則 story 攤成四色卡地圖、跑四條診斷，把就緒問句交給使用者 |
 | **讀** | 流程內：`specs/ongoing/<date>-<feature>/spec.md`（`待對焦`）與同目錄的 `acceptance/`；單獨：一段 story 的描述 |
-| **寫** | 流程內：`spec.md` 的 `狀態`（使用者答「就緒」才寫 `已對焦`）或在 `## Open Questions` 開 `待答` 題；單獨：不寫檔。地圖只印在終端 |
+| **寫** | 流程內：`spec.md` 的 `狀態`（使用者答「就緒」才寫 `已對焦`）或在 `## Open Questions` 加補問題；單獨：不寫檔。地圖只印在終端 |
 | **上游** | `spec`（`spec.md` 寫完、`feature-mapping` 跑完後呼叫）；也可單獨使用 |
 | **下游** | 就緒 → 交回 `spec`，使用者接著叫 `plan`；未就緒 → `spec`〈有洞〉 |
 | **不做** | 不替使用者判就緒、不把紅卡問到收斂、不切 story、不寫 Gherkin、不產出 `example-map.md` |
@@ -77,7 +77,7 @@ MUST NOT: 先把規則寫滿再回頭補例子。那個順序會得到一批「�
 | 🟨 | story | `US-<n>` |
 | 🟦 | rule | `FR-<n>` |
 | 🟩 | example | `AC-<n>.<m>` |
-| 🟥 | question | `Q-<n>` |
+| 🟥 | question | story 的 `#### Question` 的一題 `Q-<n>`（不屬於任何 story 的在 `## Open Questions`） |
 
 **一個詞義衝突要先講清楚。** Matt Wynne 把藍卡描述成 "a business rule or acceptance criterion"——在 Example
 Mapping 的血統裡 **AC 是藍卡**；在主流 PRD／Jira 用法裡，AC 是那串 Given/When/Then。`spec.md` 用的是後者，
@@ -97,7 +97,7 @@ US-1  身為 P-1（讀者），我想借書時就知道哪天要還
 │   └─🟩 AC-1.3  順延後又碰上休館 → 順延到第一個開館日
 ├─🟦 FR-2  到期前可續借一次
 │   └─🟩 AC-2.1  到期前第一次續借 → 到期日延 14 天
-└─🟥 Q-2  總館規章對逾期讀者續借的規定    ← 擋住 FR-2
+└─🟥 總館規章對逾期讀者續借的規定    擋住 FR-2
 
 診斷：🟦 2  🟩 4  🟥 1
   ⚠ 還有 1 張紅卡 —— 未就緒
@@ -133,7 +133,7 @@ US-1  身為 P-1（讀者），我想借書時就知道哪天要還
 
 ### 4. 就緒判定 —— 票不是你投的
 
-產出：判讀與就緒問句；流程內使用者答「就緒」→ `spec.md` 狀態 `已對焦`，答未就緒 → `## Open Questions` 的 `待答` 題
+產出：判讀與就緒問句；流程內使用者答「就緒」→ `spec.md` 狀態 `已對焦`，答未就緒 → `## Open Questions` 的補問題
 
 原始實踐用**大拇指投票**：三方各自表態。這裡沒有三方，而 `docs/ai-sdlc.md` 已經定調：agent 取代三方對話
 當提問者，但「**沒有業務脈絡的最終裁量權——它問得出問題，答不了**」。所以流程是：攤開地圖 → 跑完四條診斷 →
@@ -144,7 +144,7 @@ US-1  身為 P-1（讀者），我想借書時就知道哪天要還
 
 ```
 驗收旅程在 specs/ongoing/2026-09-14-library/acceptance/，照著讀一遍。
-還有 1 張紅卡（Q-2 總館規章），擋住 FR-2。
+還有 1 張紅卡（總館規章對逾期讀者續借的規定），擋住 FR-2。
 我的判讀：未就緒——這條會改變續借准不准的行為。
 
 你要 (a) 先去問總館流通組，還是 (b) 認了這個風險先往下走？
@@ -153,7 +153,7 @@ US-1  身為 P-1（讀者），我想借書時就知道哪天要還
 | 使用者回答 | 怎麼做 |
 | --- | --- |
 | 就緒 | `spec.md` `## Document Overview` 的 `狀態` 寫 `已對焦` |
-| 未就緒，或選了去問別人 | 把他要問的事在 `spec.md` 的 `## Open Questions` 開成補問題（`Q-<n>` 待答），交回 `spec` 走它的〈有洞〉——由它把狀態改回 `澄清中`。紅卡（`#### Q` 指到的待答題）在喊停時、或剛開了補問題時會出現 |
+| 未就緒，或選了去問別人 | 把他要問的事在 `spec.md` 的受影響 story 的 `#### Question`（不屬於任何 story 就 `## Open Questions`）加一題補問題，交回 `spec` 走它的〈有洞〉——由它把狀態改回 `澄清中`。紅卡（`#### Question` 與 `## Open Questions` 裡的題）在喊停時、或剛開了補問題時會出現 |
 
 MUST NOT: agent 自己把 `spec.md` `## Document Overview` 的 `狀態` 推到 `已對焦`。
 
@@ -164,7 +164,7 @@ MUST NOT: agent 自己把 `spec.md` `## Document Overview` 的 `狀態` 推到 `
 
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
-| `spec.md`（流程內）：`狀態`，或 `## Open Questions` 的 `待答` 題 | 4 | `../spec/references/spec-format.md` |
+| `spec.md`（流程內）：`狀態`，或 `## Open Questions` 的補問題 | 4 | `../spec/references/spec-format.md` |
 
 地圖只印在終端；單獨模式不寫檔。**本 skill 是唯一寫 `已對焦` 的 skill**，但寫的是使用者的決定：
 
@@ -185,5 +185,5 @@ MUST NOT: 單獨模式產出一份 `example-map.md`。**第二個裝規則與例
 - [ ] 四條診斷都給了結果，觸發的那幾條指名了該交給哪個 skill
 - [ ] 流程內模式：就緒問句提到 `acceptance/` 的路徑，並給了判讀與選項
 - [ ] `已對焦` 只在使用者答「就緒」之後才寫；代演時修訂歷史那一列寫了代演與待誰驗收
-- [ ] 使用者答未就緒 → 要問的事在 `## Open Questions` 開成了 `待答` 題，交回 `spec`
+- [ ] 使用者答未就緒 → 要問的事在 `## Open Questions` 加成了補問題，交回 `spec`
 - [ ] 單獨模式沒有寫任何檔案，沒有產出 `example-map.md`

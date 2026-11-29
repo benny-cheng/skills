@@ -25,6 +25,7 @@
 | [Spec-driven development with Tessl](https://docs.tessl.io/use/spec-driven-development-with-tessl) | Tessl | `docs/sdd.md` | SDD 的另一種實作 |
 | [Understanding SDD: Kiro, spec-kit, and Tessl](https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html) | Birgitta Böckeler | `docs/sdd.md` | 三種工具的比較 |
 | [EARS](https://alistairmavin.com/ears/) | Alistair Mavin | `docs/sdd.md` | 需求句型 |
+| [sdd-in-action `specs/design.md`](https://github.com/huangjia2019/sdd-in-action/blob/master/book-code/specs/design.md) | huangjia2019（《規範驅動開發》第 5 章範例） | `skills/plan`（`references/tech-format.md`） | `## Implementation Decisions` 補的四項：模組職責表的「不負責」欄、ADR 式的選項與不選的理由、執行時的架構圖、NFR 落成具體處理方式（錯誤處理、安全、可運維）。它的錯誤處理表會自己定重試與降級，我們改成沒有 NFR 或 AC 要求的就進 `## 缺口` |
 | [The Humanizing Work Guide to Splitting User Stories](https://www.humanizingwork.com/the-humanizing-work-guide-to-splitting-user-stories/) | Humanizing Work | `skills/story-splitting` | 九種切分模式與挑選切法的兩條規則 |
 
 ## 其他 skill 專案

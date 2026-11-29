@@ -208,7 +208,8 @@ MUST NOT: 在這一步改 `api/openapi.yaml` 或寫 migration。`contracts/` 是
 8. READ `references/tech-format.md`。
 9. WRITE 七節：`## Tech Stack`、`## Commands`、`## Project Structure`、`## Code Style`、`## Boundaries`、
    `## Implementation Decisions`、`## Testing Decisions`。前五節（技術現況）照舊完整寫出——`plan.md` 自成一體；
-   `## Implementation Decisions` 寫動哪些模組、程式碼層的介面與埠、架構決定、互動，**不放** API 契約與 schema；
+   `## Implementation Decisions` 寫動哪些模組（含每個模組不負責什麼）、程式碼層的介面與埠、架構決定、互動與架構圖、
+   重大決定考慮過的選項、NFR 怎麼落地，**不放** API 契約與 schema；沒有 NFR 或 AC 要求的失敗處理不在這裡定，進 `## 缺口`；
    `## Testing Decisions` 寫 seam 與每個 AC 在哪一層測。每條行尾標來源（五選一）；可以用 `推論`，但每一條同時
    列進 `## Further Notes` 的「推論的技術決定」。
 
@@ -434,7 +435,7 @@ MUST: 只寫入 `specs/ongoing/<date>-<feature>/` 的 `plan.md`、`contracts/` �
 - [ ] `.feature` 由 `formulation` 只看 `spec.md` 與 seam 寫成，grep 過場景裡沒有 `contracts/` 的表名、欄位、路徑、`operationId` 與狀態碼；覆蓋缺口進了 `## 缺口`
 - [ ] seam 攤給使用者確認過，回覆記在回報裡；談 seam 時發現的需求洞進了 `## 缺口`，沒有順口問掉
 - [ ] 三份設計並排對過；錯在設計的當場改了、記進 `## Further Notes`；錯在需求的進了 `## 缺口` 交回 `spec`；API 契約每個 operation 指得出 AC
-- [ ] 技術決定七節都在（空的寫了為什麼空），`## Implementation Decisions` 裡沒有 API 契約與 schema；每條行尾有來源，每條 `← 推論` 同時列在 `## Further Notes`
+- [ ] 技術決定七節都在（空的寫了為什麼空），`## Implementation Decisions` 裡沒有 API 契約與 schema；模組表每列有「不負責」、架構圖的方框都在模組表或外部系統裡、每條 NFR 落成了一列處理方式；每條行尾有來源，每條 `← 推論` 同時列在 `## Further Notes`
 - [ ] 每個場景都對照過 seam；有要回 `spec` 的 `## 缺口` 時沒有切票
 - [ ] `## 依賴圖` 的節點是模組與契約；`## Risks` 每條指得出從哪條規則長出來、標了影響程度
 - [ ] 每張票答得出能 demo 什麼；每張票每一欄都在（沒有就「無」），模組照抄、沒有檔案路徑，接合點是路徑加種類；沒有 L 與 XL

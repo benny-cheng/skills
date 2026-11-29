@@ -130,7 +130,7 @@ docs/TECH.md                     ARCHIVE  Tech Stack 到 Boundaries 的現況
 | Tech Stack | 語言、框架、主要依賴與版本、不准引入的依賴、沿用的既有資產 | 技術面向的答案、專案檔 |
 | Commands／Project Structure／Code Style | 完整命令（含跑場景與閘門）、目錄各裝什麼、命名格式加一段真實程式碼 | 專案檔（`← 專案 <路徑>`） |
 | Boundaries | 總是要做／要先問／絕對不做 三張清單 | 技術面向的答案 |
-| Implementation Decisions | 動哪些模組、程式碼層的介面與埠、架構決定（API 契約與 schema 移到下面三份設計） | 技術面向的答案 |
+| Implementation Decisions | 動哪些模組（含不負責什麼）、程式碼層的介面與埠、架構決定與重大決定的選項、互動與架構圖、NFR 怎麼落地（API 契約與 schema 移到下面三份設計；2026-11-29 起照 sdd-in-action 的 design.md 補上不負責、選項、架構圖與 NFR） | 技術面向的答案、`spec.md` 的 NFR 與限制 |
 | Testing Decisions | 框架與位置 ＋ **seam** ＋ 每個 AC 的測試層級 ＋ 既有測試的 prior art | 技術面向的答案、專案檔 |
 
 三份設計（格式契約在 `skills/data-models/references/data-format.md` 與 `skills/plan/references/design-format.md`；2026-11-20 起，照 aixbdd 的 system-analysis 盤點介面、API 契約交給 `api-and-interface-design`；2026-11-29 起照 aixbdd 的 data-plan，聚合與表交給 `data-models`，表與 OpenAPI 搬進 `contracts/`）：
@@ -398,6 +398,7 @@ Always-on: ~1,620 tok  每個 session 都付
 - [x] 2026-11-22 `formulation` 從 SPEC 搬進 PLAN：`plan` 定了 seam 之後委派它，排在 Domain Model／Schema／API 之前——`.feature` 只寫業務行為，先設計的話 endpoint 與表名會滲進場景
 - [x] 2026-11-29 新增 `data-models`（照 aixbdd 的 data-plan）：聚合與表從 `plan` 抽出來，表改用 DBML 寫成 `contracts/database.dbml`、OpenAPI 寫成 `contracts/api.yaml`；`formulation` 改排在三份設計之後，只交 `spec.md` 與 seam，寫完 grep 場景裡有沒有滲進表名與 operation
 - [x] 2026-11-29 `formulation` 加上 `features/dsl.md`（句型詞彙表，每個步驟恰好命中一列，實作語意只用業務語言），新增 `gherkin-and-dsl` 檢查（`check_dsl.py` ＋ G1–G9），照 aixbdd 的 gherkin-and-dsl 與 dsl-refine
+- [x] 2026-11-29 `## Implementation Decisions` 照 sdd-in-action 的 design.md 補四項：模組表加「不負責」、重大決定記選項與不選的理由、執行時的架構圖、NFR 落成處理方式（沒有 NFR 或 AC 要求的失敗處理進 `## 缺口`，不自己定）
 - [ ] 重跑 `parking-billing`：`discovery` → `spec` → `plan`（含 `formulation`），驗證單檔與一次一題
 - [ ] `verify`、`review`
 - [ ] 用 `implement` 重跑一次 parking 的某張票，驗證 skill 寫的跟做的一樣

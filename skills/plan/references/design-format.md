@@ -25,6 +25,11 @@
 `implement` 做一張票時，把它涵蓋的 operation 與用到的 `components` 從 `contracts/api.yaml` 照抄進專案的
 `api/openapi.yaml`；`contracts/api.yaml` 是來源，搬的時候不改形狀。
 
+**引用既有的 `components`**：新 operation 要用 `api/openapi.yaml` 已經有的定義（錯誤格式、共用的 response）時，照樣寫
+`$ref: '#/components/…'`，**不在本檔重複宣告**——搬進 `api/openapi.yaml` 之後它就解析得到。檔尾 `components` 底下留一行註解，
+列出這幾個沿用的名字與它們住在哪（「`Problem`、`BadRequest` 沿用 `api/openapi.yaml`」）。代價是本檔單獨拿去驗證時這幾個 `$ref`
+解析不到；為了能單獨驗證而在本檔再宣告一份，搬的時候就會撞名或悄悄分家。
+
 `plan.md` 的摘要表：
 
 ```markdown

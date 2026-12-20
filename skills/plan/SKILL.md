@@ -194,7 +194,14 @@ MUST NOT: 在這一步改 `api/openapi.yaml` 或寫 migration。`contracts/` 是
 
 6. DELEGATE `../formulation/SKILL.md`（只重切時跳過，見〈再跑〉）：照它把 `spec.md` 寫成 `features/*.feature`、跑
    `check_spec.py`、產覆蓋表。交給它的只有 `spec.md`、seam 與它自己要讀的檔——**不給** `contracts/` 與 `plan.md` 的設計。
-   它回報的覆蓋缺口（`spec.md` 漏了例子、規則與例子打架）WRITE 進 `## 缺口`，交回 `spec`。
+   它回報的覆蓋缺口（`spec.md` 漏了例子、規則與例子打架）WRITE 進 `## 缺口`，交回 `spec`。分兩種，去處不同：
+
+   | 回報的是 | 例子 | 去處 |
+   | --- | --- | --- |
+   | 一條 FR、或 FR 文字裡一個**會改變行為的分支**，沒有任何 AC 驗它；規則與例子打架 | FR-14 寫「中間的空白照留」，沒有一條 AC 有中間空白 | `## 缺口`，交回 `spec`——不切票 |
+   | 已經有例子撐住的分支，**少一個邊界值或另一個等價的值** | 已有半形與全形空白的例子，tab 沒有；FR-12 沒有「全是做完」的例子 | `## Further Notes` 的「沒開成缺口的覆蓋觀察」，寫為什麼判它等價——不擋切票 |
+
+   判準：把那個少掉的例子補上，**可能變紅的實作**是不是已經會被既有的某個例子抓到？會 → 第二種；不會 → 第一種。拿不準判第一種。
 7. CHECK 設計有沒有滲進場景：拿 `contracts/database.dbml` 的表名與欄位名、`contracts/api.yaml` 的路徑與 `operationId`
    去 grep 這次寫的 `.feature` 與 `features/dsl.md`（實作語意欄也只准業務語言），再看有沒有 HTTP 狀態碼。有 → 再 DELEGATE `formulation` 改寫那幾個場景：交給它那一句與
    「改成需求方會說的話」，措辭由它定。
@@ -255,6 +262,8 @@ MUST NOT: 在這一步改 `api/openapi.yaml` 或寫 migration。`contracts/` 是
 Step 1 記下舊的 `tasks/` 目錄 → 先照〈再跑〉併成一份 `tasks.md`。然後 READ `references/tasks-format.md`，切：
 
 3. 切出**最薄的完整路徑**當第一張票：碰到每一層、邏輯最少。它證明的是接線，不是行為。專案已經有骨架就跳過。
+   專案還是空的、要照一個樣板（`← Q-<n>` 指定的 skeleton）起頭時：搬樣板是 `00` 前置整理（不交付行為，只證明樣板在新位置
+   照樣綠），最薄的完整路徑是 `01`，也是第一張碰到這批 FR 的票——搬樣板證明不了這批行為的接線。
 4. 其餘依 `spec.md` 的 FR 切，一張票一組相關的 `@example-N.M`。每張票守三條規則（〈三條切票規則〉）：
    **垂直**——穿過所有層；**自己可 demo**——做完當下就能展示；**塞得進一個全新 session**。每張票問一次「做完之後
    我能 demo 什麼」，答不出來就是水平切片，重切。
@@ -339,6 +348,9 @@ MUST: 寫 `tasks.md` 之前先把票的清單攤給使用者看——編號、�
 
 使用者說要改 → 回 Step 3／4／5 重切，再攤一次、再問一次。**點頭之前不寫 `tasks.md`。**
 
+代演時（`../discovery/references/stand-in-mode.md`），點頭的原話與 `代演 開發者 <日期>（待 <誰> 驗收）` 寫在 `tasks.md`
+開頭三行之後的一行；seam 確認、要不要並行照 `references/tech-format.md` 的來源標記寫代演。
+
 IMPORTANT: **切太細是這一步最常見的失效**，而且不會自己被發現——一疊原子化的小票看起來很專業，卻丟掉了「這幾件事其實是同一件」；
 為了並行把一件事切成兩張 `爭用` 同一段邏輯的票，換到的是零：它們照樣不能同時做。
 
@@ -395,7 +407,7 @@ MUST NOT: 在這一步新增、刪除或改寫任何 FR、AC、story、範圍；
 | **技術選擇** | 哪個 library、欄位叫什麼 | `## Further Notes` 的「留給 IMPLEMENT 的技術選擇」 |
 | **執行上的選擇** | 某個檢查要不要加 | 留給 IMPLEMENT 決定 |
 | **場景驗不到** | 〈設計〉第 10 步找到的 | 換說法看得到 → 再 DELEGATE `formulation`；怎麼換都看不到 → `## 缺口` 交回 `spec`（換驗法） |
-| **`.feature` 的覆蓋缺口** | 〈設計〉第 6 步 `formulation` 回報的：`spec.md` 漏了例子、規則與例子打架 | `## 缺口`，交回 `spec` |
+| **`.feature` 的覆蓋缺口** | 〈設計〉第 6 步 `formulation` 回報的：`spec.md` 漏了例子、規則與例子打架 | `## 缺口`，交回 `spec`；只少一個等價值的，進 `## Further Notes`（〈設計〉第 6 步的表） |
 | **三份設計對不上、依賴圖切不出票** | 表屬於兩個聚合、不變條件沒人守、operation 改兩個聚合；照圖排會把一條行為拆成兩半 | 錯在設計 → 不進 `## 缺口`：這一步當場改掉錯的那一份，記進 `## Further Notes` 的「技術決定的修訂」；錯在需求 → `## 缺口` 交回 `spec` |
 | **需求的洞** | 某條規則在某個情況下該怎麼做，沒人說過；兩條 FR 對同一個介面假設不一樣 | `## 缺口`，告訴使用者跑 `spec`；它開成補問題、交給 `discovery` 問 |
 
@@ -432,7 +444,7 @@ MUST: 只寫入 `specs/ongoing/<date>-<feature>/` 的 `plan.md`、`contracts/` �
 交回前逐項確認；任何一項答「否」就不交——修好，或在回報裡明說哪一項沒過：
 
 - [ ] `spec.md`、`api/openapi.yaml` 與任何程式碼沒有新增、刪除或改寫；`.feature` 只經 `formulation` 寫或改
-- [ ] `.feature` 由 `formulation` 只看 `spec.md` 與 seam 寫成，grep 過場景裡沒有 `contracts/` 的表名、欄位、路徑、`operationId` 與狀態碼；覆蓋缺口進了 `## 缺口`
+- [ ] `.feature` 由 `formulation` 只看 `spec.md` 與 seam 寫成，grep 過場景裡沒有 `contracts/` 的表名、欄位、路徑、`operationId` 與狀態碼；覆蓋缺口照〈設計〉第 6 步的表分成 `## 缺口` 與 `## Further Notes`
 - [ ] seam 攤給使用者確認過，回覆記在回報裡；談 seam 時發現的需求洞進了 `## 缺口`，沒有順口問掉
 - [ ] 三份設計並排對過；錯在設計的當場改了、記進 `## Further Notes`；錯在需求的進了 `## 缺口` 交回 `spec`；API 契約每個 operation 指得出 AC
 - [ ] 技術決定七節都在（空的寫了為什麼空），`## Implementation Decisions` 裡沒有 API 契約與 schema；模組表每列有「不負責」、架構圖的方框都在模組表或外部系統裡、每條 NFR 落成了一列處理方式；每條行尾有來源，每條 `← 推論` 同時列在 `## Further Notes`

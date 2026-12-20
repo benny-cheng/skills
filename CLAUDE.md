@@ -1,197 +1,165 @@
-# CLAUDE.md
+# AGENTS instructions
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This repository is the `benny-skills` Claude Code plugin. Its product is `skills/`: one set,
+`ai-bdd`, that carries a requirement from the first conversation to merged code using BDD, plus
+five addyosmani skills kept verbatim outside the pipeline. These instructions are for working on
+this repository; the skills themselves are what consuming projects install. `AGENTS.md` is a
+symlink to this file.
 
-## What this repo is
+## Naming
 
-A Claude Code **plugin** (`benny-skills`) whose product is the `skills/` directory; its skills
-currently form one set, `ai-bdd`, plus five addyosmani skills kept verbatim outside the pipeline
-(`incremental-implementation`, `test-driven-development`, `context-engineering`,
-`source-driven-development`, `doubt-driven-development`; manual `/<name>` only). Everything
-else explains why those skills look the way they do (`docs/`, `PLAN.md`).
+- Write the six steps in capitals in prose: **DISCOVERY → SPEC → PLAN → IMPLEMENT → REVIEW →
+  VERIFY**. Write skills as code tokens: `discovery`, `/implement <ticket>`.
+- Keep artifact tokens literal, never translated or paraphrased, even in English text:
+  `## 原文`, `### Q-<n>`, `#### Question`, `已對焦`, `澄清中`, `## 缺口`, `← 推論`, `@ready`.
+- 需求方 is the **originator**, the person whose words 原文 records. Only `discovery` talks to them.
+- **Seam** means the one boundary the acceptance tests drive, as `plan` defines it; do not use it
+  for an arbitrary module interface.
 
-The plugin's subject is a six-step pipeline:
+## Environment Setup
 
-**DISCOVERY → SPEC → PLAN → IMPLEMENT → REVIEW → VERIFY**
-
-(brainstorming → to spec → to plan → implement → review → verify.) Only the first four
-steps exist as skills; REVIEW and VERIFY are planned. PLAN is served by one skill, `plan`
-(following addyosmani's planning flow: collect; design — the seam, then Domain Model and Database Schema
-delegated to `data-models` (tables as `contracts/database.dbml`), then the API contract delegated to
-`api-and-interface-design` (`contracts/api.yaml`), the three checked side by side, then the `.feature` files
-delegated to `formulation` (given only `spec.md` and the seam; every step matches one row of `features/dsl.md`, checked by
-`gherkin-and-dsl`; then grepped for leaked table and operation names),
-plus the technical decisions with the seam confirmed by the user; dependency graph; vertical slices; write the tasks;
-order and checkpoints; `plan.md` is written during the steps, and only `tasks.md` waits for the user's nod
-on the slicing — one section per ticket, so tickets can run in parallel — and STOPs for
-`/implement <ticket>`); `data-models` can also be run alone, advice only. IMPLEMENT is served by
-`implement` (one ticket end to end: test layer red first, gate, merge-back) and `behavior-driven-development`
-(green and refactor, delegated by `implement`; `disable-model-invocation`, so only
-that delegation or a manual `/behavior-driven-development` runs it). When all of a feature's tickets are merged,
-`archive` writes what it delivered into the project's current truth under `docs/` and moves
-its directory from `specs/ongoing/` to `specs/sleeping/`. SPEC is served by `spec`, `feature-mapping`, `example-mapping` and
-`spec` (writes `spec.md` from the recorded answers — what to build and what not to: context,
-personas, goals and non-goals, prioritised stories with FR → AC, domain concepts, edge cases;
-it stops once `已對焦` and writes no technical decisions) and `spec-by-example` (writes
-business-language acceptance journeys under `acceptance/`, not executed). `formulation`, BDD's own
-Formulation practice, is delegated by `plan`. `docs/ai-sdlc.md`
-explains which steps map onto BDD's practices and which are this project's own additions.
+- Nothing to install. The scripts and tests use the Python 3 standard library only.
+- `claude` CLI is needed for `claude plugin validate`.
+- There is no CI. Every check below is run by hand before committing.
 
 ## Commands
 
-### Plugin
+- **Validate the plugin (the gate):** `claude plugin validate .`
+- **Audit one skill:** `python3 skills/skill-rules/scripts/audit_skill.py skills/<name>`
+- **Run all unit tests:** `python3 -m unittest discover -s tests`
+- **Run one test file:** `python3 -m unittest discover -s tests -p test_check_dsl.py`
+- **Interview progress per feature:** `python3 skills/discovery/scripts/status.py [root]`
+  (red cards and probe coverage, read from `interview-log.md`'s `## 問答`)
+- **Check spec.md shape and coverage:** `python3 skills/formulation/scripts/check_spec.py [root]`
+  (`### 原文` present, each AC names its FR, no `←` markers or stray `Q-<n>`, acceptance
+  `@covers-` tags, `.feature` ↔ `spec.md` coverage once features exist)
+- **Check steps against the DSL:** `python3 skills/gherkin-and-dsl/scripts/check_dsl.py [root]`
+  (every step matches exactly one row of `features/dsl.md`)
 
-```bash
-claude plugin validate .              # the gate
-python3 skills/skill-rules/scripts/audit_skill.py skills/<name>   # mechanical skill audit
-```
+`--strict` fails on exactly one warning — a root `CLAUDE.md` is not loaded when the plugin is
+installed. This repo is both the plugin and where it is developed, so the gate is plain `validate`.
+The skill scripts default `root` to `.` and exit 1 naming what is missing when they find no
+artifacts; that is intended, not breakage.
 
-There is no CI configuration — `validate` and the unit tests are run by hand.
+## Repository Structure
 
-**`--strict` cannot pass here, and that is a deliberate trade.** It fails on one
-warning: a `CLAUDE.md` at the plugin root is not loaded when the plugin is *installed*,
-so the validator treats shipping one as a mistake. This repo is both the plugin and the
-place the plugin is developed, and the file earns its place in the second role. Use plain
-`validate` as the gate; run `--strict` when you want to see everything, expecting that
-one warning and nothing else.
+- `.claude-plugin/plugin.json` — plugin manifest
+- `skills/` — every skill, one `SKILL.md` per directory, flat (`validate` does not recurse)
+  - DISCOVERY: `discovery`
+  - SPEC: `spec`, `feature-mapping`, `example-mapping`, `spec-by-example`, `story-splitting`
+  - PLAN: `plan`, delegating `data-models`, `api-and-interface-design`, `formulation`
+    (which delegates `gherkin-and-dsl`)
+  - IMPLEMENT: `implement`, delegating `behavior-driven-development`; `archive` once all of a
+    feature's tickets are merged
+  - REVIEW, VERIFY: planned, no skills yet
+  - Outside the pipeline: `skill-rules` (house style for writing and auditing skills);
+    `incremental-implementation`, `test-driven-development`, `context-engineering`,
+    `source-driven-development`, `doubt-driven-development` (manual `/<name>` only)
+- `docs/` — what the skills are built on
+  - `bdd.md`, `example-mapping.md`, `feature-mapping.md`, `tdd.md`, `sdd.md` — transcriptions of
+    outside sources
+  - `ai-sdlc.md` — this project's position: why six steps, which parts are not BDD
+- `tests/` — stdlib unit tests for the skill scripts; `_load.py` loads a script by path
+- `README.md` — each skill's responsibilities and the table of artifacts between steps
+- `RESOURCES.md` — every outside source and the skill projects individual skills borrowed from
 
-### Skill scripts
+## Architecture Boundaries
 
-Both take a project root and default to `.`; both exit 1 and name what is missing rather
-than inferring anything from zero input.
-
-`status.py` belongs to `discovery`:
-
-```bash
-python3 skills/discovery/scripts/status.py [root]   # red cards and probe coverage per feature, read from interview-log.md's ## 問答
-```
-
-`check_spec.py` belongs to `formulation`:
-
-```bash
-python3 skills/formulation/scripts/check_spec.py [root]   # spec.md shape (### 原文 present, AC marked with the FR it verifies, no `←` markers or stray Q-<n>); checks acceptance journeys' @covers- tags; adds .feature ↔ spec.md coverage once features exist
-```
-
-`check_dsl.py` belongs to `gherkin-and-dsl`:
-
-```bash
-python3 skills/gherkin-and-dsl/scripts/check_dsl.py [root]   # every step in features/*.feature matches exactly one row of features/dsl.md; duplicate rows, Data Table on a row that does not support it; unused rows reported
-```
-
-All three have stdlib unit tests:
-
-```bash
-python3 -m unittest discover -s tests
-```
-
-## Architecture
-
-### The document contract
-
-`docs/` holds two kinds of file with deliberately different change rules. Respect the
-split — it exists because an earlier version blended them and nobody went back to check
-the source.
-
-| File | Contains | Changes when |
-| --- | --- | --- |
-| `docs/bdd.md` | Cucumber's own definitions of Discovery / Formulation / Automation | A source changed the definition, or we misread it. **Never** to record a project opinion. |
-| `docs/example-mapping.md` | Matt Wynne's Example Mapping article — four cards, the table as feedback, the 25-minute box, rough examples | ″ |
-| `docs/feature-mapping.md` | John Ferguson Smart's Feature Mapping article — example → steps → consequences rows, grouped by rule, breadth-first | ″ |
-| `docs/tdd.md` | Canon TDD, the three laws, the two schools — BDD's parent, and the inner loop of `bdd.md`'s double-loop figure | ″ |
-| `docs/sdd.md` | Spec-Driven Development per Spec Kit / Kiro / Tessl, and why its "spec" is not BDD's | ″ |
-| `docs/ai-sdlc.md` | This project's position: why six steps, which parts are not BDD, the AI-specific constraints | Evolves with real runs |
-
-The first five transcribe outside sources and say so in their own opening paragraph. Each
-figure has exactly one owner: `tdd.md` points at `bdd.md` for the double-loop diagram
-rather than redrawing it.
-
-`PLAN.md` is the roadmap and is explicitly labelled a hypothesis, not a decision.
-
-`RESOURCES.md` lists every outside source: the articles `docs/` transcribes and the skill
-projects individual skills borrowed from. Add a row there when a new reference is used.
-
-### Artifact format is the interface
-
-Each step reads what the previous step actually emitted: DISCOVERY writes only an
-append-only interview log `interview-log.md` (原文, sessions with stakeholders and rough stories,
-one `### Q-<n>` per question, confirmed decisions, open items — no rules, no `spec.md`), SPEC is the
-only writer of `spec.md` (copies 原文 verbatim under `## Document Overview`, then writes what to build up to `已對焦`:
-background and goals, scope, stories with AC → FR → NFR → Question; no source markers and no copied Q&A —
-since 2026-11-29 the spec is a complete document for readers and the trail lives only in the log), PLAN writes
-`plan.md` (technical decisions, the three designs, then the execution plan), `contracts/database.dbml`
-and `contracts/api.yaml` (only what this feature adds or changes) and the `.feature` files from `spec.md`,
-then `tasks.md` (one section per ticket, in dependency order) from both, REVIEW audits the
-whole chain.
+Each step reads only what the previous step actually wrote:
 
 ```
 需求方的話（interview-log.md → spec.md ### 原文）→ Story → AC／FR → Scenario → Ticket → Step → 程式碼
 ```
 
-Every arrow is a place intent can be lost. Changing an artifact's format breaks the chain,
-so formats are settled before downstream work starts.
+Every arrow is a place intent can be lost, so an artifact's format is settled before downstream
+work starts.
 
-### The three modes, three disciplines
+1. No skill calls the next step. Every step is a user-typed `/<skill>`; a skill may only delegate
+   helpers inside its own step.
+2. DISCOVERY writes only the append-only `interview-log.md` (原文, sessions, one `### Q-<n>` per
+   question, confirmed decisions, open items). It writes no `spec.md` and no FR/AC, and it is the
+   only skill that asks the originator questions.
+3. SPEC is the only writer of `spec.md`: 原文 copied verbatim under `## Document Overview`, then
+   background and goals, scope, stories with AC → FR → NFR → Question, up to `已對焦`. The log is
+   evidence and never edited; on a mismatch its wording wins.
+4. SPEC skills never interview. A hole becomes a `- Q-<n>：…` item under the story's
+   `#### Question` (or `## Open Questions`), the status goes back to `澄清中`, and `/discovery`
+   appends it to the log under its own number and asks it.
+5. Every FR and AC comes from an answered question in the log or a paragraph of 原文. Since
+   2026-11-29 `spec.md` carries no source markers, so nothing mechanical checks this — the rule
+   and review hold the line.
+6. PLAN writes `plan.md` (technical decisions, the three designs, the execution plan),
+   `contracts/database.dbml` and `contracts/api.yaml` (only what this feature adds or changes),
+   the `.feature` files, then `tasks.md` (one section per ticket, in dependency order). It never
+   changes `spec.md` and touches `.feature` files only through `formulation`, which sees only
+   `spec.md` and the seam so scenarios stay in business language. The seam is the one thing
+   confirmed with the user; holes go to `## 缺口` and back to `spec`.
+7. IMPLEMENT writes only its own ticket's section of `tasks.md`, never `plan.md` or another
+   ticket's section — that is what lets tickets run in parallel. A ticket done in a worktree is
+   merged back by its own session: regenerate generated files, union append-only conflicts,
+   re-run the gate on the merged code.
+8. Artifacts go to the consuming repo's `specs/ongoing/<date>-<feature>/`, one directory that can
+   be deleted whole; `archive` `git mv`s it to `specs/sleeping/`, and `discovery` moves it back
+   only when the user says so. Executable `.feature` files and `features/dsl.md` stay in
+   `features/`.
+9. Only `archive` writes the consuming project's `docs/`: it may create `docs/CONTEXT.md` or
+   append entries without rewriting existing sections, and may create `docs/DOMAIN-MODEL.md`,
+   `docs/DATABASE-SCHEMA.md`, `docs/TECH.md` or change only their `<!-- ai-bdd:begin … -->` blocks.
 
-Each of the first three steps holds because it runs in one main working mode:
+These boundaries matter more for an agent than for a person: a human who finds a hole while
+writing a spec stops and asks; an agent supplies a plausible answer and continues.
 
-- **DISCOVERY** is brainstorming: it opens in scribe mode (the originator speaks, the
-  agent records `## 原文` verbatim and rough stories, asks at most four analyst questions)
-  and then interrogates one question at a time, each with context and a guessed answer,
-  until it can predict the originator's reaction and the coverage check passes; it ends
-  with an intent restatement the originator must answer yes to. Every answer is recorded on
-  the spot in `interview-log.md` with the originator's words and who answered.
-  **It writes no `spec.md` and no FR/AC.** It is the only skill that asks the originator questions.
-- **SPEC** is writing mode: `spec` reads the log, copies its 原文 into `spec.md`
-  (the log is evidence and never edited; on a mismatch its wording wins) and turns the answered questions into FR/AC,
-  `feature-mapping` (whole feature, breadth) and `example-mapping` (one story, depth)
-  diagnose it, `spec-by-example` writes acceptance journeys the originator reads, `example-mapping`
-  takes it to `已對焦` —
-  **none of them interviews**; a hole is opened as a `- Q-<n>：…` item under the affected story's `#### Question`
-  (or `## Open Questions` when it belongs to no story; the number is temporary and deleted once answered),
-  the status goes back to `澄清中`, and the user runs `/discovery`, which reads those items, appends them to
-  the log under its own next number and asks them. **Every FR or AC must come from an answered question in the log
-  or a paragraph of 原文**, but since 2026-11-29 the spec no longer carries `← PRD §n`／`← Q-<n>` markers, so nothing
-  mechanical tells a rule the originator stated from one the agent invented — that line is held by the rule and by
-  review alone (`check_spec.py` check 19 only stops markers from creeping back). No skill calls the next step: every step is a user-typed `/<skill>`; a skill
-  may only DELEGATE helpers inside its own step.
-- **PLAN** owns the technical decisions (seam, modules, test levels), the three designs
-  (Domain Model with aggregates and invariants in `plan.md`; tables in `contracts/database.dbml`, via `data-models`;
-  the API contract in `contracts/api.yaml`, via `api-and-interface-design` — aggregates live in `plan.md`, not
-  `spec.md`, whose `## Domain Concepts` holds only the glossary), the `.feature` files (delegated to `formulation`
-  after the designs but given only `spec.md` and the seam, so scenarios stay in business language) and the execution plan (risks, parallel work, join points) — `plan` **does not change
-  `spec.md`, and touches `.feature` files only through `formulation`**; the seam is the one thing confirmed with the user,
-  technical lines may be `← 推論` or `← 專案 <path>`, and holes go to `## 缺口` and back to
-  `spec` (a scenario not observable at the seam is first re-delegated to `formulation` for a rewording). `plan` also
-  slices tracer bullets into `tasks.md`; a rerun redoes only tickets not yet started. `implement` writes only its own ticket's section of `tasks.md`, never `plan.md` or
-  another ticket's section (it copies its operations from `contracts/api.yaml` into `api/openapi.yaml` unchanged, and writes migrations from `contracts/database.dbml`) — that is what lets tickets run in parallel. A ticket done in a worktree
-  is merged back by the session that did it: generated files are regenerated, append-only
-  conflicts are unioned, and the gate re-runs on the merged code.
+## Skill Authoring Standards
 
-This matters more for an agent than for a person: a human who finds a hole while writing a
-spec stops and asks; an agent supplies a plausible answer and continues.
+- Read `skills/skill-rules/` before adding or editing a skill, and run `audit_skill.py` after.
+- Skill directory name is the skill's identifier; the frontmatter `description` decides when it
+  triggers. Get both right.
+- The five addyosmani skills keep their original text; only the responsibility card, when-to-use
+  and `## Skill Boundaries` are this project's.
+- A file under `skills/<name>/` that `SKILL.md` does not point to is an orphan and fails the audit.
 
-### Skills layout
+## Documentation Standards
 
-Skill directories are flat under `skills/`. Skill names are global and flat at runtime, and
-`claude plugin validate` does not recurse into nested directories, so the step grouping
-lives in `PLAN.md`'s table rather than in the filesystem.
+- Prose documents are written in Traditional Chinese.
+- The transcriptions in `docs/` say in their opening paragraph that they transcribe a source.
+  They change only when a source changed or we misread it — never to record a project opinion;
+  opinions go in `docs/ai-sdlc.md`.
+- Each figure has one owner: `tdd.md` points at `bdd.md`'s double-loop diagram instead of
+  redrawing it.
+- Add a row to `RESOURCES.md` whenever a new outside reference is used.
 
-`skills/skill-rules/` is the house style for authoring and auditing skills — read it before
-adding or editing any skill.
+## Testing Standards
 
-## Conventions
+- Tests use `unittest` from the standard library — no pytest, no third-party packages.
+- Load a script under test with `tests/_load.py`'s `load("skills/<x>/scripts/<y>.py")`; the
+  scripts are not a package.
+- `_load.py` sets `sys.dont_write_bytecode`: a `__pycache__` under `skills/` would be reported as
+  an orphan by the audit.
+- Every change to a script's checks comes with a test that fails without it.
 
-- **Prose documents are written in Traditional Chinese; commit messages and PR text are
-  English.** Commits follow conventional-commit titles with a `WHAT:` / `WHY:` / `HOW:` body.
-  Scopes seen in history: `lab`, `bdd-spec`, `bdd-clarify`.
-- Documentation artifacts the skills produce go to the consuming repo's
-  `specs/ongoing/<date>-<feature>/` (`spec.md`, `splitting.md`, `acceptance/*.feature`, `plan.md`, `contracts/database.dbml`, `contracts/api.yaml`, `tasks.md`), one directory that can be deleted whole. When all its
-  tickets are merged, `archive` `git mv`s that directory to `specs/sleeping/`; `discovery`
-  moves it back to `ongoing/` (only when the user says so) to correct it. Exceptions:
-  executable `.feature` files and their step vocabulary `features/dsl.md` stay where the runner expects them (`features/` for
-  Cucumber-family tools); the project's current truth lives in `docs/` and only `archive`
-  writes it, once a feature is done — it may create `docs/CONTEXT.md` or append entries but
-  must not rewrite its existing sections, and may create `docs/DOMAIN-MODEL.md`,
-  `docs/DATABASE-SCHEMA.md` and `docs/TECH.md` or change only the `<!-- ai-bdd:begin … -->`
-  blocks inside them. Nothing else under `docs/` is written.
+## Commits and PRs
+
+- Commit messages and PR text are English: a conventional-commit title (`feat(spec):`,
+  `fix(skills):`, `chore:`) and a `WHAT:` / `WHY:` / `HOW:` body.
+- Mark a change to an artifact format as breaking (`!` and a `BREAKING CHANGE:` footer) and say
+  how existing artifacts migrate.
 - Renames use `git mv` so `git log --follow` keeps working.
+
+## Boundaries
+
+- **Ask first**
+  - Changing an artifact's format, since every downstream skill reads it.
+  - Moving a responsibility from one skill to another, or merging skills.
+  - Adding a plugin directory (`commands/`, `agents/`, `hooks/`); create one only for a real first use.
+- **Never**
+  - Commit with `--no-verify`, or push unless asked.
+  - Edit the text of the five addyosmani skills beyond the parts this project owns.
+  - Record a project opinion in a transcription under `docs/`.
+
+## References
+
+- [`README.md`](README.md) — skill responsibilities and the artifact table
+- [`docs/ai-sdlc.md`](docs/ai-sdlc.md) — why the pipeline looks the way it does
+- [`docs/bdd.md`](docs/bdd.md) — Discovery, Formulation, Automation as Cucumber defines them
+- [`skills/skill-rules/SKILL.md`](skills/skill-rules/SKILL.md) — house style for skills
+- [`RESOURCES.md`](RESOURCES.md) — outside sources

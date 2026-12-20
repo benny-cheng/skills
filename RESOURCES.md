@@ -55,5 +55,5 @@
 | [mattpocock/skills](https://github.com/mattpocock/skills) | `grilling` | `skills/discovery` | 一題一題問到底的問法。它不附建議答案（會把人推向接受）；本專案後來照 interview-me 每題附猜測，但猜不出時明說要去問誰，不編一個 |
 | 同上 | [`to-spec`](https://github.com/mattpocock/skills/blob/main/skills/engineering/to-spec/SKILL.md) | `skills/spec`（第 6 步、`references/tech-format.md`） | Implementation Decisions、Testing Decisions 兩節與「不寫檔案路徑」的規則；seam 的四條規則（既有優先、取最高、理想是一個、新 seam 提在最高點）與攤給使用者確認。不發佈到 issue tracker |
 | 同上 | `to-tickets` | `skills/plan` | tracer bullet 垂直切片、blocking edges、依層切票的失敗案例；它的 Quiz 步驟（把切法攤給使用者過目）成了 `plan` 的 ASK 切法 |
-| [obra/superpowers](https://github.com/obra/superpowers) | `brainstorming`、`writing-plans`、`executing-plans` | 開發本專案的流程；`docs/superpowers/` | 設計文件先批再做、計畫再執行。DISCOVERY「像一場 brainstorming」的定位也來自這裡 |
+| [obra/superpowers](https://github.com/obra/superpowers) | `brainstorming`、`writing-plans`、`executing-plans` | 開發本專案的流程 | 設計文件先批再做、計畫再執行。DISCOVERY「像一場 brainstorming」的定位也來自這裡 |
 | [anthropics/skills](https://github.com/anthropics/skills) | `skill-creator` | `skills/skill-rules` | SKILL.md 500 行的門檻、漸進式揭露。`skill-rules` 只管規範與稽核，eval 迴圈仍用 `skill-creator` |

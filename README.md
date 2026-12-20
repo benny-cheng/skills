@@ -4,7 +4,6 @@
 先把需求問清楚，寫成規格與驗收旅程，再翻成可執行的 Gherkin，切成票，一張一張做到綠。
 
 > **狀態：早期。** DISCOVERY、SPEC、PLAN、IMPLEMENT 已有 skill；REVIEW、VERIFY 尚未實作。
-> 路線圖見 [PLAN.md](PLAN.md)（它是假設，不是決定）。
 
 流程是六步，每一步裡用的方法是 BDD：
 
@@ -315,7 +314,8 @@
 ai-bdd/
 ├── .claude-plugin/
 │   └── plugin.json       manifest：name、description、version、author
-├── PLAN.md               要做什麼、先後順序
+├── AGENTS.md             → CLAUDE.md 的 symlink
+├── CLAUDE.md             給在這個 repo 工作的 agent：命令、結構、邊界
 ├── RESOURCES.md          參考來源：方法論的原文、借鏡的 skill 專案
 ├── docs/
 │   ├── bdd.md            BDD 本身是什麼——外部來源轉述
@@ -323,8 +323,7 @@ ai-bdd/
 │   ├── feature-mapping.md  Feature Mapping 原文轉述
 │   ├── tdd.md            TDD 本身是什麼——外部來源轉述
 │   ├── sdd.md            Spec-Driven Development 是什麼——外部來源轉述
-│   ├── ai-sdlc.md        本專案的立場：為什麼是這六步
-│   └── superpowers/      設計文件（specs/）與實作計畫（plans/）
+│   └── ai-sdlc.md        本專案的立場：為什麼是這六步
 ├── skills/
 │   ├── discovery/
 │   ├── spec/
@@ -350,7 +349,7 @@ ai-bdd/
 └── README.md
 ```
 
-skill 目錄是扁平的，步驟分組只放在上面的表與 `PLAN.md`：skill 名稱在執行時是全域、
+skill 目錄是扁平的，步驟分組只放在上面的表與 `CLAUDE.md`：skill 名稱在執行時是全域、
 扁平的，而 `claude plugin validate` 不會遞迴進巢狀目錄。
 
 目錄名就是 skill 的識別名，frontmatter 的 `description` 決定它什麼時候被觸發——兩者都要寫對。

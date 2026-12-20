@@ -3,7 +3,7 @@
 `green` 入口補產品程式碼時，規則放哪一層、怎麼接到 seam。讀這份的時機：進 `green` 之前，
 與 `rules/green.md` 一起讀。
 
-這裡寫的是實測場（`benchmark/skeleton/go/`）的分層與轉換；專案有自己的架構文件
+這裡寫的是一個 Go ＋ godog 分層專案（cmd／domain／application／infrastructure／interfaces）的分層與轉換；專案有自己的架構文件
 （`docs/ARCHITECTURE.md`、`docs/DATAFLOW.md`、各層 `doc.go`）時，分層、轉換、錯誤分類都照它，
 本文件不另訂。
 

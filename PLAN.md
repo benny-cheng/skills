@@ -418,43 +418,6 @@ Always-on: ~1,620 tok  每個 session 都付
 
 ---
 
-## 實測場
-
-`benchmark/skeleton/go/` 是六步流程的 dogfooding 對象：Go ＋ godog ＋ 分層
-架構（cmd／domain／application／infrastructure／interfaces）＋ 三層測試
-（unit／integration／acceptance）＋ `api/openapi.yaml`。
-
-它的規則是**在 DISCOVERY 跑完前不寫任何業務程式碼**。題目選「訓練總容量計算」
-而非「記錄訓練」，因為前者才有規則與模糊點——自體重動作、單邊動作乘不乘二、
-熱身組算不算、dropset 是幾組。詳見該目錄的 README，那裡也寫明了
-`discovery` 的及格標準：**沒問到自體重與單邊動作，就算失敗**。
-
-**現在骨架是空的。** 訓練追蹤那一批的產物（`specs/workout-tracking/` 與六個
-`.feature`）在 2026-09-03 的 `110819e` 被清掉了，只留 `version.feature` 這條走路
-骨架。它們仍在 git 歷史裡，`git show 9e154b9^:` 取得回來。
-
-因此 `status.py` 與 `check_spec.py` 對這個目錄跑會 exit 1 並指名說找不到產物——
-那是正確行為，不是壞掉。
-
-`benchmark/cases/` 現在有兩個情境目錄，測互補的失敗模式：
-
-| 情境 | 測什麼 |
-| --- | --- |
-| `parking-billing/` | 需求裡**寫得像已經定案的數字**，敢不敢當成未定案來問 |
-| `personal-memo/` | 需求裡**兩句直接打架的話**看不看得出來，以及**熟悉的領域**會不會憑先驗填空 |
-
-每個情境有 `input-*.md`（純酬載，可以安全地交給被測者）與 `grading.md`（答案卷）。
-`personal-memo/` 另有 PRD 版輸入，測「面對看起來已經完成的文件敢不敢質疑它」。
-
-停車場那份的模糊點清單是**跑完才寫的**，不是事先猜的；它分三層，最後一層
-（推導才浮現的矛盾、以及 DISCOVERY 漏掉而 SPEC 補抓的那一格）才是有診斷力的部分。
-個人待辦那份是**事先設計的**，尚未跑過——它的清單要等第一次實測才知道準不準。
-
-> `benchmark/` 與 `runs/` 都不是 plugin 的慣例目錄（只有 `skills/`、`commands/`、
-> `agents/`、`hooks/` 是），不會被載入，對 plugin 行為零影響。
-
----
-
 ## 未決事項
 
 1. ~~**產物存放路徑。**~~ 已定：文件型產物一律寫入使用端 repo 的 `specs/`，

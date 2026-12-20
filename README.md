@@ -347,9 +347,6 @@ ai-bdd/
 │   ├── doubt-driven-development/
 │   └── skill-rules/
 ├── tests/                skill 腳本的 stdlib unittest
-├── benchmark/
-│   ├── cases/            每個情境一個目錄：input-*.md ＋ grading.md
-│   └── skeleton/go/      Go ＋ godog 的試驗專案，每次跑時複製
 └── README.md
 ```
 

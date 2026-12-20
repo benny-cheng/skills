@@ -8,8 +8,7 @@ A Claude Code **plugin** (`benny-skills`) whose product is the `skills/` directo
 currently form one set, `ai-bdd`, plus five addyosmani skills kept verbatim outside the pipeline
 (`incremental-implementation`, `test-driven-development`, `context-engineering`,
 `source-driven-development`, `doubt-driven-development`; manual `/<name>` only). Everything
-else either explains why those skills look the way they do (`docs/`, `PLAN.md`) or exists
-to make them fail visibly when they are weak (`benchmark/`).
+else explains why those skills look the way they do (`docs/`, `PLAN.md`).
 
 The plugin's subject is a six-step pipeline:
 
@@ -47,7 +46,7 @@ claude plugin validate .              # the gate
 python3 skills/skill-rules/scripts/audit_skill.py skills/<name>   # mechanical skill audit
 ```
 
-There is no CI configuration — `validate` and the testbed's `make verify` are run by hand.
+There is no CI configuration — `validate` and the unit tests are run by hand.
 
 **`--strict` cannot pass here, and that is a deliberate trade.** It fails on one
 warning: a `CLAUDE.md` at the plugin root is not loaded when the plugin is *installed*,
@@ -55,25 +54,6 @@ so the validator treats shipping one as a mistake. This repo is both the plugin 
 place the plugin is developed, and the file earns its place in the second role. Use plain
 `validate` as the gate; run `--strict` when you want to see everything, expecting that
 one warning and nothing else.
-
-### Testbed (`benchmark/skeleton/go/`)
-
-```bash
-make help              # authoritative target list
-make verify            # everything CI should run: fmt, generated, stamp, lint, vet, test -race
-make test              # unit + acceptance, no external deps
-make test-acceptance   # .feature files only
-make test-wip          # only scenarios tagged @wip
-make gen               # every generator (oapi-codegen, mockery)
-make lint / lint-fix
-make steps             # list every registered godog step definition
-```
-
-Single Go test: `go test ./internal/interfaces/http/ -run TestVersion`.
-
-`generate.go` holds every `//go:generate` directive for the module and carries
-`//go:build generate`, so it is excluded from all builds — `go vet`/lint never see it.
-To check it: `go vet -tags generate .`.
 
 ### Skill scripts
 
@@ -199,24 +179,6 @@ lives in `PLAN.md`'s table rather than in the filesystem.
 `skills/skill-rules/` is the house style for authoring and auditing skills — read it before
 adding or editing any skill.
 
-### The testbed
-
-`benchmark/skeleton/go/` is a Go + godog project used to dogfood the pipeline: layered
-architecture (cmd / domain / application / infrastructure / interfaces), three test levels,
-and `api/openapi.yaml`. `benchmark/` is not a plugin convention directory, so nothing in it is
-loaded and it cannot affect plugin behaviour.
-
-Two things about it that look like breakage but are not:
-
-- **`go test ./...` fails on purpose.** The acceptance suite is red while scenarios are
-  specified but unimplemented. `make verify` is the green gate, not `go test ./...`.
-- **The scripts exit 1 against it** when they find no artifacts. That is fail-loud
-  behaviour: a dashboard that quietly reports "all fine" gets believed.
-
-Its ground rule: **no business code until DISCOVERY has run.** Every type in `domain/` must
-trace back to a rule in `spec.md`. `internal/domain/` currently holds only `doc.go` —
-the `/version` walking skeleton is the sole implemented slice and carries no domain meaning.
-
 ## Conventions
 
 - **Prose documents are written in Traditional Chinese; commit messages and PR text are
@@ -232,4 +194,4 @@ the `/version` walking skeleton is the sole implemented slice and carries no dom
   must not rewrite its existing sections, and may create `docs/DOMAIN-MODEL.md`,
   `docs/DATABASE-SCHEMA.md` and `docs/TECH.md` or change only the `<!-- ai-bdd:begin … -->`
   blocks inside them. Nothing else under `docs/` is written.
-- Renames use `git mv` so `git log --follow` keeps working; the testbed's history depends on it.
+- Renames use `git mv` so `git log --follow` keeps working.

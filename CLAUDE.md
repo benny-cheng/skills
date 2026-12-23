@@ -3,7 +3,7 @@
 This repository is the `benny-cheng` Claude Code plugin (marketplace: `skills`). Its product is `skills/`: one set,
 `ai-bdd`, that carries a requirement from the first conversation to merged code using BDD, plus
 five addyosmani skills kept verbatim outside the pipeline, plus ten general engineering
-skills, also from addyosmani, and twenty from pstack. These instructions are for working on
+skills, also from addyosmani. These instructions are for working on
 this repository; the skills themselves are what consuming projects install. `AGENTS.md` is a
 symlink to this file.
 
@@ -64,10 +64,6 @@ artifacts; that is intended, not breakage.
     `debugging-and-error-recovery`, `deprecation-and-migration`,
     `observability-and-instrumentation`, `performance-optimization`, `security-and-hardening`,
     `shipping-and-launch`
-  - pstack, also outside `ai-bdd` (manual `/<name>` only): `architect`, `arena`,
-    `benchmark-checklist`, `blast-radius`, `bro`, `correct`, `create-verification-skill`, `how`,
-    `in-your-own-words`, `interrogate`, `maintain-verification-skill`, `no-comments`, `no-prose`,
-    `reflect`, `sharpen`, `swarm`, `teach`, `technical-writing`, `unslop`, `why`
 - `docs/` — what the skills are built on
   - `bdd.md`, `example-mapping.md`, `feature-mapping.md`, `tdd.md`, `sdd.md` — transcriptions of
     outside sources
@@ -125,7 +121,7 @@ writing a spec stops and asks; an agent supplies a plausible answer and continue
 ## Skill Authoring Standards
 
 - Read `skills/skill-rules/` before adding or editing a skill, and run `audit_skill.py` after.
-  The general engineering and pstack skills are exempt: they keep the layout they came with.
+  The general engineering skills are exempt: they keep the layout they came with.
 - A skill taken from another project carries a `NOTICE` (or its own licence files) naming the source.
 - Skill directory name is the skill's identifier; the frontmatter `description` decides when it
   triggers. Get both right.

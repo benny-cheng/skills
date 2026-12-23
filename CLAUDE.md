@@ -26,7 +26,8 @@ symlink to this file.
 ## Commands
 
 - **Validate the plugin (the gate):** `claude plugin validate .`
-- **Audit one skill:** `python3 skills/skill-rules/scripts/audit_skill.py skills/<name>`
+- **Audit one skill:** `python3 ~/.claude/skills/skill-rules/scripts/audit_skill.py skills/<name>`
+  (`skill-rules` lives in the dotfiles repo, installed at `~/.claude/skills/`)
 - **Run all unit tests:** `python3 -m unittest discover -s tests`
 - **Run one test file:** `python3 -m unittest discover -s tests -p test_check_dsl.py`
 - **Interview progress per feature:** `python3 skills/discovery/scripts/status.py [root]`
@@ -56,8 +57,7 @@ artifacts; that is intended, not breakage.
   - IMPLEMENT: `implement`, delegating `behavior-driven-development`; `archive` once all of a
     feature's tickets are merged
   - REVIEW, VERIFY: planned, no skills yet
-  - Outside the pipeline: `skill-rules` (house style for writing and auditing skills);
-    `incremental-implementation`, `test-driven-development`, `context-engineering`,
+  - Outside the pipeline: `incremental-implementation`, `test-driven-development`, `context-engineering`,
     `source-driven-development`, `doubt-driven-development` (manual `/<name>` only)
   - General engineering, also outside `ai-bdd`, triggered automatically: `ci-cd-and-automation`,
     `code-review-and-quality`, `code-simplification`, `constraint-driven-development`,
@@ -120,7 +120,7 @@ writing a spec stops and asks; an agent supplies a plausible answer and continue
 
 ## Skill Authoring Standards
 
-- Read `skills/skill-rules/` before adding or editing a skill, and run `audit_skill.py` after.
+- Read `~/.claude/skills/skill-rules/` before adding or editing a skill, and run `audit_skill.py` after.
   The general engineering skills are exempt: they keep the layout they came with.
 - A skill taken from another project carries a `NOTICE` (or its own licence files) naming the source.
 - Skill directory name is the skill's identifier; the frontmatter `description` decides when it
@@ -172,5 +172,5 @@ writing a spec stops and asks; an agent supplies a plausible answer and continue
 - [`README.md`](README.md) — skill responsibilities and the artifact table
 - [`docs/ai-sdlc.md`](docs/ai-sdlc.md) — why the pipeline looks the way it does
 - [`docs/bdd.md`](docs/bdd.md) — Discovery, Formulation, Automation as Cucumber defines them
-- [`skills/skill-rules/SKILL.md`](skills/skill-rules/SKILL.md) — house style for skills
+- `~/.claude/skills/skill-rules/SKILL.md` — house style for skills (kept in the dotfiles repo)
 - [`RESOURCES.md`](RESOURCES.md) — outside sources

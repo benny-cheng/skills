@@ -3,7 +3,7 @@ import importlib.util
 import sys
 from pathlib import Path
 
-# 載入 skills/<x>/scripts/ 底下的腳本時不要寫 __pycache__：audit_skill.py 會把
+# 載入 skills/<x>/scripts/ 底下的腳本時不要寫 __pycache__：skill-rules 的 audit_skill.py 會把
 # 任何沒被 SKILL.md 指路的檔案當成孤兒報錯，而 .pyc 永遠不會被指路。
 sys.dont_write_bytecode = True
 

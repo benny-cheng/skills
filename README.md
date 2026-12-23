@@ -1,6 +1,19 @@
-# ai-bdd
+# skills
 
-一個 Claude Code plugin：用 BDD（Behavior-Driven Development）把需求一路帶到程式碼——
+一個 Claude Code plugin，也是只收錄自己的 marketplace。安裝：
+
+```
+/plugin marketplace add benny-cheng/skills
+/plugin install benny-cheng@skills
+```
+
+內容分兩部分：**ai-bdd** 工作流程（以下說明的都是它），以及不屬於流程的**通用工程技能**——
+審查、簡化、除錯、安全、效能、可觀測性、CI/CD、上線與淘汰，取自 addyosmani/agent-skills，
+各自的用途見 `skills/<name>/SKILL.md` 的 `description`。
+
+## ai-bdd
+
+用 BDD（Behavior-Driven Development）把需求一路帶到程式碼——
 先把需求問清楚，寫成規格與驗收旅程，再翻成可執行的 Gherkin，切成票，一張一張做到綠。
 
 > **狀態：早期。** DISCOVERY、SPEC、PLAN、IMPLEMENT 已有 skill；REVIEW、VERIFY 尚未實作。
@@ -17,7 +30,7 @@
 | IMPLEMENT | `implement`（一張票：測試層先紅、閘門、合回）、`behavior-driven-development`（由 `implement` 委派 green／refactor，模型不自動觸發）、`archive`（票全部合回後：寫回 `docs/` 現況、搬進 `specs/sleeping/`） |
 | REVIEW／VERIFY | 尚未實作 |
 
-`skill-rules` 不在流程裡：它是本專案撰寫與稽核 skill 的房規。另有五個 addyosmani 原文技能也不在流程裡，
+撰寫與稽核 skill 的房規 `skill-rules` 放在 dotfiles（`~/.claude/skills/skill-rules/`）。另有五個 addyosmani 原文技能不在流程裡，
 只能手動叫用：`incremental-implementation`、`test-driven-development`、`context-engineering`、
 `source-driven-development`、`doubt-driven-development`。哪幾步對應 BDD 的哪個實踐、
 哪幾步是本專案自己加的，見 [docs/ai-sdlc.md](docs/ai-sdlc.md)。
@@ -251,28 +264,6 @@
 3. `git mv` 到 `specs/sleeping/`，跟第 2 步同一個 commit
 ### 不在流程裡
 
-#### `skill-rules`
-
-**職責**：定本專案 skill 的房規（結構、frontmatter、規則關鍵字），並對現成 skill 逐項稽核
-
-- **上游**：無（不在流程裡；寫或改任何 skill 之前讀）
-- **下游**：無
-- **不做**：不跑 eval 迴圈、不最佳化觸發率（都是 `skill-creator`）；職責重疊時不自己決定合併或劃界
-
-稽核一個 skill：
-
-1. 機械檢查：`audit_skill.py`
-2. 人工判斷：照 `rules/quality-checklist.md`
-
-寫一個新 skill：
-
-1. 確認它不該是一段提示詞或一個 command
-2. 先寫 `description`
-3. 寫 `## Skill Boundaries`，職責跟既有 skill 重疊時問使用者
-4. 寫流程、產物與 `## Verification`
-5. 需要子目錄才建，並在 SKILL.md 指路
-6. 跑稽核
-
 #### `incremental-implementation`
 
 **職責**：把一個改動切成薄片，每片實作、測試、驗證、commit。內容照 addyosmani/agent-skills 原樣保留，本專案只補職責卡、使用時機與 Skill Boundaries
@@ -343,8 +334,7 @@ ai-bdd/
 │   ├── test-driven-development/
 │   ├── context-engineering/
 │   ├── source-driven-development/
-│   ├── doubt-driven-development/
-│   └── skill-rules/
+│   └── doubt-driven-development/
 ├── tests/                skill 腳本的 stdlib unittest
 └── README.md
 ```
@@ -353,7 +343,7 @@ skill 目錄是扁平的，步驟分組只放在上面的表與 `CLAUDE.md`：sk
 扁平的，而 `claude plugin validate` 不會遞迴進巢狀目錄。
 
 目錄名就是 skill 的識別名，frontmatter 的 `description` 決定它什麼時候被觸發——兩者都要寫對。
-寫或改 skill 之前先讀 `skills/skill-rules/`。
+寫或改 skill 之前先讀 `~/.claude/skills/skill-rules/`。
 
 `commands/`、`agents/`、`hooks/` 是 plugin 慣例目錄，放進去就會被自動載入；目前都還沒有，
 有第一個真正的能力時再建。
@@ -362,7 +352,7 @@ skill 目錄是扁平的，步驟分組只放在上面的表與 `CLAUDE.md`：sk
 
 ```bash
 claude plugin validate .                                          # 閘門
-python3 skills/skill-rules/scripts/audit_skill.py skills/<name>   # 單一 skill 的機械稽核
+python3 ~/.claude/skills/skill-rules/scripts/audit_skill.py skills/<name>   # 單一 skill 的機械稽核
 python3 -m unittest discover -s tests                             # skill 腳本的單元測試
 ```
 

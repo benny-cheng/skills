@@ -1,0 +1,14 @@
+{
+  "name": "skills",
+  "description": "Benny's agent skills",
+  "owner": {
+    "name": "Benny.XF.Cheng"
+  },
+  "plugins": [
+    {
+      "name": "benny-cheng",
+      "source": "./",
+      "description": "Benny's agent skills: ai-bdd, an AI-assisted BDD workflow from discovery to implementation, plus general engineering skills and a set from pstack for design, investigation and explanation."
+    }
+  ]
+}

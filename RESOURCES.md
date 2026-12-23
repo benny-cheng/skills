@@ -57,3 +57,12 @@
 | 同上 | `to-tickets` | `skills/plan` | tracer bullet 垂直切片、blocking edges、依層切票的失敗案例；它的 Quiz 步驟（把切法攤給使用者過目）成了 `plan` 的 ASK 切法 |
 | [obra/superpowers](https://github.com/obra/superpowers) | `brainstorming`、`writing-plans`、`executing-plans` | 開發本專案的流程 | 設計文件先批再做、計畫再執行。DISCOVERY「像一場 brainstorming」的定位也來自這裡 |
 | [anthropics/skills](https://github.com/anthropics/skills) | `skill-creator` | `skills/skill-rules` | SKILL.md 500 行的門檻、漸進式揭露。`skill-rules` 只管規範與稽核，eval 迴圈仍用 `skill-creator` |
+
+## 原樣收錄的通用工程技能
+
+不屬於 ai-bdd，授權見各自的 `NOTICE`。
+
+| 專案 | 收錄的 skill |
+| --- | --- |
+| [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | `ci-cd-and-automation`、`code-review-and-quality`、`code-simplification`、`constraint-driven-development`、`debugging-and-error-recovery`、`deprecation-and-migration`、`observability-and-instrumentation`、`performance-optimization`、`security-and-hardening`、`shipping-and-launch`，以及 `references/` |
+| [cursor/plugins](https://github.com/cursor/plugins)（pstack） | `architect`、`arena`、`benchmark-checklist`、`blast-radius`、`correct`、`how`、`interrogate`、`teach`、`why`（`arena` 與 `interrogate` 改寫成適合 Claude Code） |

@@ -1,7 +1,6 @@
 {
-  "name": "benny-skills",
-  "description": "Benny's agent skills. Currently one set, ai-bdd: an AI-assisted BDD workflow from discovery to Gherkin feature files, plans, tickets and implementation.",
-  "version": "0.1.0",
+  "name": "benny-cheng",
+  "description": "Benny's agent skills: ai-bdd, an AI-assisted BDD workflow from discovery to implementation, plus general engineering skills and a set from pstack for design, investigation and explanation.",
   "author": {
     "name": "Benny.XF.Cheng",
     "email": "benny.xf.cheng@vivotek.com"

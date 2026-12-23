@@ -9,7 +9,7 @@
 
 內容分兩部分：**ai-bdd** 工作流程（以下說明的都是它），以及不屬於流程的**通用工程技能**——
 審查、簡化、除錯、安全、效能、可觀測性、CI/CD、上線與淘汰，取自 addyosmani/agent-skills；
-以及 pstack 的設計、調查與講解技能（`architect`、`arena`、`how`、`why` 等，只能手動叫用）。
+以及 pstack 的設計、調查、講解與寫作技能（`architect`、`arena`、`how`、`why` 等，只能手動叫用）。
 各自的用途見 `skills/<name>/SKILL.md` 的 `description`。
 
 ## ai-bdd

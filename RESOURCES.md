@@ -65,4 +65,4 @@
 | 專案 | 收錄的 skill |
 | --- | --- |
 | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) | `ci-cd-and-automation`、`code-review-and-quality`、`code-simplification`、`constraint-driven-development`、`debugging-and-error-recovery`、`deprecation-and-migration`、`observability-and-instrumentation`、`performance-optimization`、`security-and-hardening`、`shipping-and-launch`，以及 `references/` |
-| [cursor/plugins](https://github.com/cursor/plugins)（pstack） | `architect`、`arena`、`benchmark-checklist`、`blast-radius`、`correct`、`how`、`interrogate`、`teach`、`unslop`、`why`（`arena` 與 `interrogate` 改寫成適合 Claude Code） |
+| [cursor/plugins](https://github.com/cursor/plugins)（pstack） | `architect`、`arena`、`benchmark-checklist`、`blast-radius`、`bro`、`correct`、`how`、`interrogate`、`no-comments`、`no-prose`、`swarm`、`teach`、`technical-writing`、`unslop`、`why`（`arena`、`interrogate`、`no-comments`、`no-prose`、`swarm` 改寫成適合 Claude Code） |

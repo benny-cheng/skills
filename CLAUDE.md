@@ -3,7 +3,7 @@
 This repository is the `benny-cheng` Claude Code plugin (marketplace: `skills`). Its product is `skills/`: one set,
 `ai-bdd`, that carries a requirement from the first conversation to merged code using BDD, plus
 five addyosmani skills kept verbatim outside the pipeline, plus ten general engineering
-skills, also from addyosmani, and ten from pstack. These instructions are for working on
+skills, also from addyosmani, and fifteen from pstack. These instructions are for working on
 this repository; the skills themselves are what consuming projects install. `AGENTS.md` is a
 symlink to this file.
 
@@ -65,7 +65,8 @@ artifacts; that is intended, not breakage.
     `observability-and-instrumentation`, `performance-optimization`, `security-and-hardening`,
     `shipping-and-launch`
   - pstack, also outside `ai-bdd` (manual `/<name>` only): `architect`, `arena`,
-    `benchmark-checklist`, `blast-radius`, `correct`, `how`, `interrogate`, `teach`, `unslop`, `why`
+    `benchmark-checklist`, `blast-radius`, `bro`, `correct`, `how`, `interrogate`, `no-comments`,
+    `no-prose`, `swarm`, `teach`, `technical-writing`, `unslop`, `why`
 - `docs/` — what the skills are built on
   - `bdd.md`, `example-mapping.md`, `feature-mapping.md`, `tdd.md`, `sdd.md` — transcriptions of
     outside sources

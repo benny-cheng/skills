@@ -12,11 +12,7 @@ STORIES = """# spec: parking
 
 ## Document Overview
 
-**狀態**：待對焦
-
-### 原文
-
-§3 前 30 分鐘免費。
+**最後更新**：2026-10-02
 
 ## User Stories
 
@@ -35,13 +31,17 @@ STORIES = """# spec: parking
 #### Question
 
 - Q-1：跨午夜怎麼算
-  - **來自**：補問 —「FR-1 沒說停過午夜怎麼分段」
   - **影響**：寫不出跨日的 AC
   - **該問誰**：場長
 """
 
 # 2026-11-29 起 spec.md 不追溯：沒有來源標記；Q 編號只當還沒答的題的標題，答掉就刪
+# 2026-12-23 起沒有 `### 原文` 與狀態欄；`## Domain Concepts` 一律要有
 TAIL = """
+## Domain Concepts
+
+（無）——沒有新詞、沒改聚合
+
 ## Open Questions
 
 （無）——還沒答的洞都屬於某則 story，寫在它的 `#### Question`
@@ -91,10 +91,10 @@ class NoTraceability(unittest.TestCase):
         text = GOOD.replace("我想在出場前知道要付多少", "我想在出場前知道要付多少 ← 推論")
         self.assertEqual(len(check_spec.traces_in_spec(text)), 1)
 
-    def test_verbatim_text_is_not_checked(self):
-        # 原文是需求方的話，逐字照抄；裡面剛好有箭頭或 Q-1 也不能改
-        text = GOOD.replace("§3 前 30 分鐘免費。", "§3 前 30 分鐘免費 ← 這是場長說的，見 Q-1 表。")
-        self.assertEqual(check_spec.traces_in_spec(text), [])
+    def test_leftover_verbatim_section_is_no_longer_exempt(self):
+        # 2026-12-23 起 spec.md 沒有 `### 原文`；舊檔留著的那一節不再是例外，裡面的 ← 照樣要報
+        text = GOOD.replace("## User Stories", "### 原文\n\n§3 前 30 分鐘免費 ← 場長說的\n\n## User Stories")
+        self.assertEqual(check_spec.traces_in_spec(text), ["§3 前 30 分鐘免費 ← 場長說的"])
 
 
 class AcBeforeFr(unittest.TestCase):
@@ -141,15 +141,16 @@ class CheckReadsSpec(unittest.TestCase):
             self.assertEqual(code, 0, out)
             self.assertIn("全部通過", out)
 
-    def test_missing_verbatim_section_reported(self):
+    def test_spec_without_verbatim_section_passes(self):
+        # 需求方的意圖住在 intent.md；spec.md 不再照抄原文，少了那一節不是錯
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            write_spec(root, GOOD.replace("### 原文\n\n§3 前 30 分鐘免費。\n\n", ""))
+            write_spec(root, GOOD)
 
             code, out = run(root)
 
-            self.assertEqual(code, 1)
-            self.assertIn("### 原文", out)
+            self.assertEqual(code, 0, out)
+            self.assertNotIn("原文", out)
 
     def test_trace_in_spec_fails_check(self):
         with tempfile.TemporaryDirectory() as d:
@@ -195,8 +196,8 @@ class CheckReadsSpec(unittest.TestCase):
 
             self.assertEqual(code, 1)
             self.assertIn("沒有 spec.md", out)
-            self.assertIn("discovery", out)
-            self.assertNotIn("bdd-capture", out)
+            self.assertIn("intent.md", out)
+            self.assertNotIn("discovery", out)
 
     def test_old_layout_prd_beside_spec_exits_1_and_names_git_mv(self):
         with tempfile.TemporaryDirectory() as d:
@@ -273,29 +274,29 @@ class CheckReadsSpec(unittest.TestCase):
             self.assertIn("沒有進行中的 feature", out)
             self.assertNotIn("先跑 discovery", out)
 
-    def test_focused_spec_without_domain_concepts_fails(self):
-        # 已對焦之後 archive 靠這一節判斷要不要動 docs/DOMAIN-MODEL.md 與 docs/CONTEXT.md；缺了就分不出「沒改」與「漏寫」
+    def test_spec_without_domain_concepts_fails(self):
+        # archive 靠這一節判斷要不要動 docs/CONTEXT.md；缺了就分不出「沒改」與「漏寫」。
+        # 2026-12-23 起沒有 `已對焦`，所以不再只在對焦後才查
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            write_spec(root, GOOD.replace("**狀態**：待對焦", "**狀態**：已對焦"))
+            write_spec(root, GOOD.replace("## Domain Concepts\n\n（無）——沒有新詞、沒改聚合\n", ""))
 
             code, out = run(root)
 
             self.assertEqual(code, 1, out)
             self.assertIn("## Domain Concepts", out)
 
-    def test_focused_spec_with_empty_domain_concepts_passes(self):
+    def test_spec_with_empty_domain_concepts_passes(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
-            write_spec(root, GOOD.replace("**狀態**：待對焦", "**狀態**：已對焦")
-                       + "\n## Domain Concepts\n\n（無）——沒有新詞、沒改聚合\n")
+            write_spec(root, GOOD)
 
             code, out = run(root)
 
             self.assertEqual(code, 0, out)
 
     def test_spec_without_rules_points_at_spec(self):
-        # 只有粗切 story、問答與原文、還沒有 FR 的 spec.md：spec 寫到一半，下一步是 spec 寫規則
+        # 只有 story、還沒有 FR 的 spec.md：spec 寫到一半，下一步是 spec 寫規則
         fresh = GOOD.replace(
             "- **AC-1.1**  停 29 分 → 收 0 元（驗 FR-1）\n\n#### FR\n\n"
             "**FR-1**  When 訪客車出場, the system shall 依停留時長計費。\n", "")
@@ -322,7 +323,7 @@ class CheckReadsSpec(unittest.TestCase):
             self.assertEqual(code, 1)
             self.assertIn("discovery.md", out)
             self.assertIn("spec.md", out)
-            self.assertIn("git mv discovery.md interview-log.md", out)
+            self.assertIn("intent.md", out)
 
     def test_discovery_only_dir_is_legacy(self):
         with tempfile.TemporaryDirectory() as d:
@@ -334,10 +335,10 @@ class CheckReadsSpec(unittest.TestCase):
 
             self.assertEqual(code, 1, out)
             self.assertIn("discovery.md", out)
-            self.assertIn("git mv discovery.md interview-log.md", out)
+            self.assertIn("intent.md", out)
 
     def test_interview_log_beside_spec_is_not_legacy(self):
-        # discovery 寫 interview-log.md、spec 從它寫 spec.md：兩份並存是常態
+        # 2026-12-23 以前的 interview-log.md 留在旁邊不擋：spec.md 自己合格就過
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             write_spec(root, GOOD)

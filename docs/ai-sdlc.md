@@ -35,16 +35,16 @@ DISCOVERY  →  SPEC  →  PLAN  →  IMPLEMENT  →  REVIEW  →  VERIFY
 （brainstorming）（to spec）（to plan）                （未實作）  （未實作）
 ```
 
-**帶 BDD 的那三格不等於 BDD。** DISCOVERY 的開場在對 `## 原文` 掃隱含假設——這件事
-本身不是 Discovery，卻是 Discovery（把需求逼成規則與例子）真正要用的輸入；SPEC 把問答寫成 `spec.md`、判就緒，BDD 的 Formulation（`formulation` 產的 `.feature`）
+**帶 BDD 的那三格不等於 BDD。** DISCOVERY 問到的是意圖（要什麼、為誰、為什麼現在、怎樣算成功）——這件事
+本身不是 Discovery，卻是 Discovery（把需求逼成規則與例子）真正要用的輸入；SPEC 把意圖寫成 `spec.md`、把撐不住的列成問題，BDD 的 Formulation（`formulation` 產的 `.feature`）
 則挪到 PLAN 裡、三份設計之後。只有 IMPLEMENT 跟
 Automation 重合，因為 Automation 的產物本來就是程式碼而不是膠水層（見
 [bdd.md](./bdd.md) §③）。BDD 的覆蓋也不連續：**PLAN 是夾在中間的洞**。
 
 | 步驟 | 存在的理由 | BDD 對應 |
 | --- | --- | --- |
-| **DISCOVERY** | brainstorming：開場把需求方的話逐字收進訪談紀錄 `interview-log.md` 的 `## 原文`、粗切 story（不是 BDD，BDD 假設 story 已經存在）＋對 `## 原文` 掃隱含假設（不是 BDD）＋把每則 story 一題一題問到規則與例子都有人答過（BDD 的 Discovery）。**只記問答，不寫規則、不寫 `spec.md`**——每個答案記原話與誰答的，最後要需求方對意圖陳述說 yes。需求進來時是模糊的，而 agent 對模糊的預設反應是猜 | Discovery ＋ 額外 |
-| **SPEC** | to spec：讀訪談紀錄寫一份給人讀的完整 `spec.md`——原文照抄，背景與目標、範圍，再把已答的題寫成 story 底下的 AC → FR → NFR（不標來源、不抄問答，`spec`），還沒答的列在 story 的 `#### Question`＋業務語意的驗收旅程（`acceptance/*.feature`，不執行，`spec-by-example`）＋流程與四色卡診斷（`feature-mapping`、`example-mapping`）＋就緒判定（`example-mapping`） | 額外 |
+| **DISCOVERY** | brainstorming：`interview-me`（addyosmani 原文）一次一題、每題附猜測的答案，問到猜得中需求方的反應，最後要他對意圖陳述明說 yes，存成 `intent.md`。**不寫規則、不寫 `spec.md`**。需求進來時是模糊的，而 agent 對模糊的預設反應是猜 | Discovery 的前半 ＋ 額外 |
+| **SPEC** | to spec：只讀 `intent.md`，照現況寫一份給人讀的完整 `spec.md`——背景與目標、範圍，story 底下的 AC → FR → NFR（不標來源，`spec`），`intent.md` 撐不住的列在 story 的 `#### Question`＋業務語意的驗收旅程（`acceptance/*.feature`，不執行，`spec-by-example`）。不問任何人 | 額外 |
 | **PLAN** | to plan：設計（Domain Model／Database Schema 委派 `data-models`、API 契約委派 `api-and-interface-design`，寫成 `contracts/`）＋可執行規格（BDD 的 Formulation，三份設計之後委派 `formulation`，只交 `spec.md` 與 seam）＋執行計畫（依賴、風險、順序、要不要並行、接合點）＋把工作切到一個 fresh session 做得完，並宣告誰卡誰、誰能同時做（`plan` 一個 skill 寫 `plan.md` 與 `tasks.md`） | Formulation；其餘**無**——BDD 明確沒有排序指引 |
 | **IMPLEMENT** | 用外迴圈驅動內迴圈，把行為做出來；一張票一個 session，做完把 `.feature` 翻到 `@review`（`implement`） | Automation |
 | **REVIEW** | 這變更真的滿足它宣稱的情境嗎？鏈斷了嗎？全新的 reviewer 對照 `spec.md`／`.feature` 審整批 | **無**——治理不在三個實踐裡 |
@@ -53,7 +53,7 @@ Automation 重合，因為 Automation 的產物本來就是程式碼而不是膠
 REVIEW 排在 VERIFY 前面：review 抓到的修完，最後一次驗證才算數。反過來的話，驗證完再改
 就沒有人驗了。
 
-**六塊不屬於 BDD 的東西（DISCOVERY 的建檔與 story 粗切、DISCOVERY 的隱含假設掃描、
+**六塊不屬於 BDD 的東西（DISCOVERY 的意圖陳述、SPEC 照現況寫規格並把洞列成問題、
 PLAN 的技術設計與切票、REVIEW、VERIFY 的交付證據）都不是補丁。** 它們回答的是「協作對象
 會失憶」帶來的問題，而 BDD 從來沒有那個問題要解。
 
@@ -64,7 +64,7 @@ Spec Kit、Kiro 或 Tessl 的定義：
 
 | SDD 階段 | 本專案的 skill | 產物 |
 | --- | --- | --- |
-| 1. 需求定義 | `discovery` → `spec`（`feature-mapping`、`example-mapping`、`spec-by-example` 輔助） | `interview-log.md`、`spec.md` |
+| 1. 需求定義 | `interview-me` → `spec`（`spec-by-example` 輔助；`feature-mapping`、`example-mapping` 隨時可畫圖） | `intent.md`、`spec.md` |
 | 2. 結構設計 | `plan`：seam、Domain Model（委派 `data-models`）、技術決定 | `plan.md` |
 | 3. 接口契約 | `plan`：Database Schema（委派 `data-models`）、API 契約（委派 `api-and-interface-design`） | `contracts/database.dbml`、`contracts/api.yaml` |
 | 4. 任務拆解 | `plan`：依賴圖、垂直切片、排序 | `tasks.md` |
@@ -87,30 +87,56 @@ SDD 的六階段裡沒有一格對應 BDD 的 Formulation：可執行的 `.featu
 
 | 步驟 | 模式 | 只做 | 不做 |
 | --- | --- | --- | --- |
-| **DISCOVERY**（`discovery`） | agent 問、需求方答（開場建檔那一回合是需求方說、agent 記） | 原文逐字、粗切 story、一次問一題、記答案原話與誰答的、意圖陳述 | 不寫 FR／AC、不寫 Gherkin、不設計、不自己填答案 |
-| **SPEC**（`spec`／`feature-mapping`／`example-mapping`／`spec-by-example`） | agent 寫、需求方審 | `interview-log.md` 的已答題 → `spec.md` 的 FR／AC（`待對焦`）→ 兩張圖的診斷 → `acceptance/` 驗收旅程 →（`已對焦`） | 不訪談、不寫技術決定，有洞就在 `## Open Questions` 開一題、狀態改回 `澄清中`、停 |
+| **DISCOVERY**（`interview-me`） | agent 問、需求方答 | 一次問一題、每題附猜測、用他的話重述意圖、等明說 yes、存 `intent.md` | 不寫 FR／AC、不寫 Gherkin、不設計、不自己填答案 |
+| **SPEC**（`spec`／`spec-by-example`） | agent 寫、需求方審 | `intent.md` → `spec.md` 的 FR／AC → `acceptance/` 驗收旅程 | 不訪談、不寫技術決定，撐不住的就在 story 的 `#### Question` 列一題、照實留著 |
 | **PLAN**（`plan`） | agent 定與切、工程師確認 seam、審切法與計畫 | `spec.md` → seam → 三份設計（`contracts/`）→ `.feature`（委派 `formulation`）→ 技術決定 → 依賴、風險與接合點 → tracer bullet ＋ blocking edges | `plan` 不改 `spec.md`、只經 `formulation` 動 `.feature`，有洞記進 `## 缺口` 並交回 `spec` |
 
-三條互相支撐：SPEC 能「不訪談」是因為 DISCOVERY 把每個答案連原話記下來了；PLAN 能
-「不改需求」是因為 SPEC 寫下了需求方點過頭的規則；DISCOVERY 能只問不寫，是因為 SPEC
-會逐條指回它的紀錄。任何一條破了，下一條就守不住。
+三條互相支撐：SPEC 能「不訪談」是因為 DISCOVERY 留下了需求方說過 yes 的 `intent.md`；PLAN 能
+「不改需求」是因為 SPEC 把要做成什麼與還沒定的事都寫在 `spec.md`；DISCOVERY 能只問不寫，是因為 SPEC
+只從 `intent.md` 寫。任何一條破了，下一條就守不住。
 
 出處是 Matt Pocock 的 `to-spec`：「The spec is a record of decisions already
 made, not a place where new ones get made.」
 
 **這條紀律對人是選配，對 agent 是必需。** 人在寫規格時發現有洞，會停下來去問；
 agent 會補一個合理的答案然後繼續，而那個答案看起來跟真的一樣。擋這件事的是「每條
-FR／AC 必須說得出來源」——紀錄裡已答的哪一題，或原文哪一段。
+FR／AC 必須說得出來源」——`intent.md` 的哪一行。
 
 2026-10-02 到 11-29，這條是機械的：每條 FR／AC 行尾標 `← Q-<n>` 或 `← PRD §n`，`check_spec.py` 第 14 項抓沒標的，
 並確認 `← Q-<n>` 在 `spec.md` 抄進來的問答表裡是已答。2026-11-29 拿掉了：一份 todo list 試跑的 `spec.md` 634 行裡
 將近一半是問答的副本，每條規則行尾拖一串索引，需求方讀不下去。需求方的話：「我覺得這個 spec 有太多雜訊了」
-「這一份 spec 應該是完整的 spec，好像不應該再出現 QXX 什麼的東西」。現在 `spec.md` 不追溯，問答只留在
-`interview-log.md`；代價是「需求方說過的」與「agent 補的」在規格上長得一樣，**這條紀律回到只靠規則與人審**——
+「這一份 spec 應該是完整的 spec，好像不應該再出現 QXX 什麼的東西」。之後 `spec.md` 不追溯，問答只留在
+`interview-log.md`（2026-12-23 起連它也拿掉，只剩 `intent.md`）；代價是「需求方說過的」與「agent 補的」在規格上長得一樣，**這條紀律回到只靠規則與人審**——
 `check_spec.py` 第 19 項只擋標記寫回來，擋不了編。還沒答的題仍然寫在 `spec.md`（story 的 `#### Question`），題號是暫時的、
 答掉就刪。
 
-### 為什麼 discovery 只記問答
+### 2026-12-23：技能之間只靠檔案交接
+
+需求方的話：「我覺得技能和技能之間要比較少耦合比較好」「discovery 產生 intent.md 丟給 spec 產生 spec.md 丟給 plan
+產生 plan.md + tasks.md 這樣會不會更好」「interview 已經問問題的話, 這邊就不要再問了吧」「spec.md 就是收到目前需求去寫的
+現況是如何就照實寫」。原則是每個 skill 只認得它讀的那一個檔的格式，不知道上一步是誰、不委派下一步、不在對話裡交接：
+
+```
+interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.md → implement
+```
+
+- 自寫的 `discovery` 拿掉，DISCOVERY 直接用 addyosmani 的 `interview-me`（原樣收錄）。它的意圖陳述原文存在
+  `docs/intent/`，這裡改存 `specs/ongoing/<date>-<feature>/intent.md`：跟同一個 feature 的其他產物放在一個能整個刪掉的目錄
+- `interview-log.md`、`status.py`、`spec.md` 的 `### 原文` 一起拿掉。`spec` 只讀 `intent.md`、照現況寫，撐不住的列成
+  `- Q-<n>`，不問任何人；使用者補了 `intent.md` 再跑一次
+- 狀態欄與 `已對焦` 門檻拿掉。「能不能開工」改成看得到的事實：`formulation` 看那則 story 底下還有沒有 `- Q-<n>`，
+  有就標 `@draft` 或跳過；`plan` 照抄每一題進 `## 缺口`，被卡住的 story 不切成票
+- 技術題（seam、模組邊界、契約、既有資產、測試慣例）不再由訪談順便問，改由 `plan` 在 seam ASK 一次問完
+- `feature-mapping`、`example-mapping` 從 SPEC 的第 5 步拿出來，變成隨時可用的獨立工具：輸入任何一段需求文字，
+  在對話裡印 Mermaid 圖與缺口，不寫檔、不開問題
+- `archive` 除了搬進 `specs/sleeping/`，另把交付的 `spec.md` 寫成 `docs/specs/<feature>/spec.md`。需求方：「sleeping 屬於
+  已經完成的任務 -> docs/specs 描述目前現況」
+
+代價：逐題的原話與誰答的不再落檔，`intent.md` 是唯一的證據，而它只有六行；「需求方說過的」與「agent 補的」只能拿
+規格對著那六行人工查。`spec.md` 因此會列出很多題——這是要的：照現況寫，洞擺在檔上，而不是被一份訪談紀錄
+默默撐住。下面〈以前：為什麼 discovery 只記問答〉是這之前的做法，留著當歷史。
+
+### 以前：為什麼 discovery 只記問答（2026-11-14 到 12-23）
 
 2026-11-14 之前 DISCOVERY 邊問邊把答案寫成 `spec.md` 的 FR／AC。改成只記問答，有兩種做法：
 
@@ -133,7 +159,7 @@ Confirmed Decisions、Remaining Open Items），`spec` 是 `spec.md` 唯一的�
 
 同一天 `clarify`（逐題收斂紅卡）併進 `discovery`：兩個 skill 都在問需求方，分成兩個只多一次交接。
 `discovery` 改成 interview-me 的問法——一次一題、每題附上下文與猜測的答案、問到猜得中需求方的反應為止——
-`clarify` 留下來的是答不出來時的三堆（可解／阻塞／失效）。現在它是唯一會問需求方的 skill。
+`clarify` 留下來的是答不出來時的三堆（可解／阻塞／失效）。當時它是唯一會問需求方的 skill。
 
 ### 為什麼是這幾個 skill，不是一個
 
@@ -141,7 +167,7 @@ Confirmed Decisions、Remaining Open Items），`spec` 是 `spec.md` 唯一的�
 **方向相反的工作模式**：建檔是需求方說、模型記；追問是模型問、需求方答。合在一起，
 模型會在記的時候順手補規則——那正是 2026-09-09 到 09-11 三個版本都犯的事，每一次
 都靠措辭掩飾。後來擋這件事的防線換了：不再靠 skill 邊界，靠 `check_spec.py` 第 14 項
-機械地抓沒有來源的 FR／AC（2026-11-29 又拿掉了，見上〈為什麼 discovery 只記問答〉前一段）。防線換成機械的之後，PRD 就不必再是流程自己維護的產物——
+機械地抓沒有來源的 FR／AC（2026-11-29 又拿掉了，見上〈以前：為什麼 discovery 只記問答〉前一段）。防線換成機械的之後，PRD 就不必再是流程自己維護的產物——
 它是需求方帶來的輸入，建檔只是把它逐字收進 `## 原文`——所以 2026-11-13 把建檔併回
 DISCOVERY 的開場，當成它的第 0 件事。
 
@@ -171,14 +197,13 @@ operation 與表名，場景很容易寫成「Then 回應 201」，所以有兩�
 `formulation` 換說法，換不了才交回 `spec`——試跑時這類場景是一路寫到 PLAN 都沒人擋。
 
 **沒有任何 skill 呼叫下一步。** 每個 skill 都設了 `disable-model-invocation`，每一步由使用者打
-`/<skill>`；一個 skill 只在自己那一步裡 DELEGATE 幫手（`spec` 叫兩張圖、`plan` 叫 `formulation`）。試跑時 `spec` 照它當時的指示自己接著跑了 `formulation`，繞過了這個決定。
+`/<skill>`；一個 skill 只在自己那一步裡 DELEGATE 幫手（`spec` 叫 `spec-by-example`、`plan` 叫 `formulation`）。試跑時 `spec` 照它當時的指示自己接著跑了 `formulation`，繞過了這個決定。
 
-SPEC 的診斷有兩張圖，方向相反：`feature-mapping` 看整個 feature 的**寬度**——流程有沒有斷、
+兩張圖方向相反（2026-12-23 起是獨立工具，不在 SPEC 裡）：`feature-mapping` 看整個 feature 的**寬度**——流程有沒有斷、
 每一步的替代流程與規則的反例寫了沒；`example-mapping` 看一則 story 的**深度**——每條規則有沒有
-例子撐住。先寬後深（2026-11-18 起）：寬度找到的洞會改動 story 與 FR，先找出來，四色卡才不會攤
-一張馬上要重畫的。兩者都只印地圖、不另寫檔案，因為圖上每張卡都已經住在 `## User Stories` 與
-`acceptance/`；它們新增的是找洞的方法，洞在 `spec.md` 受影響 story 的 `#### Question` 開成一題。Feature Mapping 原本是工作坊
-裡當場追問，這裡把問題開成補問題交給 `discovery`——SPEC 不訪談，當場問到的答案沒有原話與誰答的，沒有記進紀錄。
+例子撐住。兩者都只在對話裡印 Mermaid 圖、不另寫檔案，因為圖上每張卡都已經住在使用者給的那段文字裡；
+它們新增的是找洞的方法。Feature Mapping 原本是工作坊裡當場追問，這裡只把缺口列出來，由使用者決定拿去
+`interview-me` 問、改 `intent.md`，或不管它——圖不知道下一步是誰。
 
 **`plan` 就是 system-analysis（2026-11-20 起），後來照 addyosmani 的流程走。** 需求方：「aixbdd 的 system-analysis 就等於 addyosmani 的 plan」。
 先是照 system-analysis 盤點系統介面、排分析順序（Wave）；同日改成直接照 addyosmani 的 planning-and-task-breakdown：
@@ -201,7 +226,7 @@ session 做得完。實作者讀 `plan.md` 的技術決定、三份設計與自�
 
 | 實踐 | agent 能做 | agent 不能做 |
 | --- | --- | --- |
-| **Discovery** | 扮演提問者，針對每條規則追問邊界、例外、空值、權限、併發。把「使用者可以上傳檔案」逼成「10MB 剛好／10MB+1 byte／0 byte／副檔名偽裝」。手法是 Example Mapping，四色卡怎麼對應 `spec.md`、四條診斷在這裡各自代表什麼 → `example-mapping` skill | **取代三方對話。** 它沒有業務脈絡的最終裁量權——它問得出問題，答不了 |
+| **Discovery** | 扮演提問者，針對每條規則追問邊界、例外、空值、權限、併發。把「使用者可以上傳檔案」逼成「10MB 剛好／10MB+1 byte／0 byte／副檔名偽裝」。手法是 Example Mapping，四色卡與四條診斷 → `example-mapping` skill | **取代三方對話。** 它沒有業務脈絡的最終裁量權——它問得出問題，答不了 |
 | **Formulation** | 草擬 Gherkin、稽核是否命令式化、統一詞彙、找出重複情境 | **確認共識。** 定義裡的 check for agreement 需要一個真的會反對的人 |
 | **Automation** | 產 step 骨架、優先比對既有 step 避免重複、指出該拆的 conjunction step | — |
 
@@ -213,14 +238,14 @@ session 做得完。實作者讀 `plan.md` 的技術決定、三份設計與自�
 ## 可追溯鏈
 
 ```
-需求方的話（interview-log.md → spec.md ### 原文）→ Story → AC／FR → Scenario → Ticket → Step → 程式碼
+需求方的意圖（intent.md）→ Story → AC／FR → Scenario → Ticket → Step → 程式碼
 ```
 
 每個箭頭都是一個意圖遺失點。保住這條鏈是這套流程存在的理由——因為鏈的完整性
 檢查**幾乎全是機械性的，人只是懶得做**，而機械性的事正好是 agent 做得比人好的。
 
-**第一個箭頭現在不是機械的。** 2026-11-29 起 `spec.md` 不追溯：「需求方的話 → FR／AC」這一段，只能拿規格去對
-`interview-log.md` 的問答人工查；之後的箭頭（AC → `@example-` → 票 → step）仍有 tag 與 `check_spec.py` 機械地對。
+**第一個箭頭現在不是機械的。** 2026-11-29 起 `spec.md` 不追溯：「需求方的意圖 → FR／AC」這一段，只能拿規格去對
+`intent.md` 人工查；之後的箭頭（AC → `@example-` → 票 → step）仍有 tag 與 `check_spec.py` 機械地對。
 
 **產物格式就是介面。** 下游讀的是上游實際吐出什麼，所以格式一改，鏈就斷。
 這也是為什麼每一步的產物格式都要先定案再往下做——在紙上設計那個格式是猜的。

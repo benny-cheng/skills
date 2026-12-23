@@ -1,7 +1,8 @@
 # AGENTS instructions
 
 This repository is the `benny-cheng` Claude Code plugin (marketplace: `skills`). Its product is `skills/`: one set,
-`ai-bdd`, that carries a requirement from the first conversation to merged code using BDD, plus
+`ai-bdd`, that carries a requirement from the first conversation to merged code using BDD (its
+DISCOVERY step is addyosmani's `interview-me`, kept verbatim), plus
 five addyosmani skills kept verbatim outside the pipeline, plus ten general engineering
 skills, also from addyosmani. These instructions are for working on
 this repository; the skills themselves are what consuming projects install. `AGENTS.md` is a
@@ -10,10 +11,11 @@ symlink to this file.
 ## Naming
 
 - Write the six steps in capitals in prose: **DISCOVERY → SPEC → PLAN → IMPLEMENT → REVIEW →
-  VERIFY**. Write skills as code tokens: `discovery`, `/implement <ticket>`.
+  VERIFY**. Write skills as code tokens: `interview-me`, `/implement <ticket>`.
 - Keep artifact tokens literal, never translated or paraphrased, even in English text:
-  `## 原文`, `### Q-<n>`, `#### Question`, `已對焦`, `澄清中`, `## 缺口`, `← 推論`, `@ready`.
-- 需求方 is the **originator**, the person whose words 原文 records. Only `discovery` talks to them.
+  `intent.md`, `- Q-<n>：`, `#### Question`, `## Open Questions`, `## 缺口`, `← 推論`, `@ready`.
+- 需求方 is the **originator**, the person whose intent `intent.md` records. Only `interview-me` asks
+  them about requirements; `plan` asks the user technical questions only.
 - **Seam** means the one boundary the acceptance tests drive, as `plan` defines it; do not use it
   for an arbitrary module interface.
 
@@ -30,10 +32,8 @@ symlink to this file.
   (`skill-rules` lives in the dotfiles repo, installed at `~/.claude/skills/`)
 - **Run all unit tests:** `python3 -m unittest discover -s tests`
 - **Run one test file:** `python3 -m unittest discover -s tests -p test_check_dsl.py`
-- **Interview progress per feature:** `python3 skills/discovery/scripts/status.py [root]`
-  (red cards and probe coverage, read from `interview-log.md`'s `## 問答`)
 - **Check spec.md shape and coverage:** `python3 skills/formulation/scripts/check_spec.py [root]`
-  (`### 原文` present, each AC names its FR, no `←` markers or stray `Q-<n>`, acceptance
+  (each AC names its FR, `## Domain Concepts` present, no `←` markers or stray `Q-<n>`, acceptance
   `@covers-` tags, `.feature` ↔ `spec.md` coverage once features exist)
 - **Check steps against the DSL:** `python3 skills/gherkin-and-dsl/scripts/check_dsl.py [root]`
   (every step matches exactly one row of `features/dsl.md`)
@@ -50,8 +50,10 @@ artifacts; that is intended, not breakage.
 - `.claude-plugin/marketplace.json` — makes this repo a marketplace with one plugin, itself
 - `references/` — addyosmani checklists the imported skills link to as `../../references/*.md`
 - `skills/` — every skill, one `SKILL.md` per directory, flat (`validate` does not recurse)
-  - DISCOVERY: `discovery`
-  - SPEC: `spec`, `feature-mapping`, `example-mapping`, `spec-by-example`, `story-splitting`
+  - DISCOVERY: `interview-me` (addyosmani, verbatim)
+  - SPEC: `spec`, delegating `story-splitting` and `spec-by-example`
+  - Standalone, any step: `feature-mapping`, `example-mapping` (draw a requirement as a Mermaid
+    map; write no files)
   - PLAN: `plan`, delegating `data-models`, `api-and-interface-design`, `formulation`
     (which delegates `gherkin-and-dsl`)
   - IMPLEMENT: `implement`, delegating `behavior-driven-development`; `archive` once all of a
@@ -74,46 +76,47 @@ artifacts; that is intended, not breakage.
 
 ## Architecture Boundaries
 
-Each step reads only what the previous step actually wrote:
+Each step reads only the file the previous step wrote, and knows nothing else about it:
 
 ```
-需求方的話（interview-log.md → spec.md ### 原文）→ Story → AC／FR → Scenario → Ticket → Step → 程式碼
+interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.md → implement → 程式碼
 ```
 
 Every arrow is a place intent can be lost, so an artifact's format is settled before downstream
 work starts.
 
 1. No skill calls the next step. Every step is a user-typed `/<skill>`; a skill may only delegate
-   helpers inside its own step.
-2. DISCOVERY writes only the append-only `interview-log.md` (原文, sessions, one `### Q-<n>` per
-   question, confirmed decisions, open items). It writes no `spec.md` and no FR/AC, and it is the
-   only skill that asks the originator questions.
-3. SPEC is the only writer of `spec.md`: 原文 copied verbatim under `## Document Overview`, then
-   background and goals, scope, stories with AC → FR → NFR → Question, up to `已對焦`. The log is
-   evidence and never edited; on a mismatch its wording wins.
-4. SPEC skills never interview. A hole becomes a `- Q-<n>：…` item under the story's
-   `#### Question` (or `## Open Questions`), the status goes back to `澄清中`, and `/discovery`
-   appends it to the log under its own number and asks it.
-5. Every FR and AC comes from an answered question in the log or a paragraph of 原文. Since
-   2026-11-29 `spec.md` carries no source markers, so nothing mechanical checks this — the rule
-   and review hold the line.
-6. PLAN writes `plan.md` (technical decisions, the three designs, the execution plan),
-   `contracts/database.dbml` and `contracts/api.yaml` (only what this feature adds or changes),
-   the `.feature` files, then `tasks.md` (one section per ticket, in dependency order). It never
-   changes `spec.md` and touches `.feature` files only through `formulation`, which sees only
-   `spec.md` and the seam so scenarios stay in business language. The seam is the one thing
-   confirmed with the user; holes go to `## 缺口` and back to `spec`.
+   helpers inside its own step. Nothing is handed over in the conversation — only through files.
+2. DISCOVERY is `interview-me`: it asks the originator until the intent is clear and, with their
+   consent, saves the intent statement to `specs/ongoing/<date>-<feature>/intent.md`. It writes no
+   `spec.md` and no FR/AC.
+3. SPEC reads only `intent.md` and is the only writer of `spec.md`: background and goals, scope,
+   stories with AC → FR → NFR → Question, written as things stand. No status field, no sign-off
+   gate. Without `intent.md` it stops and points at `/interview-me`.
+4. SPEC never asks anyone. A hole becomes a `- Q-<n>：…` item under the story's `#### Question`
+   (or `## Open Questions`); the user answers it by updating `intent.md` and re-running `/spec`.
+5. Every FR and AC comes from a line of `intent.md`. `spec.md` carries no source markers, so
+   nothing mechanical checks this — the rule and review hold the line.
+6. PLAN reads only `spec.md` and the project. It writes `plan.md` (technical decisions, the three
+   designs, the execution plan), `contracts/database.dbml` and `contracts/api.yaml` (only what this
+   feature adds or changes), the `.feature` files, then `tasks.md` (one section per ticket, in
+   dependency order). It never changes `spec.md` and touches `.feature` files only through
+   `formulation`, which sees only `spec.md` and the seam so scenarios stay in business language.
+   Technical questions (the seam first) are asked here; `spec.md`'s open `- Q-<n>` items and any
+   requirement hole go to `## 缺口` and back to `spec`. Stories with open questions are not ticketed.
 7. IMPLEMENT writes only its own ticket's section of `tasks.md`, never `plan.md` or another
    ticket's section — that is what lets tickets run in parallel. A ticket done in a worktree is
    merged back by its own session: regenerate generated files, union append-only conflicts,
    re-run the gate on the merged code.
-8. Artifacts go to the consuming repo's `specs/ongoing/<date>-<feature>/`, one directory that can
-   be deleted whole; `archive` `git mv`s it to `specs/sleeping/`, and `discovery` moves it back
-   only when the user says so. Executable `.feature` files and `features/dsl.md` stay in
-   `features/`.
+8. Artifacts, `intent.md` included, go to the consuming repo's `specs/ongoing/<date>-<feature>/`,
+   one directory that can be deleted whole; `archive` `git mv`s it to `specs/sleeping/` (finished
+   work and its history), and `spec` moves it back only when the user says so. Executable
+   `.feature` files and `features/dsl.md` stay in `features/`.
 9. Only `archive` writes the consuming project's `docs/`: it may create `docs/CONTEXT.md` or
-   append entries without rewriting existing sections, and may create `docs/DOMAIN-MODEL.md`,
-   `docs/DATABASE-SCHEMA.md`, `docs/TECH.md` or change only their `<!-- ai-bdd:begin … -->` blocks.
+   append entries without rewriting existing sections, may create `docs/DOMAIN-MODEL.md`,
+   `docs/DATABASE-SCHEMA.md`, `docs/TECH.md` or change only their `<!-- ai-bdd:begin … -->` blocks,
+   and writes `docs/specs/<feature>/spec.md` whole — the delivered `spec.md`, the feature's current
+   state.
 
 These boundaries matter more for an agent than for a person: a human who finds a hole while
 writing a spec stops and asks; an agent supplies a plausible answer and continues.
@@ -125,7 +128,8 @@ writing a spec stops and asks; an agent supplies a plausible answer and continue
 - A skill taken from another project carries a `NOTICE` (or its own licence files) naming the source.
 - Skill directory name is the skill's identifier; the frontmatter `description` decides when it
   triggers. Get both right.
-- The five addyosmani skills keep their original text; only the responsibility card, when-to-use
+- The six verbatim addyosmani skills (`interview-me` and the five outside the pipeline) keep their
+  original text; only the responsibility card, when-to-use
   and `## Skill Boundaries` are this project's.
 - A file under `skills/<name>/` that `SKILL.md` does not point to is an orphan and fails the audit.
 
@@ -164,7 +168,7 @@ writing a spec stops and asks; an agent supplies a plausible answer and continue
   - Adding a plugin directory (`commands/`, `agents/`, `hooks/`); create one only for a real first use.
 - **Never**
   - Commit with `--no-verify`, or push unless asked.
-  - Edit the text of the five addyosmani skills beyond the parts this project owns.
+  - Edit the text of the six verbatim addyosmani skills beyond the parts this project owns.
   - Record a project opinion in a transcription under `docs/`.
 
 ## References

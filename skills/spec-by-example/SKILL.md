@@ -1,10 +1,10 @@
 ---
 name: spec-by-example
 description: >
-  把 `待對焦` 的 `spec.md` 寫成業務語意的驗收旅程——`specs/ongoing/<date>-<feature>/acceptance/*.feature`，
+  把 `spec.md` 寫成業務語意的驗收旅程——`specs/ongoing/<date>-<feature>/acceptance/*.feature`，
   幾條可 demo 的長流程、只用業務語言、每條用 `@covers-<n>.<m>` 標出走過的 AC、未定的地方
-  就地標 `# [need clarification]`——讓需求方對著旅程判就緒。不執行、不訪談、不改 FR／AC。
-  BDD 六步流程 SPEC 步驟裡，診斷之後、就緒問句之前的一步。
+  就地標 `# [need clarification]`——讓需求方對著能 demo 的流程讀規格。不執行、不訪談、不改 `spec.md`。
+  由 `spec` 第 5 步委派，也可單獨對一份 `spec.md` 跑。
   觸發詞：「寫驗收旅程」「spec by example」「業務版的 feature」「給業務方看的 feature」
   「把 spec 寫成可以 demo 的流程」「acceptance 旅程」
   「業務語意的 feature」「產生驗收流程」「業務方看得懂的驗收情境」。
@@ -17,20 +17,20 @@ disable-model-invocation: true
 
 | | |
 | --- | --- |
-| **職責** | 把 `待對焦` 的規格寫成幾條可 demo、只用業務語言的長流程，讓需求方對著它判就緒 |
-| **讀** | `specs/ongoing/<date>-<feature>/spec.md`（`待對焦`、沒有待答的補問題）、`docs/CONTEXT.md`（有的話） |
-| **寫** | `specs/ongoing/<date>-<feature>/acceptance/<旅程>.feature`；有標記時 `spec.md` `## Open Questions` 的補問題 |
-| **上游** | `spec` 第 5 步（`example-mapping` 跑完診斷之後） |
-| **下游** | `example-mapping` 提就緒問句；有 `# [need clarification]` → `spec`〈有洞〉 |
-| **不做** | 不執行、不訪談、不改 FR／AC／狀態、不填答案、不寫 `spec.md` 沒有的結果 |
+| **職責** | 把規格寫成幾條可 demo、只用業務語言的長流程，讓需求方對著它讀規格 |
+| **讀** | `specs/ongoing/<date>-<feature>/spec.md`、`docs/CONTEXT.md`（有的話） |
+| **寫** | `specs/ongoing/<date>-<feature>/acceptance/<旅程>.feature` |
+| **上游** | `spec` 第 5 步；也可單獨使用 |
+| **下游** | 無；`# [need clarification]` 的清單交回呼叫者 |
+| **不做** | 不執行、不訪談、不寫 `spec.md`、不填答案、不寫 `spec.md` 沒有的結果 |
 
 **它是規格，不是測試。** 不執行、沒有 step definition、不進 `features/`。程式版本的
-`features/*.feature` 照舊由 `formulation` 在 `已對焦` 之後寫（由 `plan` DELEGATE），來源照舊只有 `spec.md`。
+`features/*.feature` 照舊由 `formulation` 寫（由 `plan` DELEGATE），來源照舊只有 `spec.md`。
 每條旅程標出它走過哪幾條 AC，每個結果都是 `spec.md` 裡已經有的。
 
 ## 使用時機
 
-- `spec` 寫完 `spec.md`、`example-mapping` 跑完診斷，要給需求方一份能對著判就緒的東西
+- `spec` 寫完 `spec.md`，要給需求方一份能對著讀的流程
 - `spec.md` 修補過，既有旅程要跟著改
 - 使用者要一份業務方讀得懂的 feature
 
@@ -38,8 +38,8 @@ disable-model-invocation: true
 
 | 情況 | 改用 |
 | --- | --- |
-| `spec.md` 不存在或還有洞 | `spec`；還沒問完（結束方式不是 `收斂`／`喊停`）→ `discovery` |
-| 判就緒、寫 `已對焦` | `example-mapping`，本 skill 寫完旅程交回給它 |
+| `spec.md` 不存在 | `spec`（它讀 `intent.md`） |
+| 要把規格的問題補上答案 | 使用者改 `intent.md`，再跑 `spec` |
 | 寫可執行的 `features/*.feature` | `formulation` |
 
 ## 參考檔案
@@ -50,8 +50,10 @@ disable-model-invocation: true
 
 ## 前置確認（Ask user）
 
-Check if: `spec.md` 狀態是 `待對焦`，`## Open Questions` 沒有待答的補問題（定義見 `../spec/references/spec-format.md`〈寫規格時發現的洞〉）。不是的話停下來，
-說該回哪個 skill——有洞的規格寫成旅程，洞會被流暢的句子蓋住。
+Check if: `spec.md` 存在，`## User Stories` 底下有 FR 與 AC。不是的話停下來，說先跑 `spec`。
+
+`spec.md` 已經列著的問題（story 的 `#### Question`、`## Open Questions` 的 `- Q-<n>`）不擋本 skill，但旅程走到它們
+卡住的地方時，那一行照第 3 步標 `# [need clarification] Q-<n>：…`——有洞的規格寫成旅程，洞不能被流暢的句子蓋住。
 
 ## 流程
 
@@ -59,9 +61,9 @@ Check if: `spec.md` 狀態是 `待對焦`，`## Open Questions` 沒有待答的�
 | --- | --- | --- |
 | 1 | 讀 `spec.md`，挑旅程 | — |
 | 2 | 照 `rules/journey-format.md` 寫旅程 | — |
-| 3 | 定不下來的，就地標記並同時在 `spec.md` 加一題補問題 | 不問——不訪談 |
+| 3 | 定不下來的，就地標記，列進回報 | 不問——不訪談 |
 | 4 | 跑 `check_spec.py`，第 17 項要過 | — |
-| 5 | 交回 `spec` 或 `example-mapping` | — |
+| 5 | 交回呼叫者 | — |
 
 ### 1. 讀 `spec.md`，挑旅程
 
@@ -81,22 +83,20 @@ MUST NOT: 寫出 `spec.md` 沒有的結果、規則或例子。旅程不執行�
 擋下一句「順手補上」的 `Then`——每個 `Then` 寫之前，先指出它是哪一條 AC。指不出來
 就不寫，改走第 3 步。
 
-### 3. 定不下來的，就地標記並寫進補問
+### 3. 定不下來的，就地標記
 
-產出：旅程裡的 `# [need clarification]` 標記，與 `spec.md` `## Open Questions` 的同一條
-
-IMPORTANT: 標記與 `spec.md` `## Open Questions` 的那一條要**同時**寫。只標在旅程裡，`spec` 與
-`example-mapping` 看的 `spec.md` 仍然沒有待答的補問題，就緒問句照樣會提出來——洞安靜地留在
-一份沒有人會再讀的檔案裡。
+產出：旅程裡的 `# [need clarification]` 標記，與回報裡同一份清單
 
 寫到一半發現 `spec.md` 推不出來的東西（某個結果沒有 AC、兩條 AC 在同一條流程裡打架、
-流程缺一個前置狀態）：
+流程缺一個前置狀態），或走到 `spec.md` 已經列著的一題：
 
-- 旅程裡緊貼那一行標 `# [need clarification] <問題>`
-- `spec.md` 的受影響 story 的 `#### Question`（不屬於任何 story 就 `## Open Questions`）加一題補問題，照 `../spec/references/spec-format.md`
-  〈寫規格時發現的洞〉的寫法，`**影響**` 那一行標明哪條旅程（`—— 見 acceptance/<檔名>`）
+- 旅程裡緊貼那一行標 `# [need clarification] <問題>`；是 `spec.md` 已經列著的題，寫 `# [need clarification] Q-<n>：<問題>`
+- 回報裡列同一句，與它在哪個檔、哪條旅程
 
-不要自己答、不要問需求方——本 skill 跟 SPEC 一樣不訪談。
+IMPORTANT: 標記一定要進回報。`spec` 照回報在 `spec.md` 列成問題；只標在旅程裡，讀 `spec.md` 的人看不到它，
+洞就安靜地留在一份沒有人會再讀的檔案裡。
+
+MUST NOT: 寫 `spec.md`。它只有 `spec` 一個寫入者。不要自己答、不要問需求方——本 skill 跟 SPEC 一樣不訪談。
 
 ### 4. 跑 `check_spec.py`
 
@@ -110,12 +110,10 @@ python3 <ai-bdd>/skills/formulation/scripts/check_spec.py <專案根>
 
 ### 5. 交回
 
-產出：交給 `spec`〈有洞〉或 `example-mapping` 的回報（下表）
+產出：給呼叫者的回報：寫了哪些旅程、`check_spec.py` 的輸出、每一處 `# [need clarification]`
 
-| 旅程裡 | 交給 |
-| --- | --- |
-| 有任何 `# [need clarification]` | 每一處都已開成補問題；交回 `spec` 的〈有洞〉，由它把狀態改回 `澄清中` |
-| 沒有 | `example-mapping` 提就緒問句，告訴需求方旅程在 `acceptance/` |
+由 `spec` 呼叫時交回 `spec`，它把新的標記在 `spec.md` 列成問題。單獨使用時把同一份回報給使用者，並說
+標記要成為規格的問題，得再跑一次 `/spec`。
 
 ### 再跑：修補，不重寫
 
@@ -128,7 +126,6 @@ python3 <ai-bdd>/skills/formulation/scripts/check_spec.py <專案根>
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
 | `specs/ongoing/<date>-<feature>/acceptance/<旅程>.feature`——一個驗收主題一個檔，檔名用業務旅程命名 | 2、3 | `rules/journey-format.md`（骨架與六條規則）；完整範例 `examples/借書看到期日.feature` |
-| `spec.md` 的 `## Open Questions` 補問題（有標記時） | 3 | `../spec/references/spec-format.md`〈寫規格時發現的洞〉 |
 
 ## Verification
 
@@ -137,9 +134,9 @@ python3 <ai-bdd>/skills/formulation/scripts/check_spec.py <專案根>
 - [ ] 每個 `Example:` 上方都有 `@covers-`，且每一個都指得到 `spec.md` 的 AC
 - [ ] 每個 `Then` 都指得出它是哪一條被 cover 的 AC；指不出來的沒有寫
 - [ ] 旅程裡沒有 API、HTTP、欄位名、selector、資料表（`rules/journey-format.md` 第 1 條）
-- [ ] 每個 `# [need clarification]` 在 `spec.md` 的 `## Open Questions` 都有對應的一條，`**來自**` 標明哪條旅程
+- [ ] 每個 `# [need clarification]` 都列進了回報，寫明在哪個檔、哪條旅程
 - [ ] 跑了 `check_spec.py`，第 17 項過，輸出貼在回報裡
-- [ ] 沒有改 `spec.md` 的 FR／AC，也沒有自己答或去問需求方
+- [ ] 沒有寫 `spec.md`，也沒有自己答或去問需求方
 - [ ] 再跑時沒動到的旅程沒有被重寫
 
 ## 完成後

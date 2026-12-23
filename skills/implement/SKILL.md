@@ -47,7 +47,7 @@ Cucumber），內迴圈是 domain 與 use case 的單元測試。兩圈都先看
 | 只推進**一個場景**的 red／green／refactor 其中一步，而不是做一張票 | 使用者手動叫 `/behavior-driven-development`；本 skill 做票時第 3、4 步本來就委派它 |
 | 場景綠了之後「真的滿足它宣稱的情境嗎、鏈斷了嗎」 | REVIEW（`review`，未實作） |
 | 紅的是 bug 還是規格過期 | VERIFY（`verify`，未實作）；本 skill 只處理自己這張票讓紅變綠，不判讀別人的紅 |
-| 要改規則或例子 | 回 `discovery` 開一題；本 skill 不碰 `spec.md`、不碰 `.feature` 的例子 |
+| 要改規則或例子 | 使用者改 `intent.md` 再跑 `spec`；本 skill 不碰 `spec.md`、不碰 `.feature` 的例子 |
 
 ## 參考檔案
 

@@ -4,7 +4,7 @@
 用法：
     python3 check_spec.py [專案根目錄]        # 預設當前目錄
 
-檢查十四件事，全部是機械性的（編號是引用位址，取消的項目不重排）：
+檢查十三件事，全部是機械性的（編號是引用位址，取消的項目不重排）：
 
   1. 覆蓋——雙向。spec.md 有例子而 feature 沒有的（漏做），
      以及 feature 指向 spec.md 裡不存在的例子（發明出來的驗收條件）。
@@ -15,7 +15,7 @@
   4. 方言陷阱——中文「規則:」不是關鍵字，會被解析成散文。
   5. 步驟樣板重用率——封閉文法有沒有真的套上。沒有及格線，只報數字：
      散文式實測 76 場景／208 樣板；封閉文法 7 場景／10 樣板。
-     十四項裡只有這一項不會把退出碼變成 1。
+     十三項裡只有這一項不會把退出碼變成 1。
   6. FR 完整性——spec.md 裡有沒有 FR 完全沒掛任何例子；沒有例子，
      FORMULATION 就無從寫出場景，只能發明。
   7. v2 殘留——`## User Stories` 底下還有 `#### FR-2` 這種標題形式的規則。
@@ -32,25 +32,25 @@
      第 8 項抓標題本身寫壞，這一項抓對應關係斷掉：FR 擺在第一個 story 標題
      之前，每一行都合規，照樣沒有人認領。
  14.（2026-11-29 取消）FR／AC 的來源標記——spec.md 不再追溯，見第 19 項。
- 15. spec.md 的 `### 原文`（`## Document Overview` 底下）在不在——讀規格的人靠它對得上這份規格在回答什麼。
+ 15.（2026-12-23 取消）spec.md 的 `### 原文` 在不在——需求方的意圖改住同目錄的 intent.md，spec.md 不再照抄原文。
  16.（2026-11-29 取消）`← PRD §n` 指到的段落在不在——不再有來源標記。
  17. 驗收旅程的引用——同目錄 `acceptance/*.feature` 每個 `@covers-<n>.<m>` 都要是
      spec.md 裡的 AC，每個 `Example:` 上方至少一個。沒有 `acceptance/` 就跳過。
      旅程不執行，不算 .feature：找 .feature 時排除 `specs/` 底下。
- 18. `## Domain Concepts` 在不在——狀態是「已對焦」時要有這一節，沒有新詞、沒改聚合寫「（無）」。
- 19. 不追溯——`### 原文` 以外不出現 `←` 來源標記；`Q-<n>` 只准當還沒答的題的那一項（`- Q-<n>：…`）。spec.md 是給人讀的完整規格，
-     問答的來龍去脈在旁邊的 interview-log.md；舊習慣寫回來時讀的人又得跳過一串索引。
+ 18. `## Domain Concepts` 在不在——一律要有這一節，沒有新詞、沒改聚合寫「（無）」（2026-12-23 以前只在「已對焦」時查）。
+ 19. 不追溯——不出現 `←` 來源標記；`Q-<n>` 只准當還沒答的題的那一項（`- Q-<n>：…`）。spec.md 是給人讀的完整規格，
+     舊習慣寫回來時讀的人又得跳過一串索引。
 
 退出碼 0 = 全過，1 = 有問題。適合放進 CI。找不到 specs/、沒有 spec.md、
 `## User Stories` 底下沒有任何 story 也各自退出 1——那些是「先跑上一步」，
-不算在上面十四項一致性檢查裡。
+不算在上面十三項一致性檢查裡。
 
-找不到 .feature 不在此列。第 6 項以後只讀 spec.md，而 DISCOVERY 交件到 FORMULATION
+找不到 .feature 不在此列。第 6 項以後只讀 spec.md，而 SPEC 交件到 FORMULATION
 開跑之間正是它們最該跑的時候，所以那時只跳過需要 .feature 的第 1-5 項並在開頭
 明講跳過了哪幾項；spec.md 乾淨就退出 0。
 
 只讀不寫。找不到什麼就說找不到，不猜——但 specs/ 與 .feature 不對稱：
-前者是停，後者是照說不誤，然後把跑得到的九項跑完。
+前者是停，後者是照說不誤，然後把跑得到的八項跑完。
 FR／AC 的定版編號與 story 由哪些 FR 組成，都讀自
 specs/ongoing/<date>-<feature>/spec.md 同一個 `## User Stories` 段——FR 掛在它的
 story 底下，一次遍歷就同時拿到兩者，不再是兩份文件、兩份清單。
@@ -216,37 +216,19 @@ def orphan_frs(text: str) -> list[str]:
     return sorted(set(frs_in_spec(text)) - owned, key=int)
 
 
-def has_verbatim_section(text: str) -> bool:
-    """`### 原文`（`## Document Overview` 底下）在不在。
-
-    需求方的話是讀這份規格的起點：沒有它，讀的人對不上這份規格在回答什麼。
-    spec 從 interview-log.md 逐字照抄，之後不得改寫。2026-11-29 以前它是最後一節
-    `## 原文`，舊檔照樣認。
-    """
-    return re.search(r"^#{2,3} 原文\s*$", text, re.M) is not None
-
-
 TRACE = re.compile(r"←|\bQ-\d+")
 OPEN_Q_ITEM = re.compile(r"^- Q-\d+[：:]")
 
 
 def traces_in_spec(text: str) -> list[str]:
-    """`### 原文` 以外出現 `Q-<n>` 或 `←` 的行；還沒答的題那一項 `- Q-<n>：…`（story 的 `#### Question`
+    """出現 `Q-<n>` 或 `←` 的行；還沒答的題那一項 `- Q-<n>：…`（story 的 `#### Question`
     或 `## Open Questions` 底下）除外，但項目底下的子項照樣查。
 
-    2026-11-29 起 spec.md 不追溯：FR／AC 不標來源、不引題號，來龍去脈只在 interview-log.md。
-    題號只當還沒答的題的標題，答掉就連同小節刪掉。原文是需求方的話，逐字照抄，所以跳過。
+    2026-11-29 起 spec.md 不追溯：FR／AC 不標來源、不引題號。題號只當還沒答的題的標題，
+    答掉就連同小節刪掉。2026-12-23 起沒有 `### 原文`，舊檔留著的那一節也不再跳過。
     """
-    out: list[str] = []
-    in_verbatim = False
-    for line in text.splitlines():
-        if line.startswith("#"):
-            in_verbatim = re.match(r"^#{2,3} 原文\s*$", line) is not None
-        if in_verbatim or OPEN_Q_ITEM.match(line):
-            continue
-        if TRACE.search(line):
-            out.append(line.strip())
-    return out
+    return [line.strip() for line in text.splitlines()
+            if not OPEN_Q_ITEM.match(line) and TRACE.search(line)]
 
 
 def step_templates(texts: list[str]) -> tuple[int, int, int]:
@@ -307,6 +289,7 @@ def legacy_hint(specs_dir: Path) -> str | None:
 
     兩種舊佈局都會被新邏輯讀錯而不報錯，所以要在讀之前擋下：10-02 的
     prd.md，與 11-18 以前把問答和原文放在旁邊 discovery.md 的兩檔佈局。
+    2026-12-23 起 ai-bdd 不再讀問答，discovery.md 的出路是整理成同目錄的 intent.md。
     """
     for prd in sorted(specs_dir.glob("*/prd.md")):
         # 技術 spec.md 還在旁邊時要先讓位，否則第一個 mv 就撞檔。
@@ -314,9 +297,9 @@ def legacy_hint(specs_dir: Path) -> str | None:
                 if (prd.parent / "spec.md").exists() else "`git mv prd.md spec.md`")
         return f"{prd.parent} 是舊版佈局（prd.md）：{hint}"
     for disc in sorted(specs_dir.glob("*/discovery.md")):
-        return (f"{disc.parent} 是 11-18 以前的兩檔佈局：`git mv discovery.md interview-log.md`，"
-                f"照 `skills/discovery/references/interview-log-format.md` 改成五節（問答表的每一列開成一題 "
-                f"`### Q-<n> · …`），再跑 spec 從它重寫 `spec.md`")
+        return (f"{disc.parent} 是 11-18 以前的兩檔佈局：把 discovery.md 裡需求方確認過的意圖整理成同目錄的 "
+                f"`intent.md`（Outcome／User／Why now／Success／Constraint／Out of scope），"
+                f"`git rm discovery.md`，再跑 spec 從它重寫 `spec.md`")
     return None
 
 
@@ -353,11 +336,11 @@ def check(root: Path) -> int:
     specs_dir = specs_root / "ongoing"
     feat_dir = find_features(root)
     if not specs_root.is_dir():
-        print(f"找不到 {specs_root} —— 沒有 DISCOVERY 的產物可以比對")
+        print(f"找不到 {specs_root} —— 沒有 SPEC 的產物可以比對")
         return 1
-    # 十四項裡有九項只讀 spec.md（第 6 項以後）。DISCOVERY 交件到 FORMULATION
+    # 十三項裡有八項只讀 spec.md（第 6 項以後）。SPEC 交件到 FORMULATION
     # 開跑之間還沒有任何 .feature，而那正是 spec.md 最需要被檢查的時刻——
-    # 早退會讓那九項在整段空窗期一項都跑不到，壞掉的 spec.md 於是要等到
+    # 早退會讓那八項在整段空窗期一項都跑不到，壞掉的 spec.md 於是要等到
     # 下一個 skill 才被發現。所以缺 .feature 不再是「不能跑」，是「跑得到
     # 的先跑，跑不到的明講跳過」。
     spec_only = feat_dir is None
@@ -370,7 +353,7 @@ def check(root: Path) -> int:
     problems = 0
     if spec_only:
         print(f"specs: {specs_dir}    feature: 找不到任何 .feature\n"
-              f"只跑 spec.md 自己的九項檢查；覆蓋比對、狀態 tag、方言陷阱、"
+              f"只跑 spec.md 自己的八項檢查；覆蓋比對、狀態 tag、方言陷阱、"
               f"缺口註解、樣板重用率五項需要 .feature，跳過。")
     else:
         print(f"specs: {specs_dir}    feature: {feat_dir}\n")
@@ -382,23 +365,18 @@ def check(root: Path) -> int:
         if archived:
             print(f"沒有進行中的 feature（specs/sleeping/ 有 {len(archived)} 個已歸檔）")
             return 0
-        print(f"{specs_dir} 底下沒有 spec.md —— 先跑 discovery（寫 interview-log.md），再跑 spec（寫 spec.md）")
+        print(f"{specs_dir} 底下沒有 spec.md —— 先準備 intent.md（例如跑 interview-me 並存檔），再跑 spec（寫 spec.md）")
         return 1
 
     covered: set[str] = set()      # 有出現在某份 spec.md 裡的 story slug
     for spec_path in specs:
         stext = spec_path.read_text(encoding="utf-8")
 
-        if not has_verbatim_section(stext):
-            print(f"✗ {spec_path.parent.name} 的 spec.md 沒有 `### 原文`——"
-                  f"spec 要把 interview-log.md 的 `## 原文` 逐字抄進 `## Document Overview` 底下")
-            problems += 1
-
         # 第 19 項：完整的規格不出現問答編號與來源標記。
         traces = traces_in_spec(stext)
         if traces:
             print(f"✗ {spec_path.parent.name} 的 spec.md 出現 `Q-<n>` 或 `←`——規格不追溯，"
-                  f"來龍去脈留在 interview-log.md：")
+                  f"不標來源、不引題號：")
             for line in traces:
                 print(f"    {line}")
             problems += 1
@@ -419,16 +397,15 @@ def check(root: Path) -> int:
                   f"story 標題，形式要是 `### US-<n> · <slug>`：{', '.join(malformed)}")
             problems += 1
 
-        # 第 18 項：已對焦之後 archive 靠這一節判斷要不要動 docs/DOMAIN-MODEL.md 與 docs/CONTEXT.md。
+        # 第 18 項：archive 靠這一節判斷要不要動 docs/CONTEXT.md。
         # 缺這一節跟寫「（無）」對它是同一個結果，但前者可能是漏寫——所以要寫出來。
-        if (re.search(r"^\*\*狀態\*\*：已對焦", stext, re.M)
-                and not re.search(r"^## Domain Concepts\s*$", stext, re.M)):
-            print(f"✗ {spec_path.parent.name} 已對焦卻沒有 `## Domain Concepts` 一節——"
+        if not re.search(r"^## Domain Concepts\s*$", stext, re.M):
+            print(f"✗ {spec_path.parent.name} 沒有 `## Domain Concepts` 一節——"
                   f"沒有新詞、沒改聚合也要寫「（無）」")
             problems += 1
 
         if not frs:
-            # 兩種空法，下一步都是 spec：沒有 story 是它還沒從 interview-log.md 抄粗切；
+            # 兩種空法，下一步都是 spec：沒有 story 是它還沒從 intent.md 切出 story；
             # 有 story 但一條 FR 都沒有，是它寫到一半。
             if stories_in_spec(stext):
                 print(f"✗ {spec_path.parent.name} 的 spec.md 有 story 但底下沒有任何 FR "
@@ -523,7 +500,7 @@ def check(root: Path) -> int:
                 # the same state spec-only mode treats as not-yet, not as
                 # failure. The walking skeleton's version.feature makes the
                 # directory exist long before any story has a file, so this
-                # branch is what DISCOVERY sees right after it finishes. A
+                # branch is what SPEC sees right after it finishes. A
                 # file that exists but lacks examples is the real defect and
                 # is reported below.
                 if not fpath.exists():

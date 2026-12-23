@@ -1,7 +1,7 @@
 ---
 name: formulation
 description: >
-  把已對焦的 `spec.md` 翻成可執行的 Gherkin `.feature`——FR 變成 `Rule:` 區塊、
+  把 `spec.md` 裡沒有未答問題的 story 翻成可執行的 Gherkin `.feature`——FR 變成 `Rule:` 區塊、
   AC 變成 `Example:`、編號變成 tag 帶下去，步驟套一組封閉文法、每個步驟在 `features/dsl.md` 恰好對到一列，
   最後跑一次雙向覆蓋稽核、DELEGATE `gherkin-and-dsl` 檢查。不訪談、不發明例子、不改 `spec.md`。
   BDD 三實踐裡的 Formulation；由 `plan` 在設計完資料模型與 API 契約之後委派，只交 `spec.md` 與 seam。
@@ -17,8 +17,8 @@ disable-model-invocation: true
 
 | | |
 | --- | --- |
-| **職責** | 把已對焦的 `spec.md` 翻成 Gherkin `.feature`：FR 變 `Rule:`、AC 變 `Example:`、編號變 tag，步驟套一組封閉文法、每句在 DSL 詞彙表裡有一列 |
-| **讀** | `specs/ongoing/<date>-<feature>/spec.md`（`已對焦`）、`docs/CONTEXT.md`（有的話）、既有的 `.feature` 與 `features/dsl.md`、`specs/ongoing/<date>-<feature>/acceptance/*.feature`（只取用語） |
+| **職責** | 把 `spec.md` 裡沒有未答問題的 story 翻成 Gherkin `.feature`：FR 變 `Rule:`、AC 變 `Example:`、編號變 tag，步驟套一組封閉文法、每句在 DSL 詞彙表裡有一列 |
+| **讀** | `specs/ongoing/<date>-<feature>/spec.md`、`docs/CONTEXT.md`（有的話）、既有的 `.feature` 與 `features/dsl.md`、`specs/ongoing/<date>-<feature>/acceptance/*.feature`（只取用語） |
 | **寫** | `features/<story-slug>.feature`（測試框架已有位置就跟隨）、`features/dsl.md`；覆蓋表只回報、不落地 |
 | **上游** | `plan`（〈設計〉三份設計之後 DELEGATE；也可以使用者單獨叫 `/formulation`） |
 | **下游** | 回 `plan`，它接著檢查場景裡有沒有滲進表名與 operation、定技術決定；覆蓋缺口由 `plan` 記進 `## 缺口` 交回 `spec` |
@@ -30,7 +30,7 @@ disable-model-invocation: true
 
 ## 使用時機
 
-- `spec.md` 已對焦，要把 FR 與 AC 變成 `.feature`
+- `spec.md` 寫好了，要把 FR 與 AC 變成 `.feature`
 - 要跟 PM 或需求方對答案——攤開規則與例子請他點頭。`.feature` 就是對答案用的那一份，不另做第二
   份給人讀的版本——那是 Cucumber 的前提。PM 讀不動就修 `references/step-grammar.md`
 - `plan` 設計完資料模型與 API 契約，要把規格寫成場景（`plan` DELEGATE 進來）
@@ -39,8 +39,8 @@ disable-model-invocation: true
 
 | 情況 | 改用 |
 | --- | --- |
-| `spec.md` 不存在 | `discovery`（它寫 `interview-log.md`），再 `spec`（它從紀錄寫 `spec.md`） |
-| `spec.md` 狀態不是 `已對焦` | `spec`——它會先交 `example-mapping` 判就緒 |
+| `spec.md` 不存在 | `spec`（它從 `intent.md` 寫 `spec.md`） |
+| story 的 `#### Question` 還有 `- Q-<n>` | 使用者補 `intent.md`，再跑 `spec` |
 | 要決定 seam（情境跑在哪一層測試） | `plan` |
 | 要定詞彙或切 story | `spec`（詞彙寫在 `spec.md` 的 `## Domain Concepts`；切 story 用 `story-splitting`） |
 | 要決定實作順序、切票 | `plan` |
@@ -86,10 +86,9 @@ disable-model-invocation: true
 MUST NOT: 在這裡問問題。**不訪談**——憑空長出來的內容是缺陷。`spec.md` 的
 `## Open Questions` 還有條目時，那些對應的規則就寫不出來，不要順手決定掉。
 
-NEVER: `spec.md` 不存在、或狀態不是 `已對焦` 時，憑需求描述直接寫 `.feature`。那會
+NEVER: `spec.md` 不存在時憑需求描述直接寫 `.feature`，或替還有 `- Q-<n>` 的 story 寫成 `@ready`。那會
 產出一份沒有人同意過的規格，而它看起來跟真的一模一樣。唯一的例外是下面的 `@draft`：
-`spec.md` 存在、狀態 `待對焦`，而且使用者明說要先寫。沒有 `spec.md` 就先跑
-`discovery`、再 `spec`。
+那則 story 還有未答的題，而且使用者明說要先寫。沒有 `spec.md` 就先跑 `spec`。
 
 ---
 
@@ -97,7 +96,7 @@ NEVER: `spec.md` 不存在、或狀態不是 `已對焦` 時，憑需求描述�
 
 | 步驟 | 做什麼 | 要問使用者嗎 |
 | --- | --- | --- |
-| 1 | 讀四樣東西，只做 `已對焦` 的 feature | 不問 |
+| 1 | 讀四樣東西，只做沒有未答問題的 story | 不問 |
 | 2 | FR → `Rule:`、AC → `Example:`、編號 → tag；歸象限、看三種結果、取場景名 | 不問；規則與例子打架時回報 |
 | 3 | 每個步驟套四種形狀之一，在 `features/dsl.md` 對到一列 | 不問 |
 | 4 | 句子只差資料的例子收成 `Scenario Outline` | 不問 |
@@ -106,7 +105,7 @@ NEVER: `spec.md` 不存在、或狀態不是 `已對焦` 時，憑需求描述�
 
 ### 1. 讀四樣東西
 
-產出：無，只讀——這次要做哪幾個 `已對焦` 的 feature、可用的詞彙、既有的步驟樣板與 DSL 的列
+產出：無，只讀——這次要做哪幾則沒有未答問題的 story、可用的詞彙、既有的步驟樣板與 DSL 的列
 
 | 讀什麼 | 為了什麼 |
 | --- | --- |
@@ -124,14 +123,13 @@ MUST NOT: 從驗收旅程新增 `spec.md` 沒有的例子、場景或 `Then`。�
 寫新樣板之前先 grep 一次既有的 `.feature`——第三項最容易被跳過、代價最貴：封閉文法的價值全在重用，另造一個形狀等於白做。
 
 IMPORTANT: `spec.md` 由 `spec` 維護，本 skill **不得寫入**。要補一條
-規則、改一個例子，都回 `spec`；問答裡沒有的，它會加一題補問題、請使用者跑 `discovery`。本 skill 通常是
+規則、改一個例子，都回 `spec`；`intent.md` 裡沒有的，它會列成一題問題。本 skill 通常是
 `plan` 在三份設計之後 DELEGATE 的；它只交 `spec.md` 與 seam，不交設計——場景不寫表名、endpoint、欄位（見 `plan`〈設計〉）。
 
-MUST: 只做 `spec.md` `## Document Overview` 的 `狀態` 已經是 `已對焦` 的 feature；`澄清中`、`待對焦` 的整份跳過（例外只有下一段的 `@draft`），
-並明講該回哪個 skill——還沒定案的東西寫成場景，等於**把不確定性從顯眼的問題檔搬進一份看起來已完成的規格**，之後沒有人會回頭質疑它。
+MUST: 只做 `#### Question` 底下沒有任何 `- Q-<n>` 的 story；還有的整則跳過（例外只有下一段的 `@draft`），
+並在回報裡列出卡住它的題號——還沒定案的東西寫成場景，等於**把不確定性從顯眼的問題檔搬進一份看起來已完成的規格**，之後沒有人會回頭質疑它。
 
-使用者明說「未就緒的也先寫」、而 `spec.md` 狀態是 `待對焦` 時就寫，標成 `@draft`——見下方
-「狀態 tag」。`澄清中` 的不寫：那時連 FR 都還沒有。
+使用者明說「還有問題的也先寫」時就寫，標成 `@draft`——見下方「狀態 tag」。一條 FR 都還沒有的 story 不寫。
 
 ### 2. 規則對應 Rule，例子對應 Example
 
@@ -371,11 +369,11 @@ python3 <skill>/scripts/check_spec.py <專案根>
 ```
 
 **不能因為 `spec` 跑過同一支腳本而省略**——沒有 `.feature` 時它只跑九項，需要 `.feature` 的五項（雙向覆蓋、狀態 tag、方言陷阱、
-缺口註解、樣板重用率）明講跳過；十四項全開只在這裡。
+缺口註解、樣板重用率）明講跳過；十三項全開只在這裡。
 
-十四項的完整清單與各自的理由在 `scripts/check_spec.py` 開頭的說明（編號不重排，取消的項目留著標「取消」）：前五項需要
-`.feature`（上面那五項），其餘九項只讀 `spec.md` 與 `acceptance/`——FR 有沒有掛 AC、標題形式、AC 編號對帳、無主的 FR、
-`### 原文` 在不在、驗收旅程的 `@covers-`、已對焦時的 `## Domain Concepts`、`spec.md` 不出現 `Q-<n>` 與 `←`。只讀不寫，
+十三項的完整清單與各自的理由在 `scripts/check_spec.py` 開頭的說明（編號不重排，取消的項目留著標「取消」）：前五項需要
+`.feature`（上面那五項），其餘八項只讀 `spec.md` 與 `acceptance/`——FR 有沒有掛 AC、標題形式、AC 編號對帳、無主的 FR、
+驗收旅程的 `@covers-`、`## Domain Concepts` 在不在、`spec.md` 不出現 `Q-<n>` 與 `←`。只讀不寫，
 退出碼可直接進 CI。
 
 - **發明比漏做更該優先看**——漏一條會被覆蓋數字抓到；憑空多一條看起來很完整，沒有人有理由懷疑它
@@ -411,10 +409,10 @@ python3 <skill>/scripts/check_spec.py <專案根>
 
 MUST: 每個 `.feature` 在 `Feature:` 上掛**恰好一個**狀態 tag。本 skill 只寫兩個：
 
-| story 的就緒判定 | 寫入 |
+| story 的 `#### Question` | 寫入 |
 | --- | --- |
-| 已就緒 | `@ready` |
-| 未就緒（使用者仍要求先寫） | `@draft` ＋ 一段說明它建立在哪些未定的答案上 |
+| 沒有 `- Q-<n>` | `@ready` |
+| 還有（使用者仍要求先寫） | `@draft` ＋ 一段說明它建立在哪幾題未定的答案上 |
 
 完整詞彙表（含 `@wip` `@review` `@done`，由後面的 skill 寫入）在
 `references/state-tags.md`。**不要在這裡抄一份**——同一張表存兩處就會漂移。
@@ -429,10 +427,10 @@ MUST: 狀態 tag 旁邊再掛一個型別 tag：`@ready @command` 或 `@ready @q
 
 同時是命令又是查詢的 feature 是兩則 story → 回 `spec` 重切（手法見 `story-splitting`）。
 
-必填而不是「有問題才標」——**少標一個要看得出來**，負向旗標分不出「不需要標」與「忘了標」；第一次真實產出就是兩則未就緒的 `.feature` 沒有任何標記，跟已就緒的長得一模一樣。
+必填而不是「有問題才標」——**少標一個要看得出來**，負向旗標分不出「不需要標」與「忘了標」；第一次真實產出就是兩則還有問題的 `.feature` 沒有任何標記，跟沒有問題的長得一模一樣。
 
-`@draft` 的說明段要具體到讀者能自己判斷「這份能不能信」：未就緒的成因是什麼、
-恢復要跑哪個 skill。只寫「未就緒」等於把問題換個地方藏。
+`@draft` 的說明段要具體到讀者能自己判斷「這份能不能信」：卡在哪幾題、
+答案補進 `intent.md` 後要再跑 `spec`。只寫「未定」等於把問題換個地方藏。
 
 ### 方言陷阱 —— 不要用中文的「規則:」
 
@@ -452,8 +450,7 @@ MUST: 只新增 `.feature` 與 `features/dsl.md` 的列，**不修改專案既�
 
 ### 再跑：`spec.md` 改過之後
 
-`spec.md` 到過 `已對焦`、`.feature` 已經寫了，之後 `spec` 照新的答案修補了 FR／AC，
-需求方又答「就緒」——這時使用者再叫 `/plan`，它在〈設計〉再 DELEGATE 本 skill。照 `spec.md` 的 `### 版本修訂歷史`
+`.feature` 已經寫了，之後 `spec` 照新的 `intent.md` 修補了 FR／AC——這時使用者再叫 `/plan`，它在〈設計〉再 DELEGATE 本 skill。照 `spec.md` 的 `### 版本修訂歷史`
 新增的列，只動對到的場景：
 
 | 修訂歷史說 | 對 `.feature` 做什麼 |
@@ -472,7 +469,7 @@ MUST: 只新增 `.feature` 與 `features/dsl.md` 的列，**不修改專案既�
 
 交回前逐項確認；任何一項答「否」就不交——修好，或在回報裡明說哪一項沒過：
 
-- [ ] `spec.md` 狀態是 `已對焦` 才開始寫；`待對焦` 而寫了的，是使用者明說要先寫，且標 `@draft`
+- [ ] 寫成 `@ready` 的 story 底下沒有 `- Q-<n>`；還有題而寫了的，是使用者明說要先寫，且標 `@draft`
 - [ ] 每個 AC 都有掛 `@example-<n>.<m>` 的場景，或在覆蓋表與 `.feature` 註解裡寫了為什麼沒有
 - [ ] 沒有 `spec.md` 以外的例子、場景或 `Then`——包括從 `acceptance/` 旅程抄來的
 - [ ] 每個 `.feature` 恰好一個狀態 tag、一個型別 tag；沒有 `規則:`

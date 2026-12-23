@@ -1,7 +1,7 @@
 # 驗收旅程的格式
 
 `specs/ongoing/<date>-<feature>/acceptance/<旅程>.feature`。它是規格，不是測試：不執行、沒有
-step definition、不進 `features/`。寫給業務方讀，讓他對著能 demo 的流程判就緒。
+step definition、不進 `features/`。寫給業務方讀，讓他對著能 demo 的流程讀規格。
 
 ## 六條規則
 
@@ -16,13 +16,13 @@ step definition、不進 `features/`。寫給業務方讀，讓他對著能 demo
    那條旅程裡
 5. **未定的地方就地標 `# [need clarification] <問題>`**，緊貼引發疑問的那一行。同一個
    問題同時寫進 `spec.md` 的 `## Open Questions`，標明是哪條旅程。不訪談——
-   標記是交給 `discovery` 問的題，不是你要回答的題
+   標記是留給需求方回答的題，不是你要回答的題
 6. **每個 `Example:` 上方標 `@covers-<n>.<m>`**，一個 tag 一個 AC，列出它走過的 AC。
    旅程裡每一個 `Then` 都要對得到某個被 cover 的 AC；對不到的就是 `spec.md` 沒有的
-   結果——**不寫**，改寫進 `spec.md` 的 `## Open Questions`
+   結果——**不寫**，改標 `# [need clarification]` 並列進回報
 
 `check_spec.py` 第 17 項擋兩件事：`@covers-` 指到 `spec.md` 沒有的 AC、`Example:` 上方
-沒有任何 `@covers-`。`Then` 的文字對不對得上 AC，機器判不了——那是第 6 條與就緒問句的事。
+沒有任何 `@covers-`。`Then` 的文字對不對得上 AC，機器判不了——那是第 6 條與人讀的事。
 
 不要求每條 AC 都被某條旅程涵蓋。旅程選的是業務方想看的流程，不是覆蓋率。
 

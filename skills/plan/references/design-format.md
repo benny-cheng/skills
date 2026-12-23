@@ -5,7 +5,7 @@
 由 `data-models` 寫，骨架在 `../../data-models/references/data-format.md`。
 
 範例是圖書館借還書（照 `../../spec/examples/minimal-spec.md`：FR-1 到期日、FR-2 續借、FR-3 逾期擋續借）。
-來源標記照 `tech-format.md`〈來源標記：五選一〉；**需求依據**另外指 FR／AC 或 `Q-<n>`，那是「這一項為了哪條規則存在」，
+來源標記照 `tech-format.md`〈來源標記：四選一〉；**需求依據**另外指 FR／AC／NFR，那是「這一項為了哪條規則存在」，
 跟「這個決定是誰定的」是兩件事。
 
 空著的節保留標題，寫為什麼空（「（無）——這個 feature 不存任何資料」）。

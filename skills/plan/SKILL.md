@@ -2,7 +2,7 @@
 name: plan
 description: >
   SPEC 說要做成什麼，PLAN 說用什麼做、怎麼排、切成哪幾張票——照 addyosmani 的 planning-and-task-breakdown 五步走：
-  唯讀收集 `spec.md`（已對焦）與專案現況；Step 2 之前先定 seam，再設計三份可以直接照著寫程式的東西——Domain Model
+  唯讀收集 `spec.md` 與專案現況（`spec.md` 還列著的問題照抄進 `## 缺口`）；Step 2 之前先定 seam，再設計三份可以直接照著寫程式的東西——Domain Model
   與 Database Schema（DELEGATE `data-models`，表寫成 `contracts/database.dbml`）、API 契約（DELEGATE `api-and-interface-design`，
   寫成 `contracts/api.yaml`，沒有 HTTP 時寫程式碼層介面契約），並排對過，再 DELEGATE `formulation` 用業務語言寫 `.feature`、
   定技術決定七節（seam 攤給使用者確認）；然後排依賴圖、
@@ -12,7 +12,7 @@ description: >
   「這個 feature 動哪些模組」「schema 怎麼定」「domain model 怎麼切」「聚合怎麼定」「依賴圖」
   「這批有什麼風險」「哪裡最危險」「這批要怎麼切」「拆成幾張票」「切票」「拆成 tasks」「先做哪一個」
   「排實作順序」「這些票誰卡誰」「要不要並行」「哪幾張可以同時做」「接合點有哪些」
-  「spec 已對焦了下一步」「寫 .feature 之後要做什麼」。
+  「spec 寫好了下一步」「寫 .feature 之後要做什麼」。
   English: write the plan, technical design, decide the acceptance test seam, define the API contract,
   design the database schema, design the domain model, dependency graph, what are the risks,
   break the plan into tasks, slice the work into tickets, vertical slices, what order should I build these,
@@ -24,21 +24,21 @@ disable-model-invocation: true
 
 | | |
 | --- | --- |
-| **職責** | 把一份已對焦的規格變成計畫與票：定 seam，設計聚合、資料表、API 契約並排對過，交 `formulation` 寫 `.feature`，定技術決定，排依賴圖，切成一疊 tracer bullet、排好順序與 checkpoint |
-| **讀** | `spec.md`（`已對焦`）、`formulation` 寫出的 `.feature`、`docs/TECH.md`、`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`api/openapi.yaml`（有的話）、專案既有的結構與程式碼；再跑時同目錄既有的 `plan.md` 與 `tasks.md`（或舊的 `tasks/`） |
+| **職責** | 把一份規格變成計畫與票：定 seam，設計聚合、資料表、API 契約並排對過，交 `formulation` 寫 `.feature`，定技術決定，排依賴圖，切成一疊 tracer bullet、排好順序與 checkpoint |
+| **讀** | `spec.md`、`formulation` 寫出的 `.feature`、`docs/TECH.md`、`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`api/openapi.yaml`（有的話）、專案既有的結構與程式碼；再跑時同目錄既有的 `plan.md` 與 `tasks.md`（或舊的 `tasks/`） |
 | **寫** | `specs/ongoing/<date>-<feature>/plan.md`、`specs/ongoing/<date>-<feature>/contracts/api.yaml`、`specs/ongoing/<date>-<feature>/tasks.md`（一張票一個票節）；`specs/ongoing/<date>-<feature>/contracts/database.dbml` 由 DELEGATE 的 `data-models` 寫，`features/*.feature` 與 `features/dsl.md` 由 `formulation` 寫 |
-| **上游** | `spec`（`已對焦` 之後，使用者叫 `/plan`） |
+| **上游** | 無；使用者手動 `/plan`，讀同目錄的 `spec.md` |
 | **下游** | `implement <票號>`（一張票一個全新 session）；`data-models`、`api-and-interface-design` 與 `formulation` 由〈設計〉DELEGATE |
 | **不做** | 不改 `spec.md`、不自己寫或改 `.feature`（只經 `formulation`）、不動 `api/openapi.yaml`、不寫 migration、不訪談需求、不寫程式、不動開工了的票（只准補 `接合點`／`Blocked by`／`大小`）、不派工 |
 
 **Plan Mode：只寫 `plan.md`、`contracts/` 與 `tasks.md`，不寫程式、不改 `spec.md`、切法點頭才寫。**
 - 程式碼、migration、`api/openapi.yaml` 都是 `implement` 做票時才碰
-- 需求有洞寫進 `## 缺口` 交回 `spec`，不順手補、不順口問掉——要做成什麼，需求方已經在 `spec.md` 說過「就緒」
+- 需求有洞寫進 `## 缺口` 交回 `spec`，不順手補、不順口問掉——要做成什麼只看 `spec.md`；技術題才在這裡問
 - 票寫進 `tasks.md` 就有人照著開工，切錯的代價在實作時才付——所以先攤給使用者
 
 ## 使用時機
 
-- `spec.md` 已對焦，要寫 `.feature`、設計 API、schema、domain model、排計畫、切成票
+- `spec.md` 寫好了，要寫 `.feature`、設計 API、schema、domain model、排計畫、切成票
 - `spec.md` 修補過，`.feature`、`plan.md` 與 `tasks.md` 要跟上
 - 技術設計沒變，但票切得不對或順序要調，只重切票（〈再跑〉「只重切」那一條）
 - 一批工作大到一個 session 做不完，要拆給多個 session 接力或同時做
@@ -47,7 +47,7 @@ disable-model-invocation: true
 
 | 情況 | 改用 |
 | --- | --- |
-| 還沒有 `spec.md`，或狀態不是 `已對焦` | `spec`（連訪談紀錄 `interview-log.md` 都沒有就先 `discovery`） |
+| 還沒有 `spec.md` | `spec`（它讀同目錄的 `intent.md`） |
 | **要改 FR、AC、story、範圍** | `spec`——不是這裡 |
 | `.feature` 寫了 seam 驗不到的行為 | 〈設計〉第 10 步：換說法看得到就再 DELEGATE `formulation` 改寫，怎麼換都看不到就交回 `spec` |
 | 只想把 `spec.md` 翻成 `.feature`，不排計畫 | `formulation`（單獨叫用） |
@@ -63,7 +63,7 @@ disable-model-invocation: true
   `## 缺口` 怎麼寫、範例。**〈設計〉開始寫 `plan.md` 之前先讀**
 - `references/design-format.md` — `## API 契約` 與 `contracts/api.yaml`、`## 依賴圖` 的骨架、三份並排對照、範例。
   **〈設計〉寫 API 契約之前先讀**
-- `references/tech-format.md` — 技術決定七節的骨架、五選一的來源標記、範例。**〈設計〉寫技術決定之前先讀**
+- `references/tech-format.md` — 技術決定七節的骨架、四選一的來源標記、範例。**〈設計〉寫技術決定之前先讀**
 - `references/tasks-format.md` — `tasks.md` 的骨架、誰寫哪幾行、契約與資料表、接合點與同時跑、大小、驗證、檢查點、
   三條切票規則、驗收條件要能失敗、wide refactor 的例外。**Step 3 切票之前先讀**
 - `../data-models/SKILL.md` — 〈設計〉DELEGATE，設計 `## Domain Model` 與 `contracts/database.dbml`
@@ -78,8 +78,11 @@ disable-model-invocation: true
 
 ## 前置確認（Ask user）
 
-Check if: 同目錄的 `spec.md` 狀態是 `已對焦`、`## Open Questions` 沒有待答的補問題（定義見 `../spec/references/spec-format.md`〈寫規格時發現的洞〉）。
-任何一項不成立就停下，說該回上表的哪個 skill——規格還有洞時定的技術決定，定的是一份還不存在的需求。
+Check if: 同目錄有 `spec.md`，`## User Stories` 底下有 FR 與 AC。不成立就停下，說先跑 `spec`。
+
+`spec.md` 還列著的問題（story 的 `#### Question`、`## Open Questions` 的每一題 `- Q-<n>`）不擋本 skill：每一題照抄進
+`plan.md` 的 `## 缺口`，標它卡住哪則 story。被卡住的 story 由 `formulation` 標 `@draft` 或跳過，不切成票——規格還有洞時
+定的技術決定，定的是一份還不存在的需求。
 
 ---
 
@@ -120,7 +123,7 @@ Check if: 同目錄的 `spec.md` 狀態是 `已對焦`、`## Open Questions` 沒
    | `spec.md` 的 `## User Stories` | 每條 FR 與 AC——seam 要看過具體的 AC 才推得出來，測試層級要逐個 AC 標，票要指得出涵蓋哪幾條；風險要指得出從哪條規則長出來 |
    | `spec.md` 的 `## Domain Concepts` 的 `### 詞彙` | 聚合、表、operation、票的標題照這些詞，不另起一套 |
    | `spec.md` 的 `## Assumptions / Constraints`、`## Non-Functional Requirements` | 外部限制與品質屬性，`## Tech Stack`、`## Boundaries`、`## Risks` 的來源 |
-   | 同目錄 `interview-log.md` 的 `## 問答` 裡技術面向（`**面向**` 是 seam、模組邊界、介面與型別契約、排序契約／決定性、既有資產／測試慣例）、狀態 `已答` 的題 | **技術決定的原始素材**，行尾標 `← Q-<n>`（指紀錄的題號；`spec.md` 不放問答） |
+   | `spec.md` 的每一題 `- Q-<n>` | 照抄進 `## 缺口`；被卡住的 story 不切成票 |
    | 既有的 `.feature`（有的話） | 已經在跑的場景——這次的 `.feature` 由〈設計〉DELEGATE `formulation` 寫，不在這裡讀 |
    | `docs/TECH.md`（有的話） | 技術現況：Tech Stack 到 Boundaries 從這裡抄，逐條確認現在還成立，標 `← 專案 docs/TECH.md` |
    | `docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`（有的話） | 既有的聚合與表——這次是新增還是改動；改動要寫「原本是什麼、為什麼改」 |
@@ -155,16 +158,16 @@ seam 是驗收測試**打進系統的哪一層**（HTTP handler、application se
 | 整個變更的理想數量是**一個** | 兩個 seam 代表這批行為的入口不只一個，多半是切分沒切乾淨 |
 | 需要新 seam 就在**你能做到的最高點**提出 | 往下挪一層通常是為了好寫，代價是驗到的東西離使用者更遠 |
 
-1. ASK 把 seam 攤出來確認再寫（只重切時跳過，見〈再跑〉）。三種情況：
+1. ASK 把 seam 攤出來確認再寫（只重切時跳過，見〈再跑〉）。技術題在這裡一次問完——seam、模組邊界、介面與型別契約、
+   排序契約／決定性、既有資產與測試慣例裡，專案現況推不出來的那幾題，附上你的判斷與理由，讓使用者一輪答完：
 
-   | 紀錄 `## 問答` 裡 `**面向**` 為 `seam` 的題 | 怎麼做 |
+   | 使用者 | 標什麼 |
    | --- | --- |
-   | `已答` | 只是確認，行尾標 `← Q-<n>` |
-   | `n/a`（`**收斂結果**` 寫了為什麼不適用） | 照那個理由選最外層能驗到行為的一層，行尾標 `← Q-<n>` |
-   | 沒有這題，或還 `待答` | 提出你的判斷給使用者確認：他確認或改了，標 `← 使用者 <日期>`；沒得到回答才標 `← 推論`，`## Further Notes` 的「推論的技術決定」記一條「seam 沒問過」 |
+   | 確認或改了 | `← 使用者 <日期>` |
+   | 沒回答 | `← 推論`，`## Further Notes` 的「推論的技術決定」記一條「<哪一題> 沒問過」 |
 
-MUST NOT: 把 seam 的討論變成需求訪談。發現需求有洞寫進 `## 缺口` 交回 `spec`，**不要順手問掉**——這一步沒有寫
-`spec.md` 或紀錄的權限，順口問到的答案只活在這一次對話裡。
+MUST NOT: 把技術題的討論變成需求訪談。發現需求有洞寫進 `## 缺口` 交回 `spec`，**不要順手問掉**——這一步沒有寫
+`spec.md` 的權限，順口問到的需求答案只活在這一次對話裡。
 
 IMPORTANT: seam 一旦寫進 `plan.md` 就往下傳——IMPLEMENT 照著打，REVIEW 把「沒人同意過的 seam」當成 finding。
 
@@ -217,7 +220,7 @@ MUST NOT: 在這一步改 `api/openapi.yaml` 或寫 migration。`contracts/` 是
    `## Implementation Decisions`、`## Testing Decisions`。前五節（技術現況）照舊完整寫出——`plan.md` 自成一體；
    `## Implementation Decisions` 寫動哪些模組（含每個模組不負責什麼）、程式碼層的介面與埠、架構決定、互動與架構圖、
    重大決定考慮過的選項、NFR 怎麼落地，**不放** API 契約與 schema；沒有 NFR 或 AC 要求的失敗處理不在這裡定，進 `## 缺口`；
-   `## Testing Decisions` 寫 seam 與每個 AC 在哪一層測。每條行尾標來源（五選一）；可以用 `推論`，但每一條同時
+   `## Testing Decisions` 寫 seam 與每個 AC 在哪一層測。每條行尾標來源（四選一）；可以用 `推論`，但每一條同時
    列進 `## Further Notes` 的「推論的技術決定」。
 
 #### `.feature` 在 seam 上驗得到嗎
@@ -262,7 +265,7 @@ MUST NOT: 在這一步改 `api/openapi.yaml` 或寫 migration。`contracts/` 是
 Step 1 記下舊的 `tasks/` 目錄 → 先照〈再跑〉併成一份 `tasks.md`。然後 READ `references/tasks-format.md`，切：
 
 3. 切出**最薄的完整路徑**當第一張票：碰到每一層、邏輯最少。它證明的是接線，不是行為。專案已經有骨架就跳過。
-   專案還是空的、要照一個樣板（`← Q-<n>` 指定的 skeleton）起頭時：搬樣板是 `00` 前置整理（不交付行為，只證明樣板在新位置
+   專案還是空的、要照一個樣板（使用者在 seam ASK 指定的 skeleton）起頭時：搬樣板是 `00` 前置整理（不交付行為，只證明樣板在新位置
    照樣綠），最薄的完整路徑是 `01`，也是第一張碰到這批 FR 的票——搬樣板證明不了這批行為的接線。
 4. 其餘依 `spec.md` 的 FR 切，一張票一組相關的 `@example-N.M`。每張票守三條規則（〈三條切票規則〉）：
    **垂直**——穿過所有層；**自己可 demo**——做完當下就能展示；**塞得進一個全新 session**。每張票問一次「做完之後
@@ -348,7 +351,7 @@ MUST: 寫 `tasks.md` 之前先把票的清單攤給使用者看——編號、�
 
 使用者說要改 → 回 Step 3／4／5 重切，再攤一次、再問一次。**點頭之前不寫 `tasks.md`。**
 
-代演時（`../discovery/references/stand-in-mode.md`），點頭的原話與 `代演 開發者 <日期>（待 <誰> 驗收）` 寫在 `tasks.md`
+代演時（`references/stand-in-mode.md`），點頭的原話與 `代演 開發者 <日期>（待 <誰> 驗收）` 寫在 `tasks.md`
 開頭三行之後的一行；seam 確認、要不要並行照 `references/tech-format.md` 的來源標記寫代演。
 
 IMPORTANT: **切太細是這一步最常見的失效**，而且不會自己被發現——一疊原子化的小票看起來很專業，卻丟掉了「這幾件事其實是同一件」；
@@ -389,13 +392,13 @@ addyosmani 的「不覆寫還有沒勾的計畫」：`tasks.md` 有人照著開�
   屬於需求的，進 `plan.md` 的 `## 缺口` 交回 `spec`。兩種都在票節那一條後面標「→ 已記入 plan.md」
 - 只重切：`spec.md` 與 `.feature` 在 `plan.md` 的日期之後都沒改，新的輸入只有 `tasks.md` 的 `#### 缺口` 列 → 跳過〈設計〉的
   seam ASK、`data-models`、API 與 `formulation` 三個 DELEGATE、Step 5 的並行 ASK（記下的回答照舊成立），屬於設計的列當場補上，從 Step 3 開始
-- 喚醒或修補之後：舊票 `#### 缺口` 裡已經被紀錄新題回答、`spec.md` 也照著改了的列（判準：那一題的答案正是那一列在等的），
-  在列尾標「→ 已回答 Q-<n>（interview-log.md）」，交給新票做；不標，下一個讀缺口的人會再猜一次
+- 喚醒或修補之後：舊票 `#### 缺口` 裡已經被 `spec.md` 的修補回答了的列（判準：改過的那條 FR／AC 正是那一列在等的），
+  在列尾標「→ 已回答（`spec.md` <FR／AC 編號>）」，交給新票做；不標，下一個讀缺口的人會再猜一次
 
 ## 不改規格：有洞怎麼辦
 
 MUST NOT: 在這一步新增、刪除或改寫任何 FR、AC、story、範圍；`.feature` 只由 `formulation` 照 `spec.md` 寫，本 skill
-不自己動任何場景。需求已經在 `spec.md` 裡、需求方說過「就緒」；這裡再決定一次，只會產生一份跟規格不一樣的規格。
+不自己動任何場景。需求只在 `spec.md` 裡；這裡再決定一次，只會產生一份跟規格不一樣的規格。
 
 判準：指著 `plan.md` 或 `tasks.md` 裡的任何一句話，說得出它是為了 `spec.md` 的哪條 FR 或 NFR 嗎？說不出來就是這一步
 僭越了。
@@ -409,7 +412,7 @@ MUST NOT: 在這一步新增、刪除或改寫任何 FR、AC、story、範圍；
 | **場景驗不到** | 〈設計〉第 10 步找到的 | 換說法看得到 → 再 DELEGATE `formulation`；怎麼換都看不到 → `## 缺口` 交回 `spec`（換驗法） |
 | **`.feature` 的覆蓋缺口** | 〈設計〉第 6 步 `formulation` 回報的：`spec.md` 漏了例子、規則與例子打架 | `## 缺口`，交回 `spec`；只少一個等價值的，進 `## Further Notes`（〈設計〉第 6 步的表） |
 | **三份設計對不上、依賴圖切不出票** | 表屬於兩個聚合、不變條件沒人守、operation 改兩個聚合；照圖排會把一條行為拆成兩半 | 錯在設計 → 不進 `## 缺口`：這一步當場改掉錯的那一份，記進 `## Further Notes` 的「技術決定的修訂」；錯在需求 → `## 缺口` 交回 `spec` |
-| **需求的洞** | 某條規則在某個情況下該怎麼做，沒人說過；兩條 FR 對同一個介面假設不一樣 | `## 缺口`，告訴使用者跑 `spec`；它開成補問題、交給 `discovery` 問 |
+| **需求的洞** | 某條規則在某個情況下該怎麼做，沒人說過；兩條 FR 對同一個介面假設不一樣 | `## 缺口`，告訴使用者把答案補進 `intent.md`、再跑 `spec` |
 
 ## 常見的藉口與紅旗
 
@@ -464,7 +467,7 @@ MUST: 只寫入 `specs/ongoing/<date>-<feature>/` 的 `plan.md`、`contracts/` �
 
 告訴對方：
 
-1. **seam 是哪一層**、是確認紀錄裡問過的還是推的、使用者確認了沒
+1. **seam 是哪一層**、使用者確認了沒還是推的；技術題問了幾題、幾題標 `推論`
 2. **三份設計**：幾個聚合（新增／改動）、幾張表、幾個 operation，有沒有 `contracts/api.yaml`（還是程式碼層契約）；並排時對不上幾處、其中幾處當場改了設計、幾處交回 `spec`
 3. `formulation` 寫了幾個 `.feature`、幾個場景、覆蓋表有沒有缺口、幾個場景因為滲進設計請它改寫；動哪些模組、幾個決定標了 `推論`；幾個場景 seam 驗不到、幾個請 `formulation` 換了說法、幾個交回 `spec`
 4. 幾條風險、幾條影響程度「高」

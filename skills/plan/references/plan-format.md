@@ -16,7 +16,7 @@ Step 3–5 把它們寫進同目錄的 `tasks.md`，格式見 `tasks-format.md`�
 ```markdown
 # 執行計畫
 
-**來源**: `spec.md`（已對焦，<日期>）＋ `features/` 底下標 `@ready` 的 <N> 個檔
+**來源**: `spec.md`（<日期>）＋ `features/` 底下標 `@ready` 的 <N> 個檔
 **日期**: <YYYY-MM-DD>
 
 ## Overview
@@ -43,7 +43,7 @@ addyosmani 的 Open Questions：要人回答、這一步答不了的。三份設
 再跑時票節 `#### 缺口` 裡屬於需求的。設計自己的錯不進這裡——當場改掉，記進 `## Further Notes`。
 沒有就寫「沒有——`spec.md` 與這份計畫涵蓋了這批需要的一切」。有要回 `spec` 的列時，`plan` 不切票。
 
-- <缺口>：<需求的洞（回 `spec`，它開成補問題交給 `discovery`）、`.feature` 寫了 seam 驗不到、換說法也救不回的行為（回 `spec` 換驗法），
+- <缺口>：<需求的洞（`spec.md` 列著的 `- Q-<n>`，或寫計畫時才發現的；答案補進 `intent.md` 再跑 `spec`）、`.feature` 寫了 seam 驗不到、換說法也救不回的行為（回 `spec` 換驗法），
   或執行上的選擇（留給 IMPLEMENT 決定）>
 
 ## Further Notes
@@ -138,7 +138,7 @@ schema 一節全退化成「見共用檔」），而且兩種檔案各用一套�
 ````markdown
 # 執行計畫
 
-**來源**: `spec.md`（已對焦，2026-09-14）＋ `features/` 底下標 `@ready` 的 2 個檔
+**來源**: `spec.md`（2026-09-14）＋ `features/` 底下標 `@ready` 的 2 個檔
 **日期**: 2026-09-14
 
 ## Overview

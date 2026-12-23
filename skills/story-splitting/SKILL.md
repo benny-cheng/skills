@@ -16,10 +16,10 @@ disable-model-invocation: true
 | --- | --- |
 | **職責** | 把一則太大的 story 切成數則**各自都還能交付價值**的小 story，並寫下切分依據 |
 | **讀** | 要切的 story（一句話，或 `spec.md` 的某幾條 `FR-<n>`）與已知的規則 |
-| **寫** | `spec.md` 的 `## User Stories`（`spec` 呼叫時，連 FR 一起搬）；`discovery` 呼叫時不寫檔；切分紀錄追加進同目錄的 `splitting.md` |
-| **上游** | `discovery`（粗切）、`spec`（`已對焦` 前重切）；也可單獨使用 |
-| **下游** | 回到呼叫它的 skill（`discovery` 呼叫時，切法由它記進 `interview-log.md` 的粗切）；`spec.md` 改完由 `plan` DELEGATE `formulation` 寫成 `.feature` |
-| **不做** | 不排順序、不估點數、不寫規格、`spec.md` 已經 `已對焦` 時不切 |
+| **寫** | `spec.md` 的 `## User Stories`（`spec` 呼叫時，連 FR 一起搬）；切分紀錄追加進同目錄的 `splitting.md` |
+| **上游** | `spec`（同目錄還沒有 `plan.md` 時重切）；也可單獨使用 |
+| **下游** | 回到呼叫它的 skill；單獨使用時無 |
+| **不做** | 不排順序、不估點數、不寫規格、同目錄有 `plan.md` 之後不切 |
 
 **切開的是價值，不是工作量。** 每一則都要還能單獨交付價值，否則只是把工作分段。
 
@@ -34,10 +34,9 @@ disable-model-invocation: true
 
 | 情況 | 改用 |
 | --- | --- |
-| 要從需求問出規則與例子，或要寫成 FR／AC | 前者 `discovery`，後者 `spec`。本 skill 只管切分 |
-| 要把紅卡問到收斂 | `discovery` |
+| 要從需求問出規則與例子，或要寫成 FR／AC | 前者 `interview-me`，後者 `spec`。本 skill 只管切分 |
 | 要決定切完之後**先做哪一則** | 那是排序，屬於 `plan`（Step 5 排序）。本 skill 只切，不排 |
-| 要跑四色卡診斷、或判定這則 story 就不就緒 | `example-mapping` |
+| 要把一則 story 攤成四色卡看規則與例子 | `example-mapping` |
 
 ## 前置確認（Ask user）
 
@@ -85,13 +84,12 @@ IMPORTANT: Valuable 不成立時**先修它，不要切**。把一個沒有價�
 
 Example Mapping 的診斷訊號裡，跟切分有關的是**藍卡（規則）太多**。這是真的大小訊號，
 不是換個人分組就沒事——`spec.md` 裡一個 `### US-<n> · <slug>` 就是一個 `.feature` 檔，
-規則太多代表這個檔案裝不下，本 skill 該接手切。完整的四條診斷、它們在這裡各自代表什麼、
-各自傳給誰 → `example-mapping`。
+規則太多代表這個檔案裝不下，本 skill 該接手切。完整的四條診斷 → `example-mapping`。
 
 **一條規則掛太多例子不是切分訊號。** 例子多不代表 story 大，可能只是規則講得太粗
 ——先試著把那條規則拆成兩三條，再看還需不需要切。
 
-由 `discovery` 粗切時呼叫、還沒有任何規則：這一步與第 3 步都不適用，直接到第 4 步的九種
+還沒有任何規則（單獨拿一句需求來切）：這一步與第 3 步都不適用，直接到第 4 步的九種
 模式。
 
 ### 3. 優先沿規則切
@@ -229,7 +227,7 @@ Spike 排最後是有理由的：它**不交付價值**，只交付知識。用�
 - [ ] 產物有 `**依據**`、`**為什麼選這個切法**` 與 `### 被否決的切法`
 - [ ] `FR-<n>` 沿用 `spec.md` 原本的編號，沒有重編
 - [ ] 回報裡沒有排順序、沒有估點數
-- [ ] 改的是呼叫者對應的那一份，切分紀錄追加在同目錄的 `splitting.md`；`spec.md` 已經 `已對焦` 時沒有切
+- [ ] 改的是呼叫者對應的那一份，切分紀錄追加在同目錄的 `splitting.md`；同目錄有 `plan.md` 時沒有切
 
 ## 完成後
 
@@ -239,6 +237,6 @@ Spike 排最後是有理由的：它**不交付價值**，只交付知識。用�
 
 | 誰呼叫 | 改哪一份 |
 | --- | --- |
-| `discovery`（還沒有規則） | 不改檔：切法交回 `discovery`，由它記進 `interview-log.md` 的粗切 story（`US-<n> · <slug>` 加「身為…」一句） |
-| `spec`（規則已寫、`spec.md` 還沒 `已對焦`） | `spec.md` 的 `## User Stories`：搬 FR 到它的新 story 底下，編號不變；之後由 `plan` DELEGATE `formulation` 寫成 `.feature` |
-| `spec.md` 已經 `已對焦` | 不切。`.feature` 的檔名與 tag 已經掛在舊的切法上；開一題補問題、`discovery` 問過再改 |
+| `spec`（同目錄還沒有 `plan.md`） | `spec.md` 的 `## User Stories`：搬 FR 到它的新 story 底下，編號不變 |
+| 單獨使用 | 只回報切法與 `splitting.md`，不改 `spec.md` |
+| 同目錄已經有 `plan.md` | 不切。`.feature` 的檔名與 tag 已經掛在舊的切法上；回報給使用者，由他決定要不要改 `intent.md` 重來 |

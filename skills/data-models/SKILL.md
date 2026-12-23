@@ -1,7 +1,7 @@
 ---
 name: data-models
 description: >
-  從一份已對焦的 `spec.md` 設計這次的資料模型：Domain Model（聚合、不變條件、跨聚合規則）寫進 `plan.md`，
+  從一份 `spec.md` 設計這次的資料模型：Domain Model（聚合、不變條件、跨聚合規則）寫進 `plan.md`，
   資料表寫成 `contracts/database.dbml`（DBML：表、欄位、索引、約束，每張表屬於哪個聚合、每個欄位守住哪條不變條件）。
   先跟 `docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md` 比對，逐項標新增／修改／刪除；高影響的修改與刪除先問使用者。
   由 `plan` 在定了 seam 之後 DELEGATE；單獨叫用時只給建議、不寫檔。不寫 migration、不訪談需求。
@@ -16,8 +16,8 @@ disable-model-invocation: true
 
 | | |
 | --- | --- |
-| **職責** | 把一份已對焦規格裡的資料設計成聚合與資料表：每條不變條件有聚合守住，資料庫守得住的有約束；每張表屬於一個聚合 |
-| **讀** | `spec.md`（`已對焦`）的 FR／AC、`### 詞彙`、`## Assumptions / Constraints`、`## Non-Functional Requirements`；`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`（有的話）；專案既有的 migration 與 repository；`plan` 傳來的 seam |
+| **職責** | 把一份規格裡的資料設計成聚合與資料表：每條不變條件有聚合守住，資料庫守得住的有約束；每張表屬於一個聚合 |
+| **讀** | `spec.md` 的 FR／AC、`### 詞彙`、`## Assumptions / Constraints`、`## Non-Functional Requirements`；`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`（有的話）；專案既有的 migration 與 repository；`plan` 傳來的 seam |
 | **寫** | 流程內：`specs/ongoing/<date>-<feature>/plan.md` 的 `## Domain Model` 與 `## Database Schema`（變更摘要）、`specs/ongoing/<date>-<feature>/contracts/database.dbml`；單獨：不寫檔，設計只印在終端 |
 | **上游** | `plan`（〈設計〉在 seam 之後 DELEGATE）；也可單獨使用 `/data-models` |
 | **下游** | 回 `plan`，接著 DELEGATE `api-and-interface-design` |
@@ -54,8 +54,8 @@ disable-model-invocation: true
 
 ## 前置確認（Ask user）
 
-Check if: 流程內時 `spec.md` 狀態是 `已對焦`，且 `plan` 已經定了 seam。不成立就停下，交回 `plan`——規格還有洞時
-設計的聚合，守的是一份還不存在的規則。單獨叫用時只要一段需求描述。
+Check if: 流程內時 `plan` 已經定了 seam。不成立就停下，交回 `plan`。`spec.md` 還列著問題的 story，只設計它的 FR／AC
+撐得住的部分；被問題卡住的不變條件不設計，回報給 `plan` 進 `## 缺口`——那時設計的聚合，守的是一份還不存在的規則。單獨叫用時只要一段需求描述。
 
 ---
 

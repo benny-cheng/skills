@@ -41,7 +41,7 @@ disable-model-invocation: true
 | --- | --- |
 | 還沒有 `.feature` | `plan`（它 DELEGATE `formulation`） |
 | 要做完**一整張票**：標 `@wip`、跑專案閘門、勾驗收條件、翻 `@review`、合回主線 | `implement`——它管票，本 skill 管票裡的一個 slice |
-| 要改場景的文字、例子或規則 | 回 `discovery` 開一題；本 skill 不碰 `.feature` |
+| 要改場景的文字、例子或規則 | 使用者改 `intent.md` 再跑 `spec`；本 skill 不碰 `.feature` |
 | 要決定 seam、模組、契約 | `plan` |
 | 要決定先做哪張票 | `plan` |
 

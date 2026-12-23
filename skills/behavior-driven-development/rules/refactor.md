@@ -26,7 +26,7 @@
 ```
 可以：  把三支 step 共用的建態抽成 aLoanDueOn(date)
 不可以：順手把「逾期滿 7 天停權」改成可設定的天數
-        ← 7 天是 spec.md 的一條規則，改它要回 discovery
+        ← 7 天是 spec.md 的一條規則，改它要改 intent.md、再跑 spec
 ```
 
 ## 回報長什麼樣

@@ -16,7 +16,7 @@ disable-model-invocation: true
 | | |
 | --- | --- |
 | **職責** | 把 `intent.md` 照現況寫成規格：要做成什麼、不做什麼；寫不出來的列成問題 |
-| **讀** | `specs/ongoing/<date>-<feature>/intent.md`；再跑時既有的 `spec.md`；`docs/CONTEXT.md`（有的話） |
+| **讀** | `specs/ongoing/<date>-<feature>/intent.md`；再跑時既有的 `spec.md`；`docs/CONTEXT.md`、`docs/specs/<feature>/spec.md`（有的話） |
 | **寫** | 同目錄的 `specs/ongoing/<date>-<feature>/spec.md`（唯一的寫入者） |
 | **上游** | 無——讀 `intent.md`，不管它是怎麼寫出來的 |
 | **下游** | 無——寫好的 `spec.md` 誰要用誰讀 |
@@ -34,7 +34,8 @@ FR／AC 都要說得出是 `intent.md` 哪一行，說不出來就不寫、列�
 - 有了 `intent.md`，要寫成規格
 - `intent.md` 改過了（補了答案、改了範圍），要更新 `spec.md`
 - 要定這個 feature 的詞彙（寫在 `spec.md`，做完時由 `archive` 併進 `docs/`）
-- 要改一個已經在 `specs/sleeping/` 的 feature：先喚醒它，見 `references/wake-up.md`
+- 要改一個已經交付的 feature：開一個新的 `specs/ongoing/<date>-<feature>/`（`<feature>` 跟 `docs/specs/<feature>/` 同名），
+  `intent.md` 寫這次的變動。`specs/sleeping/` 是做完的歷程，不搬回來
 
 ## Skill Boundaries
 
@@ -53,7 +54,6 @@ FR／AC 都要說得出是 `intent.md` 哪一行，說不出來就不寫、列�
 
 - `references/spec-format.md` — `spec.md` 的骨架、不追溯但不准編、編號規則、問題的寫法
 - `examples/minimal-spec.md` — 一份寫好的 `spec.md`
-- `references/wake-up.md` — 把 `specs/sleeping/` 的 feature 搬回來。只在喚醒時讀
 - `../story-splitting/SKILL.md` — 第 2 步要重切 story 時 DELEGATE
 - `../formulation/scripts/check_spec.py` — 交件前自檢（第 3 步）。**在隔壁 skill**：本 skill 只跑它，不改它
 
@@ -88,6 +88,10 @@ NEVER: 沒有 `intent.md` 時開始，或拿對話裡的描述代替它。規格
 
 1. READ `references/spec-format.md`，骨架照抄；`examples/minimal-spec.md` 是寫好的樣子。
 2. READ `intent.md`。
+   CHECK 同目錄還沒有 `spec.md`、而 `docs/specs/<feature>/spec.md` 存在（這是一次變動）→ WRITE 把它複製成 `spec.md`，
+   拿掉第一行 archive 標頭，在 `**最後更新**` 下一行寫 `**基於**：<標頭記的 <date>-<feature>>`，`### 版本修訂歷史` 表尾加一列
+   `| — | <今天> | 基於 <date>-<feature> 起頭 | <intent.md 的 Outcome> | — |`——這次的改動接在它下面，下游靠它分出哪幾列是這次的；之後照〈再跑：修補，不重寫〉
+   修補，下面第 3–7 項只用在這次新增或改動的部分。
 3. WRITE 照下表把每一樣寫到它的位置；沒有的節照骨架的順序插進去，寫為什麼空。寫進規格時不標來源：
 
    | `intent.md` | `spec.md` |
@@ -101,7 +105,8 @@ NEVER: 沒有 `intent.md` 時開始，或拿對話裡的描述代替它。規格
 
 4. WRITE `## User Stories`：從 Outcome 與 User 切出 story（`### US-<n> · <slug>`、「身為…」一句）。
    優先級意圖檔沒說時寫 `**優先級**：（意圖檔沒說）` 並列一題問題。
-5. CHECK 每條 FR 與 AC 都說得出是 `intent.md` 哪一行（不寫在檔上，但要說得出）。說不出來 → 列成問題，不寫那條規則。
+5. CHECK 每條 FR 與 AC 都說得出是 `intent.md` 哪一行（不寫在檔上，但要說得出）；有 `**基於**` 時，沿用基準沒改的那幾條
+   追到上一次交付，新增或改動的追到這次的 `intent.md`。說不出來 → 列成問題，不寫那條規則。
 6. CHECK 每條 AC 的值都照 `intent.md` 寫的例子；要**新算一個數字**才寫得出來的 → 列成問題。
 7. WRITE `## Edge Cases`：失敗、併發、空值、重複、權限邊界一類一類找，每一條指向涵蓋它的 AC；
    找不到 AC 的寫「（沒有 AC）」並列一題問題（`references/spec-format.md`〈Edge Cases〉）。
@@ -187,7 +192,8 @@ MUST NOT: 寫任何技術決定——Tech Stack、seam、模組、契約、測�
 1. READ 新的 `intent.md`；每一題問題在它裡面找答案，答到了就寫成 FR／AC，整題刪掉（題號不留、也不被引用）。
 2. WRITE 新的 FR／AC 接著編號，**不重排**——`.feature` 的 `@example-n.m` 掛在上面，重排會讓 tag 安靜地
    指到另一條規則。
-3. WRITE 同目錄已有 `plan.md` 的，改動的每一條在 `### 版本修訂歷史` 記一列（改了什麼、為什麼）；還沒有 `plan.md` 的不記。
+3. WRITE 同目錄已有 `plan.md`、或 `spec.md` 有 `**基於**` 的，改動的每一條在 `### 版本修訂歷史` 記一列（改了什麼、為什麼）——
+   `.feature` 與程式碼已經照舊版寫了，`formulation` 與 `plan` 靠這幾列知道要改哪裡；兩者都沒有的不記。
 4. CHECK 舊版 `spec.md` 照 `references/spec-format.md` 的順序改名併節，不改規則的內容：拿掉 `### 原文`、
    `**狀態**`、`**結束方式**`、每行的 `← …` 來源標記；補上缺的節。
 
@@ -209,7 +215,8 @@ MUST: 只新增或修改上表的產物，**不修改專案既有的任何其他
 - [ ] 沒有對使用者提任何需求問題；`intent.md` 沒有被改過
 - [ ] 跑了 `check_spec.py`，輸出貼在回報裡；沒過的只有覆蓋比對裡這一輪新改、`.feature` 還沒跟上的 AC
 - [ ] `spec.md` 裡沒有任何技術決定（Tech Stack、seam、模組、契約、測試層級）
-- [ ] 再跑時 FR／AC 編號沒有重排；有 `plan.md` 時改動的每一條都記了修訂
+- [ ] 再跑時 FR／AC 編號沒有重排；有 `plan.md` 或 `**基於**` 時改動的每一條都記了修訂
+- [ ] 這是一次變動（`docs/specs/<feature>/spec.md` 存在）時，`spec.md` 從它複製、寫了 `**基於**`
 - [ ] 詞彙寫在 `## Domain Concepts`；`docs/` 底下沒有任何檔案被碰
 - [ ] 沒有呼叫 `spec-by-example`、`plan` 或 `formulation`，也沒有寫任何 `.feature`
 

@@ -139,6 +139,19 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
 規格對著那六行人工查。`spec.md` 因此會列出很多題——這是要的：照現況寫，洞擺在檔上，而不是被一份訪談紀錄
 默默撐住。下面〈以前：為什麼 discovery 只記問答〉是這之前的做法，留著當歷史。
 
+### 2026-12-25：改既有 feature 開新目錄，不喚醒
+
+需求方的話：「ongoing 就是正在做、sleeping 就是完成、sleeping 的不喚醒；新的變動一樣從 ongoing 做，完成後放到 sleeping，
+更新 docs/specs 對齊現況」。
+
+以前改一個做完的 feature，要把 `specs/sleeping/` 的目錄 `git mv` 回 `specs/ongoing/`——「完成」的東西又變回「正在做」，
+上一次交付的歷程也被這次的修補蓋掉。現在每次變動是一個新目錄：`spec` 複製 `docs/specs/<feature>/spec.md` 當起點、寫
+`**基於**`，照新的 `intent.md` 修補並記修訂；`archive` 交付時比對 `**基於**`，沒被別的變更換掉才整份覆蓋現況。
+
+想法取自 addyosmani `spec-driven-development` 的 delta spec（原 spec 永遠描述現況、delta 描述變化、上線後併回）。
+沒有照抄它只寫差異的格式：那要 `plan`、`formulation`、`check_spec.py` 多認得一種格式，`archive` 還得靠模型判斷把差異
+併回去。改成「完整的新版 ＋ 修訂歷史」：差異已經分散在修訂歷史、git diff 與 `.feature` 覆蓋比對報的缺口裡。
+
 ### 以前：為什麼 discovery 只記問答（2026-11-14 到 12-23）
 
 2026-11-14 之前 DISCOVERY 邊問邊把答案寫成 `spec.md` 的 FR／AC。改成只記問答，有兩種做法：

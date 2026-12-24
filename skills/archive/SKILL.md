@@ -22,18 +22,18 @@ disable-model-invocation: true
 | **讀** | `specs/ongoing/<date>-<feature>/` 的 `spec.md`（`## Domain Concepts` 的 `### 詞彙`）、`plan.md`（技術決定、`## Domain Model`、`## Database Schema` 的變更摘要）、`contracts/database.dbml`、`tasks.md`（全部勾完）、涵蓋的 `.feature`（`@review`）、`docs/` 既有的四份檔與 `docs/specs/<feature>/spec.md` |
 | **寫** | `docs/CONTEXT.md`（只追加）；`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`docs/TECH.md` 裡 ai-bdd 維護的區塊；`docs/specs/<feature>/spec.md`（整份）；`git mv` 這個 feature 的目錄到 `specs/sleeping/` |
 | **上游** | `implement`（讓最後一張票完成的那次合回之後） |
-| **下游** | 無；要修正時由 `spec` 喚醒，搬回 `specs/ongoing/` |
+| **下游** | 無；要改這個 feature 時開新的 `specs/ongoing/<date>-<feature>/`，`specs/sleeping/` 的不搬回來 |
 | **不做** | 不訪談、不改 `spec.md`／票節／`.feature`、不改程式碼、不改寫 `docs/CONTEXT.md` 既有的段落、不動區塊外的內容、不判斷實作對不對 |
 
 **只搬已經講定、已經做出來的東西。** `docs/` 是系統現在長怎樣；這一步不做任何新決定。
 兩個地方各管一件事：`specs/sleeping/<date>-<feature>/` 是**做完的任務**——意圖、規格、計畫、票，當時怎麼想的；
-`docs/specs/<feature>/spec.md` 是**現況**——這個 feature 現在照哪份規格運作，喚醒修正、再歸檔時整份換新。
+`docs/specs/<feature>/spec.md` 是**現況**——這個 feature 現在照哪份規格運作，每次變動歸檔時整份換新。
 `spec.md`／`plan.md` 跟 `docs/` 的現況衝突時（`TECH.md` 說 Go 1.23、這次的 `plan.md` 說 1.24），不自己選——停下回報。
 
 ## 使用時機
 
 - 一個 feature 的票全部合回主線、涵蓋的 `.feature` 都是 `@review`，要把它寫回現況
-- 一個被喚醒、修正完的 feature 又做完了，要再寫一次現況、搬回 `specs/sleeping/`
+- 一次對既有 feature 的變動做完了，要把現況換新、把這次的目錄搬進 `specs/sleeping/`
 
 ## Skill Boundaries
 
@@ -42,7 +42,7 @@ disable-model-invocation: true
 | 還有票沒勾完、或某個 `.feature` 還是 `@wip`／`@ready` | `implement` 把票做完 |
 | 要改詞彙 | `spec`（寫在 `spec.md` 的 `## Domain Concepts`；做完時由本 skill 追加進 `docs/CONTEXT.md`） |
 | 要改聚合或資料表 | `plan`（由 `data-models` 寫在 `plan.md` 的 `## Domain Model` 與 `contracts/database.dbml`） |
-| 要修正一個已經在 `specs/sleeping/` 的 feature | `spec`（先問要不要喚醒） |
+| 要改一個已經在 `specs/sleeping/` 的 feature | 開新的 `specs/ongoing/<date>-<feature>/` 與 `intent.md`，再跑 `spec` |
 | 要判斷實作是不是真的滿足規格 | REVIEW／VERIFY（未實作） |
 
 ## 參考檔案
@@ -61,6 +61,11 @@ Check if: 這個 feature 在 `specs/ongoing/` 底下；`tasks.md` 列的每張�
 
 Check if: `spec.md` 還有 `- Q-<n>`（story 的 `#### Question` 或 `## Open Questions`）。有就停下列出來，問使用者要先答掉
 再跑 `spec`，還是照現況歸檔——照現況歸檔時，那幾題原樣留在 `docs/specs/<feature>/spec.md`，讀現況的人看得到哪裡還沒定。
+
+Check if: `docs/specs/<feature>/spec.md` 已經存在時，`spec.md` 的 `**基於**` 等於它第一行標頭記的 `<date>-<feature>`。
+不一樣（別的變更先歸檔了）或沒寫，就停下：這次的 `spec.md` 是在舊的現況上改的，覆蓋會丟掉別人的交付。請使用者在新的現況上
+重跑 `/spec`（把這次的改動重新套上去），再跑 `/plan` 對齊。`docs/specs/<feature>/spec.md` 不存在時，`spec.md` 不該有 `**基於**`，
+有就停下問。`specs/sleeping/<date>-<feature>/` 已經存在也停下：同一天同一個 feature 兩次交付，目錄名撞了。
 
 Check if: 舊格式——`plan.md` 沒有 `## Domain Model`，或 `spec.md` 還有 `## Domain Model` 或 `### 聚合與不變條件`。是就停下，請使用者
 重跑 `/plan`（`spec.md` 的舊節由再跑 `/spec` 刪掉）。舊格式不吃：聚合不在 `plan.md`，`DOMAIN-MODEL.md` 沒有來源可抄。
@@ -135,7 +140,7 @@ MUST: 區塊的內容跟上一次 `archive` 寫的不一樣（有人手改過）
 git mv specs/ongoing/<date>-<feature> specs/sleeping/<date>-<feature>
 ```
 
-MUST: 用 `git mv`，不用複製再刪——`git log --follow` 靠它追到搬家前的歷史；喚醒時搬回來也一樣。
+MUST: 用 `git mv`，不用複製再刪——`git log --follow` 靠它追到搬家前的歷史。
 
 目錄裡的東西一個字都不改：`spec.md`、`plan.md`、`tasks.md` 就是這個 feature 交付了什麼、
 為什麼這樣決定的紀錄，不另寫一份交付紀錄。
@@ -183,6 +188,6 @@ MUST NOT: 寫 `docs/` 底下這四份與 `docs/specs/` 以外的任何檔，或�
 
 1. `docs/` 改了哪幾份、哪些區塊；哪幾份沒動、為什麼；`docs/specs/<feature>/spec.md` 是新建還是換新
 2. 有沒有停下來問的衝突或手改過的區塊
-3. 這個 feature 已搬到 `specs/sleeping/<date>-<feature>/`；之後要修正它，跑 `spec` 喚醒
+3. 這個 feature 已搬到 `specs/sleeping/<date>-<feature>/`；之後要改它，開新的 `specs/ongoing/<date>-<feature>/` 與 `intent.md`，再跑 `/spec`
 4. `docs/` 只放結構（詞彙、聚合、資料表、技術現況）；行為的現況——規則怎麼算——住在 `features/*.feature`
    與 `docs/specs/<feature>/spec.md`；`specs/sleeping/` 留的是這次怎麼做出來的

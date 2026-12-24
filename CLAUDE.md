@@ -111,7 +111,9 @@ work starts.
    re-run the gate on the merged code.
 8. Artifacts, `intent.md` included, go to the consuming repo's `specs/ongoing/<date>-<feature>/`,
    one directory that can be deleted whole; `archive` `git mv`s it to `specs/sleeping/` (finished
-   work and its history), and `spec` moves it back only when the user says so. Executable
+   work and its history) and never moves it back. A change to a delivered feature opens a new
+   `specs/ongoing/<date>-<feature>/`; its `spec.md` starts as a copy of `docs/specs/<feature>/spec.md`
+   and records `**基於**`, which `archive` checks before it overwrites the current state. Executable
    `.feature` files and `features/dsl.md` stay in `features/`.
 9. Only `archive` writes the consuming project's `docs/`: it may create `docs/CONTEXT.md` or
    append entries without rewriting existing sections, may create `docs/DOMAIN-MODEL.md`,

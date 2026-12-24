@@ -53,8 +53,8 @@ artifacts; that is intended, not breakage.
   - DISCOVERY: `interview-me` (addyosmani, verbatim)
   - SPEC: `spec`, delegating `story-splitting`; then `spec-by-example`, run by the user, writes
     acceptance journeys for the originator to confirm (it never writes `spec.md`)
-  - Standalone, any step: `feature-mapping`, `example-mapping` (draw a requirement as a Mermaid
-    map; write no files)
+  - Standalone, any step: `feature-mapping`, `example-mapping` (draw a requirement as a
+    plain-text map readable in the terminal; write no files)
   - PLAN: `plan`, delegating `data-models`, `api-and-interface-design`, `formulation`
     (which delegates `gherkin-and-dsl`)
   - IMPLEMENT: `implement`, delegating `behavior-driven-development`; `archive` once all of a

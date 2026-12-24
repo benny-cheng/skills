@@ -26,7 +26,7 @@
 | --- | --- |
 | DISCOVERY | `interview-me`（addyosmani 原文，存 `intent.md`） |
 | SPEC | `spec`（讀 `intent.md` 寫 `spec.md`）、`story-splitting`（由 `spec` 委派重切）、`spec-by-example`（`spec` 之後由使用者手動跑，寫驗收旅程給需求方確認） |
-| 隨時可用 | `feature-mapping`、`example-mapping`（把任何一段需求畫成 Mermaid 圖、列出缺口；不寫檔） |
+| 隨時可用 | `feature-mapping`、`example-mapping`（把任何一段需求畫成終端機看得到的文字圖、列出缺口；不寫檔） |
 | PLAN | `plan`（定 seam，設計 Domain Model／Database Schema／API 契約，委派 `formulation` 寫 `.feature`，依賴圖、垂直切片成票、排序與 Checkpoint；寫 `plan.md`、`contracts/` 與 `tasks.md`）、`data-models`（由 `plan` 委派寫聚合與 `contracts/database.dbml`）、`api-and-interface-design`（由 `plan` 委派寫 API 契約）、`formulation`（由 `plan` 委派寫可執行 `.feature` 與 `features/dsl.md`）、`gherkin-and-dsl`（由 `formulation` 委派檢查 `.feature` 與 DSL） |
 | IMPLEMENT | `implement`（一張票：測試層先紅、閘門、合回）、`behavior-driven-development`（由 `implement` 委派 green／refactor，模型不自動觸發）、`archive`（票全部合回後：寫回 `docs/` 現況與 `docs/specs/<feature>/spec.md`、搬進 `specs/sleeping/`） |
 | REVIEW／VERIFY | 尚未實作 |
@@ -130,23 +130,23 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
 ### 隨時可用：把需求畫成圖
 
 兩個都只讀使用者給的一段文字（貼上來的描述、`intent.md`、`spec.md`、別人的 PRD 都行），在對話裡印一張
-Mermaid 圖、診斷與缺口清單，不寫檔、不問缺口的答案、不交給下一步。
+文字圖、診斷與缺口清單，不寫檔、不問缺口的答案、不交給下一步。
 
 #### `feature-mapping`
 
-**職責**：把一段需求攤成「步驟 × 規則 × 例子 × 結果」的 Mermaid 流程圖、跑三條診斷，列出缺口——看整個 feature 的寬度
+**職責**：把一段需求攤成「步驟 × 規則 × 例子 × 結果」的文字流程圖、跑三條診斷，列出缺口——看整個 feature 的寬度
 
 1. 排主流程：從使用者給的文字抽出整個 feature 的步驟順序
-2. 攤列：每個例子一列，依規則分組，對齊到主流程，畫成 Mermaid 圖
+2. 攤列：每個例子一列，依規則分組，對齊到主流程，畫成文字流程圖
 3. 跑三條診斷：替代流程、反例、結果沒有規則
 4. 印出圖、診斷、缺口清單、觀察
 
 #### `example-mapping`
 
-**職責**：把一段需求裡的一則 story 攤成四色卡、畫成 Mermaid 圖、跑四條診斷，列出紅卡——看一則 story 的深度
+**職責**：把一段需求裡的一則 story 攤成四色卡、畫成文字圖、跑四條診斷，列出紅卡——看一則 story 的深度
 
 1. 認輸入：哪段文字、哪一則 story
-2. 攤卡，畫成 Mermaid 圖
+2. 攤卡，畫成文字圖
 3. 跑四條診斷
 4. 印出圖、診斷、紅卡清單
 

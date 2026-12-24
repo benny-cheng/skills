@@ -128,7 +128,7 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
   有就標 `@draft` 或跳過；`plan` 照抄每一題進 `## 缺口`，被卡住的 story 不切成票
 - 技術題（seam、模組邊界、契約、既有資產、測試慣例）不再由訪談順便問，改由 `plan` 在 seam ASK 一次問完
 - `feature-mapping`、`example-mapping` 從 SPEC 的第 5 步拿出來，變成隨時可用的獨立工具：輸入任何一段需求文字，
-  在對話裡印 Mermaid 圖與缺口，不寫檔、不開問題
+  在對話裡印圖與缺口，不寫檔、不開問題
 - `spec-by-example` 不再由 `spec` 第 5 步委派，改成 `spec` 之後由使用者手動跑的確認步驟（2026-12-25）：它的讀者是需求方、
   時間點在規格寫完之後，下游也沒有誰非要 `acceptance/` 不可（`formulation` 只借用語）。代價是旅程找到的洞不再
   自動進 `spec.md`，要使用者帶回 `intent.md` 再跑 `/spec`——跟需求方任何其他反饋走同一條路
@@ -204,7 +204,7 @@ operation 與表名，場景很容易寫成「Then 回應 201」，所以有兩�
 
 兩張圖方向相反（2026-12-23 起是獨立工具，不在 SPEC 裡）：`feature-mapping` 看整個 feature 的**寬度**——流程有沒有斷、
 每一步的替代流程與規則的反例寫了沒；`example-mapping` 看一則 story 的**深度**——每條規則有沒有
-例子撐住。兩者都只在對話裡印 Mermaid 圖、不另寫檔案，因為圖上每張卡都已經住在使用者給的那段文字裡；
+例子撐住。兩者都只在對話裡印文字圖（不用 Mermaid，終端機只會顯示原始碼）、不另寫檔案，因為圖上每張卡都已經住在使用者給的那段文字裡；
 它們新增的是找洞的方法。Feature Mapping 原本是工作坊裡當場追問，這裡只把缺口列出來，由使用者決定拿去
 `interview-me` 問、改 `intent.md`，或不管它——圖不知道下一步是誰。
 

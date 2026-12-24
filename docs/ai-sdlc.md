@@ -253,6 +253,31 @@ session 做得完。實作者讀 `plan.md` 的技術決定、三份設計與自�
 **產物格式就是介面。** 下游讀的是上游實際吐出什麼，所以格式一改，鏈就斷。
 這也是為什麼每一步的產物格式都要先定案再往下做——在紙上設計那個格式是猜的。
 
+### `spec.md` 為什麼長這樣
+
+格式本身在 `skills/spec/references/spec-format.md`，這裡只留理由與歷史（2026-12-25 從格式檔搬出來）。
+
+- **AC 排在 FR 前面。** 需求方最讀得懂「週四借出 → 到期日是兩週後的週四」這種情境，不是 EARS 句型；先例子後規則，
+  跟 Example Mapping 先擺綠卡再收斂成藍卡同一個順序。整則 story 對應一張桌面：🟨 story、🟩 AC、🟦 FR、🟥 `#### Question`。
+- **AC 只有一層，而且帶 Given／When／Then。** v2 有兩層：`AC` 給 PM（不含數字）、`EX` 給 FORMULATION（含數字）。
+  一層寫不清楚的東西，兩層只會在兩個地方各寫一半，v3 合成一層。單行例子把前置狀態藏起來（讀者證有效嗎？那天休館嗎？），
+  `formulation` 寫 `.feature` 時卻必須回答——於是它自己編一個。那不是 FORMULATION 不守規矩，是前面沒把話講完。
+- **叫 AC 不叫 Example。** 產物是 PRD，讀者帶著 PRD 的詞彙來；手法的詞彙不覆蓋產物的詞彙。要知道一個詞義衝突：
+  Matt Wynne 把藍卡描述成 "a business rule or acceptance criterion"，在 Example Mapping 裡 AC 是藍卡；主流 PRD／Jira
+  用法裡 AC 是那串 Given/When/Then。這裡用 PRD 的。
+- **AC 不巢狀在 FR 底下、用粗體項目不用標題。** AC 底下還要掛 Given／When／Then，用標題會走到 H6；不巢狀了，
+  就要在行尾自己標「（驗 FR-<n>）」。
+- **接縫上兩個名字是設計。** `FR` ↔ `@rule`、`AC` ↔ `@example`：同一份產物裡兩個名字才是缺陷，兩份產物各用母語、
+  接縫寫明對應不是。
+- **Persona 在 v1 Actors 的三欄上加了「他要什麼」「現在什麼讓他痛」。** FR 掛在 story、story 掛在 persona，沒有目標的
+  persona 會產出沒有理由的 story。需求方常在轉述別人的痛，所以「無資料」是合法的值。
+- **不放問答與原文。** `check_spec.py` 的雙向覆蓋靠比對兩份獨立的表述：`spec.md` 的 FR／AC 與 `.feature` 的場景。
+  2026-11-29 以前問答整份抄進 `spec.md`，FR／AC 行尾標 `← Q-<n>`，詞彙表有 `來源` 欄，`check_spec.py` 第 14 項擋沒有來源的
+  規則；之後不追溯，問答留在旁邊的 `interview-log.md`、`spec.md` 只抄 `### 原文`。2026-12-23 起連那份紀錄與 `### 原文`
+  都拿掉（見〈2026-12-23：技能之間只靠檔案交接〉）。
+- **G/W/T 與 `.feature` 字面重複是已知弱點。** `spec.md` 的是談定的，`.feature` 的是可執行的（還要套封閉步驟文法與
+  `Rule:`）。沒有東西檢查兩者一致；格式檔最後列了所有沒有腳本檢查的規則。
+
 ---
 
 ## AI 特有的四條

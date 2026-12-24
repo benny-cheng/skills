@@ -480,7 +480,7 @@ Constraints 湊數。
 
 ### 寫規格時發現的洞：加一題，不是寫一句
 
-`spec` 寫規格時、或 `spec-by-example` 寫旅程回報的標記裡，發現 `intent.md` 推不出某條規則、兩條 FR 打架、例子缺前置狀態——
+`spec` 寫規格時（或使用者把 `spec-by-example` 回報的標記寫回 `intent.md` 之後再跑時），發現 `intent.md` 推不出某條規則、兩條 FR 打架、例子缺前置狀態——
 **加一題**：受影響的 story 的 `#### Question`，不屬於任何 story 就 `## Open Questions`。題號接 `spec.md` 裡現有最大的號。
 
 MUST NOT: 在這裡順手決定掉，或當場問使用者。洞只能加成一題；使用者補了 `intent.md` 之後，`spec` 再跑時照它寫成

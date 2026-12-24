@@ -25,7 +25,7 @@
 | 步驟 | Skill |
 | --- | --- |
 | DISCOVERY | `interview-me`（addyosmani 原文，存 `intent.md`） |
-| SPEC | `spec`（讀 `intent.md` 寫 `spec.md`）、`story-splitting`（由 `spec` 委派重切）、`spec-by-example`（由 `spec` 委派寫驗收旅程） |
+| SPEC | `spec`（讀 `intent.md` 寫 `spec.md`）、`story-splitting`（由 `spec` 委派重切）、`spec-by-example`（`spec` 之後由使用者手動跑，寫驗收旅程給需求方確認） |
 | 隨時可用 | `feature-mapping`、`example-mapping`（把任何一段需求畫成 Mermaid 圖、列出缺口；不寫檔） |
 | PLAN | `plan`（定 seam，設計 Domain Model／Database Schema／API 契約，委派 `formulation` 寫 `.feature`，依賴圖、垂直切片成票、排序與 Checkpoint；寫 `plan.md`、`contracts/` 與 `tasks.md`）、`data-models`（由 `plan` 委派寫聚合與 `contracts/database.dbml`）、`api-and-interface-design`（由 `plan` 委派寫 API 契約）、`formulation`（由 `plan` 委派寫可執行 `.feature` 與 `features/dsl.md`）、`gherkin-and-dsl`（由 `formulation` 委派檢查 `.feature` 與 DSL） |
 | IMPLEMENT | `implement`（一張票：測試層先紅、閘門、合回）、`behavior-driven-development`（由 `implement` 委派 green／refactor，模型不自動觸發）、`archive`（票全部合回後：寫回 `docs/` 現況與 `docs/specs/<feature>/spec.md`、搬進 `specs/sleeping/`） |
@@ -50,7 +50,7 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
 | `spec.md`（照現況寫的規格；沒有狀態欄） | `<feature>/` | `spec`（唯一的寫入者） | `plan`：寫三份設計，再委派 `formulation` 寫可執行 `.feature`、寫技術決定；`archive`：做完時寫成現況規格 |
 | `spec.md` 的問題（`intent.md` 撐不住的地方，受影響 story 的 `#### Question` 或 `## Open Questions` 一題 `- Q-<n>：…`，答掉就刪） | `<feature>/spec.md` | `spec` | 使用者：答案補進 `intent.md` 再跑 `/spec`；`formulation`：那則 story 標 `@draft` 或跳過；`plan`：照抄進 `## 缺口`，不切成票 |
 | `splitting.md`（切分紀錄） | `<feature>/` | `story-splitting` | `spec`：照切法寫 story，FR 編號不重編 |
-| 驗收旅程 `*.feature`（不執行） | `<feature>/acceptance/` | `spec-by-example`（由 `spec` 委派） | 需求方：對著能 demo 的流程讀規格；`formulation`：只借用語 |
+| 驗收旅程 `*.feature`（不執行） | `<feature>/acceptance/` | `spec-by-example`（使用者手動跑） | 需求方：對著能 demo 的流程讀規格；`formulation`：只借用語 |
 | `spec.md` `## Domain Concepts`（只有 `### 詞彙`；聚合與不變條件在 `plan.md`） | `<feature>/spec.md` | `spec`（第 4 步，先讀 `docs/CONTEXT.md`） | `spec-by-example`、`formulation`：用詞對齊；`data-models`：設計 Domain Model 的起點；`archive`：併進 `docs/CONTEXT.md` |
 | 可執行 `.feature`（`@ready`；story 還有問題時 `@draft`） | `features/` | `formulation`（由 `plan` 委派） | `plan`：每個 AC 的測試層級、每張票涵蓋哪些場景；`implement`：讓場景由紅變綠 |
 | `features/dsl.md`（步驟句型詞彙表：句型、參數、Data Table、預設值、業務語言的實作語意） | `features/` | `formulation`；`gherkin-and-dsl` 檢查 | `implement`：每支 step definition 照它命中的那一列寫，對到 `contracts/` |
@@ -96,22 +96,21 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
 2. 收尾檢查，必要時委派 `story-splitting` 重切
 3. 自檢 `check_spec.py`
 4. 詞彙 → `spec.md` 的 `## Domain Concepts`（聚合與不變條件留給 `plan`）
-5. 委派 `spec-by-example` 寫驗收旅程；它標的 `# [need clarification]` 列成問題
-6. 回報幾題問題，停
+5. 回報幾題問題，停
 
 #### `spec-by-example`
 
 **職責**：把規格寫成幾條可 demo、只用業務語言的長流程，讓需求方對著它讀規格
 
-- **上游**：`spec` 第 5 步；也可單獨使用
-- **下游**：無；`# [need clarification]` 的清單交回呼叫者
+- **上游**：無，使用者在 `spec` 之後手動 `/spec-by-example`
+- **下游**：無；`# [need clarification]` 的清單回報給使用者，由他帶回 `intent.md` 再跑 `/spec`
 - **不做**：不執行、不訪談、不寫 `spec.md`、不填答案、不寫 `spec.md` 沒有的結果
 
 1. 讀 `spec.md`，挑旅程
 2. 照 `rules/journey-format.md` 寫旅程
 3. 定不下來的，就地標記，列進回報
 4. 跑 `check_spec.py`，第 17 項要過
-5. 交回呼叫者
+5. 回報給使用者，停
 
 #### `story-splitting`
 

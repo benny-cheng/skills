@@ -4,7 +4,7 @@ description: >
   把 `spec.md` 寫成業務語意的驗收旅程——`specs/ongoing/<date>-<feature>/acceptance/*.feature`，
   幾條可 demo 的長流程、只用業務語言、每條用 `@covers-<n>.<m>` 標出走過的 AC、未定的地方
   就地標 `# [need clarification]`——讓需求方對著能 demo 的流程讀規格。不執行、不訪談、不改 `spec.md`。
-  由 `spec` 第 5 步委派，也可單獨對一份 `spec.md` 跑。
+  `spec` 之後由使用者手動 `/spec-by-example`，給需求方確認規格符不符合業務。
   觸發詞：「寫驗收旅程」「spec by example」「業務版的 feature」「給業務方看的 feature」
   「把 spec 寫成可以 demo 的流程」「acceptance 旅程」
   「業務語意的 feature」「產生驗收流程」「業務方看得懂的驗收情境」。
@@ -20,8 +20,8 @@ disable-model-invocation: true
 | **職責** | 把規格寫成幾條可 demo、只用業務語言的長流程，讓需求方對著它讀規格 |
 | **讀** | `specs/ongoing/<date>-<feature>/spec.md`、`docs/CONTEXT.md`（有的話） |
 | **寫** | `specs/ongoing/<date>-<feature>/acceptance/<旅程>.feature` |
-| **上游** | `spec` 第 5 步；也可單獨使用 |
-| **下游** | 無；`# [need clarification]` 的清單交回呼叫者 |
+| **上游** | 無——讀 `spec.md`，不管它是怎麼寫出來的；使用者手動 `/spec-by-example` |
+| **下游** | 無；`# [need clarification]` 的清單回報給使用者 |
 | **不做** | 不執行、不訪談、不寫 `spec.md`、不填答案、不寫 `spec.md` 沒有的結果 |
 
 **它是規格，不是測試。** 不執行、沒有 step definition、不進 `features/`。程式版本的
@@ -30,7 +30,7 @@ disable-model-invocation: true
 
 ## 使用時機
 
-- `spec` 寫完 `spec.md`，要給需求方一份能對著讀的流程
+- `spec` 寫完 `spec.md`，要給需求方一份能對著讀的流程，確認符不符合業務
 - `spec.md` 修補過，既有旅程要跟著改
 - 使用者要一份業務方讀得懂的 feature
 
@@ -63,7 +63,7 @@ Check if: `spec.md` 存在，`## User Stories` 底下有 FR 與 AC。不是的�
 | 2 | 照 `rules/journey-format.md` 寫旅程 | — |
 | 3 | 定不下來的，就地標記，列進回報 | 不問——不訪談 |
 | 4 | 跑 `check_spec.py`，第 17 項要過 | — |
-| 5 | 交回呼叫者 | — |
+| 5 | 回報給使用者 | — |
 
 ### 1. 讀 `spec.md`，挑旅程
 
@@ -93,8 +93,8 @@ MUST NOT: 寫出 `spec.md` 沒有的結果、規則或例子。旅程不執行�
 - 旅程裡緊貼那一行標 `# [need clarification] <問題>`；是 `spec.md` 已經列著的題，寫 `# [need clarification] Q-<n>：<問題>`
 - 回報裡列同一句，與它在哪個檔、哪條旅程
 
-IMPORTANT: 標記一定要進回報。`spec` 照回報在 `spec.md` 列成問題；只標在旅程裡，讀 `spec.md` 的人看不到它，
-洞就安靜地留在一份沒有人會再讀的檔案裡。
+IMPORTANT: 標記一定要進回報。`spec` 只讀 `intent.md`，看不到旅程；標記要成為 `spec.md` 的問題，得由使用者把它帶回
+`intent.md` 再跑 `/spec`。只標在旅程裡、不進回報，洞就安靜地留在一份沒有人會再讀的檔案裡。
 
 MUST NOT: 寫 `spec.md`。它只有 `spec` 一個寫入者。不要自己答、不要問需求方——本 skill 跟 SPEC 一樣不訪談。
 
@@ -108,16 +108,16 @@ python3 <ai-bdd>/skills/formulation/scripts/check_spec.py <專案根>
 
 第 17 項要過：每個 `@covers-` 都指得到 AC，每個 `Example:` 都有 `@covers-`。
 
-### 5. 交回
+### 5. 回報，然後停
 
-產出：給呼叫者的回報：寫了哪些旅程、`check_spec.py` 的輸出、每一處 `# [need clarification]`
+產出：給使用者的回報：寫了哪些旅程、`check_spec.py` 的輸出、每一處 `# [need clarification]`
 
-由 `spec` 呼叫時交回 `spec`，它把新的標記在 `spec.md` 列成問題。單獨使用時把同一份回報給使用者，並說
-標記要成為規格的問題，得再跑一次 `/spec`。
+回報後停下，不呼叫 `spec`。告訴使用者：新的標記要成為規格的問題，得把它帶回 `intent.md`（例如再跑 `/interview-me`）
+再跑 `/spec`；需求方讀旅程時說「不對」的地方也走同一條路。
 
 ### 再跑：修補，不重寫
 
-`spec` 修補了 `spec.md` 之後再跑：動到的旅程改、`@covers-` 跟著改；答掉的
+`spec.md` 修補過之後再跑：動到的旅程改、`@covers-` 跟著改；答掉的
 `# [need clarification]` 刪掉；新的 AC 視需要加一條旅程或併進既有的。沒動到的旅程不碰——
 需求方已經讀過它們，重寫等於要他再讀一次。
 
@@ -142,4 +142,4 @@ python3 <ai-bdd>/skills/formulation/scripts/check_spec.py <專案根>
 ## 完成後
 
 告訴使用者：寫了幾個檔、幾條旅程、各自 cover 哪些 AC、有沒有 `# [need clarification]`
-（有的話列出來）、交回給誰。
+（有的話列出來），以及它們要回 `intent.md` 再跑 `/spec`。

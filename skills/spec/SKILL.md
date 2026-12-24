@@ -17,10 +17,10 @@ disable-model-invocation: true
 | --- | --- |
 | **職責** | 把 `intent.md` 照現況寫成規格：要做成什麼、不做什麼；寫不出來的列成問題 |
 | **讀** | `specs/ongoing/<date>-<feature>/intent.md`；再跑時既有的 `spec.md`；`docs/CONTEXT.md`（有的話） |
-| **寫** | 同目錄的 `specs/ongoing/<date>-<feature>/spec.md`（唯一的寫入者）；`specs/ongoing/<date>-<feature>/acceptance/*.feature` 由 DELEGATE 的 `spec-by-example` 寫 |
+| **寫** | 同目錄的 `specs/ongoing/<date>-<feature>/spec.md`（唯一的寫入者） |
 | **上游** | 無——讀 `intent.md`，不管它是怎麼寫出來的 |
 | **下游** | 無——寫好的 `spec.md` 誰要用誰讀 |
-| **不做** | 不訪談、不問使用者任何需求問題、不填 `intent.md` 沒有的答案、不寫 `intent.md`、不寫 `.feature`（`acceptance/` 以外）、不寫 `docs/`、不寫技術決定與 seam、不切票 |
+| **不做** | 不訪談、不問使用者任何需求問題、不填 `intent.md` 沒有的答案、不寫 `intent.md`、不寫任何 `.feature`（驗收旅程是 `spec-by-example` 的事）、不寫 `docs/`、不寫技術決定與 seam、不切票 |
 
 **照現況寫，不問。** `intent.md` 撐得住的寫成規格，撐不住的在受影響 story 的 `#### Question`（或 `## Open Questions`）
 列一題 `- Q-<n>：…`，照實寫什麼定不下來。不當場問使用者：問題已經在訪談那一步問過了，這裡再問一輪，答案就散在
@@ -42,11 +42,12 @@ FR／AC 都要說得出是 `intent.md` 哪一行，說不出來就不寫、列�
 | --- | --- |
 | 還沒有 `intent.md`，需求還說不清楚 | `interview-me` |
 | 想先把需求攤成圖、找缺的流程與例子 | `feature-mapping`、`example-mapping` |
+| 規格寫好了，要給需求方一份能對著讀的流程，確認符不符合業務 | `spec-by-example` |
 | 要把 FR 與 AC 寫成可執行的 `.feature` | `plan` |
 | 要決定 seam、模組、契約、測試層級、聚合、schema | `plan`（寫在 `plan.md`） |
 | 要排風險、並行、切票 | `plan` |
 
-產出是 `spec.md` 與 `acceptance/`，**不是** `intent.md`（只讀）、`plan.md`、`docs/` 底下任何檔案、程式碼。
+產出是 `spec.md`，**不是** `intent.md`（只讀）、`acceptance/`、`plan.md`、`docs/` 底下任何檔案、程式碼。
 
 ## 參考檔案
 
@@ -54,7 +55,6 @@ FR／AC 都要說得出是 `intent.md` 哪一行，說不出來就不寫、列�
 - `examples/minimal-spec.md` — 一份寫好的 `spec.md`
 - `references/wake-up.md` — 把 `specs/sleeping/` 的 feature 搬回來。只在喚醒時讀
 - `../story-splitting/SKILL.md` — 第 2 步要重切 story 時 DELEGATE
-- `../spec-by-example/SKILL.md` — 第 5 步 DELEGATE，寫驗收旅程
 - `../formulation/scripts/check_spec.py` — 交件前自檢（第 3 步）。**在隔壁 skill**：本 skill 只跑它，不改它
 
 ---
@@ -77,7 +77,7 @@ NEVER: 沒有 `intent.md` 時開始，或拿對話裡的描述代替它。規格
 | `WRITE` | 寫進 `spec.md`（本 skill 不寫別的檔） |
 | `CHECK` | 對照一條規則判是或否；不成立就照那一行寫的去處 |
 | `RUN` | 跑腳本，輸出留到回報 |
-| `DELEGATE` | 讀另一個 skill 的 `SKILL.md`，照它做完再回來；只用在第 2、5 步 |
+| `DELEGATE` | 讀另一個 skill 的 `SKILL.md`，照它做完再回來；只用在第 2 步 |
 | `STOP` | 回報後結束這一輪，不往下做 |
 
 每一步第一行是**產出**，最後一行是**做完的樣子**與下一步；做完的樣子不成立，就不往下走。
@@ -166,25 +166,15 @@ MUST NOT: 寫 `docs/CONTEXT.md` 或 `docs/` 底下任何檔案。詞彙等這個
 
 **做完的樣子**：`### 詞彙` 寫了（沒有內容的寫為什麼空）；有爭議的詞列成了問題。→ 第 5 步
 
-### 5. 寫驗收旅程
-
-產出：`acceptance/*.feature`（經 `spec-by-example`）；它定不下來的地方列成問題
-
-1. DELEGATE `../spec-by-example/SKILL.md`：把 `spec.md` 寫成 `acceptance/*.feature` 的驗收旅程、跑
-   `check_spec.py`。定不下來的地方它標 `# [need clarification]` 並列進回報。
-2. 回報裡每一處新的標記，在 `spec.md` 受影響 story 的 `#### Question`（不屬於任何 story 就 `## Open Questions`）列一題問題。
-
-**做完的樣子**：旅程寫了；每個 `# [need clarification]` 都對得到 `spec.md` 的一題問題。→ 第 6 步
-
-### 6. 交回，然後停
+### 5. 交回，然後停
 
 產出：給使用者的回報
 
 1. RUN `check_spec.py`：除了第 3 步說的覆蓋比對「漏了」，其餘全過。
 2. STOP 照〈完成後〉回報，然後結束這一輪。
 
-MUST NOT: 呼叫 `plan`、`formulation`，或接著做下一步。下一步由使用者決定：答掉問題、改 `intent.md` 再跑本 skill，
-或帶著問題叫 `/plan`。
+MUST NOT: 呼叫 `spec-by-example`、`plan`、`formulation`，或接著做下一步。下一步由使用者決定：答掉問題、改 `intent.md`
+再跑本 skill、叫 `/spec-by-example` 寫驗收旅程給需求方確認，或帶著問題叫 `/plan`。
 
 MUST NOT: 寫任何技術決定——Tech Stack、seam、模組、契約、測試層級。那些在 `plan.md`；`spec.md` 要讓需求方整份讀得懂。
 
@@ -205,8 +195,7 @@ MUST NOT: 寫任何技術決定——Tech Stack、seam、模組、契約、測�
 
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
-| `specs/ongoing/<date>-<feature>/spec.md`（含 `## Scope`、`## Domain Concepts`） | 1–5 | `references/spec-format.md`；寫好的樣子 `examples/minimal-spec.md` |
-| `specs/ongoing/<date>-<feature>/acceptance/*.feature` | 5，由 DELEGATE 的 `spec-by-example` 寫 | `../spec-by-example/SKILL.md` |
+| `specs/ongoing/<date>-<feature>/spec.md`（含 `## Scope`、`## Domain Concepts`） | 1–4 | `references/spec-format.md`；寫好的樣子 `examples/minimal-spec.md` |
 
 MUST: 只新增或修改上表的產物，**不修改專案既有的任何其他檔案**——`intent.md` 一個字都不動，`docs/` 底下也不碰。
 
@@ -216,13 +205,13 @@ MUST: 只新增或修改上表的產物，**不修改專案既有的任何其他
 
 - [ ] 每條 FR／AC 都說得出是 `intent.md` 哪一行；檔上沒有 `←`，`Q-<n>` 只出現在還沒答的題（`check_spec.py` 第 19 項）
 - [ ] 每條 AC 的值都來自 `intent.md` 的例子；只有結論沒有例子的 FR 列成了問題，沒有編一個
-- [ ] 每一題問題都寫了影響與該問誰；`# [need clarification]` 都對得到一題
+- [ ] 每一題問題都寫了影響與該問誰
 - [ ] 沒有對使用者提任何需求問題；`intent.md` 沒有被改過
 - [ ] 跑了 `check_spec.py`，輸出貼在回報裡；沒過的只有覆蓋比對裡這一輪新改、`.feature` 還沒跟上的 AC
 - [ ] `spec.md` 裡沒有任何技術決定（Tech Stack、seam、模組、契約、測試層級）
 - [ ] 再跑時 FR／AC 編號沒有重排；有 `plan.md` 時改動的每一條都記了修訂
 - [ ] 詞彙寫在 `## Domain Concepts`；`docs/` 底下沒有任何檔案被碰
-- [ ] 沒有呼叫 `plan` 或 `formulation`，也沒有寫 `acceptance/` 以外的 `.feature`
+- [ ] 沒有呼叫 `spec-by-example`、`plan` 或 `formulation`，也沒有寫任何 `.feature`
 
 ## 完成後
 
@@ -232,4 +221,5 @@ MUST: 只新增或修改上表的產物，**不修改專案既有的任何其他
 2. 還有幾題問題，各自擋住什麼（列題目，不列答案）
 3. `check_spec.py` 跑出什麼——過了就說「全過」，抓到就說抓到哪幾條、怎麼處理
 4. `## Domain Concepts` 新增或改了哪些詞彙；`## Edge Cases` 有幾條找不到 AC
-5. 下一步的選項：補 `intent.md` 再跑 `/spec`，或帶著問題叫 `/plan`（問題會進 `plan.md` 的 `## 缺口`）
+5. 下一步的選項：補 `intent.md` 再跑 `/spec`；叫 `/spec-by-example` 寫驗收旅程給需求方確認；或帶著問題叫 `/plan`
+   （問題會進 `plan.md` 的 `## 缺口`）

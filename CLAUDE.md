@@ -51,7 +51,8 @@ artifacts; that is intended, not breakage.
 - `references/` — addyosmani checklists the imported skills link to as `../../references/*.md`
 - `skills/` — every skill, one `SKILL.md` per directory, flat (`validate` does not recurse)
   - DISCOVERY: `interview-me` (addyosmani, verbatim)
-  - SPEC: `spec`, delegating `story-splitting` and `spec-by-example`
+  - SPEC: `spec`, delegating `story-splitting`; then `spec-by-example`, run by the user, writes
+    acceptance journeys for the originator to confirm (it never writes `spec.md`)
   - Standalone, any step: `feature-mapping`, `example-mapping` (draw a requirement as a Mermaid
     map; write no files)
   - PLAN: `plan`, delegating `data-models`, `api-and-interface-design`, `formulation`

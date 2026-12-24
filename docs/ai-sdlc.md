@@ -64,7 +64,7 @@ Spec Kit、Kiro 或 Tessl 的定義：
 
 | SDD 階段 | 本專案的 skill | 產物 |
 | --- | --- | --- |
-| 1. 需求定義 | `interview-me` → `spec`（`spec-by-example` 輔助；`feature-mapping`、`example-mapping` 隨時可畫圖） | `intent.md`、`spec.md` |
+| 1. 需求定義 | `interview-me` → `spec` → `spec-by-example`（需求方確認；`feature-mapping`、`example-mapping` 隨時可畫圖） | `intent.md`、`spec.md` |
 | 2. 結構設計 | `plan`：seam、Domain Model（委派 `data-models`）、技術決定 | `plan.md` |
 | 3. 接口契約 | `plan`：Database Schema（委派 `data-models`）、API 契約（委派 `api-and-interface-design`） | `contracts/database.dbml`、`contracts/api.yaml` |
 | 4. 任務拆解 | `plan`：依賴圖、垂直切片、排序 | `tasks.md` |
@@ -129,6 +129,9 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
 - 技術題（seam、模組邊界、契約、既有資產、測試慣例）不再由訪談順便問，改由 `plan` 在 seam ASK 一次問完
 - `feature-mapping`、`example-mapping` 從 SPEC 的第 5 步拿出來，變成隨時可用的獨立工具：輸入任何一段需求文字，
   在對話裡印 Mermaid 圖與缺口，不寫檔、不開問題
+- `spec-by-example` 不再由 `spec` 第 5 步委派，改成 `spec` 之後由使用者手動跑的確認步驟（2026-12-25）：它的讀者是需求方、
+  時間點在規格寫完之後，下游也沒有誰非要 `acceptance/` 不可（`formulation` 只借用語）。代價是旅程找到的洞不再
+  自動進 `spec.md`，要使用者帶回 `intent.md` 再跑 `/spec`——跟需求方任何其他反饋走同一條路
 - `archive` 除了搬進 `specs/sleeping/`，另把交付的 `spec.md` 寫成 `docs/specs/<feature>/spec.md`。需求方：「sleeping 屬於
   已經完成的任務 -> docs/specs 描述目前現況」
 
@@ -197,7 +200,7 @@ operation 與表名，場景很容易寫成「Then 回應 201」，所以有兩�
 `formulation` 換說法，換不了才交回 `spec`——試跑時這類場景是一路寫到 PLAN 都沒人擋。
 
 **沒有任何 skill 呼叫下一步。** 每個 skill 都設了 `disable-model-invocation`，每一步由使用者打
-`/<skill>`；一個 skill 只在自己那一步裡 DELEGATE 幫手（`spec` 叫 `spec-by-example`、`plan` 叫 `formulation`）。試跑時 `spec` 照它當時的指示自己接著跑了 `formulation`，繞過了這個決定。
+`/<skill>`；一個 skill 只在自己那一步裡 DELEGATE 幫手（`spec` 叫 `story-splitting`、`plan` 叫 `formulation`）。試跑時 `spec` 照它當時的指示自己接著跑了 `formulation`，繞過了這個決定。
 
 兩張圖方向相反（2026-12-23 起是獨立工具，不在 SPEC 裡）：`feature-mapping` 看整個 feature 的**寬度**——流程有沒有斷、
 每一步的替代流程與規則的反例寫了沒；`example-mapping` 看一則 story 的**深度**——每條規則有沒有

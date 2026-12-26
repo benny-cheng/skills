@@ -291,6 +291,21 @@ session 做得完。實作者讀 `plan.md` 的技術決定、三份設計與自�
 - **G/W/T 與 `.feature` 字面重複是已知弱點。** `spec.md` 的是談定的，`.feature` 的是可執行的（還要套封閉步驟文法與
   `Rule:`）。沒有東西檢查兩者一致；格式檔最後列了所有沒有腳本檢查的規則。
 
+### SKILL.md 為什麼短
+
+SKILL.md 每次叫用都整份進 context，`references/` 與 `examples/` 只在需要時讀。所以 SKILL.md 裡**每條規則只講一次**，
+放在執行它的那一步，只留一句「為什麼」；實測數字與出處歷史放在這裡或 `RESOURCES.md`。同一條規則講四次，改的時候
+只改到三處，剩下那處就成了第二套說法（2026-12-26 照這條瘦了 `formulation` 與 `plan`）。
+
+從 `formulation` 搬出來的實測：
+
+- **每條規則看三種結果。** 一批 55 條規則只有 5 條同時有成功與失敗的例子；一個 `@command` 的 feature 四條規則全部沒有
+  失敗場景——不是那些 story 不會失敗，是沒有人問過它怎麼失敗。
+- **型別 tag 必填。** 第一次真實產出，兩則還有問題的 `.feature` 沒有任何標記，跟沒有問題的長得一模一樣。
+- **不用 `規則:`。** 實測 `gherkin/go/v42`：zh-TW 方言的 `規則:` 產生 0 個 Rule 節點，整行被吞進 `Feature.Description`，
+  照樣 exit 0（`zh-CN`、`ja` 有這個字）。
+- 封閉文法的樣板數實測（208／172 vs 10／3）在 `skills/formulation/examples/anti-patterns.md`。
+
 ---
 
 ## AI 特有的四條

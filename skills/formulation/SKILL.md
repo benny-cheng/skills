@@ -24,15 +24,12 @@ disable-model-invocation: true
 | **下游** | 回 `plan`，它接著檢查場景裡有沒有滲進表名與 operation、定技術決定；覆蓋缺口由 `plan` 記進 `## 缺口` 交回 `spec` |
 | **不做** | 不訪談、不發明例子、不寫 `spec.md`、不寫 step definition、不讀 `plan.md` |
 
-**不發明例子。** `Rule:`、`Example:` 與 `@rule-`／`@example-` tag 只從 `spec.md` 來；覺得少了
-一個邊界，那是 DISCOVERY 的發現，回 `spec`，不在這裡順手補。覆蓋表要產，但它是回報給人的，
-不是落地的檔案——缺口同時要就地註解進 `.feature`。
+**不發明例子**（規則在步驟 2）。覆蓋表回報給人、不落地；缺口同時就地註解進 `.feature`。
 
 ## 使用時機
 
 - `spec.md` 寫好了，要把 FR 與 AC 變成 `.feature`
-- 要跟 PM 或需求方對答案——攤開規則與例子請他點頭。`.feature` 就是對答案用的那一份，不另做第二
-  份給人讀的版本——那是 Cucumber 的前提。PM 讀不動就修 `references/step-grammar.md`
+- 要跟 PM 或需求方對答案：`.feature` 就是對答案用的那一份，不另做給人讀的版本（Cucumber 的前提）；讀不動就修 `references/step-grammar.md`
 - `plan` 設計完資料模型與 API 契約，要把規格寫成場景（`plan` DELEGATE 進來）
 
 ## Skill Boundaries
@@ -45,8 +42,6 @@ disable-model-invocation: true
 | 要定詞彙或切 story | `spec`（詞彙寫在 `spec.md` 的 `## Domain Concepts`；切 story 用 `story-splitting`） |
 | 要決定實作順序、切票 | `plan` |
 | 要稽核既有 `.feature` 寫得好不好、步驟對不對得到 DSL | `gherkin-and-dsl`（單獨叫用只回報）；`.feature` 與 `spec.md` 的覆蓋仍跑本 skill 的 `scripts/check_spec.py` |
-
-產出是 `.feature`，**不是** `spec.md`、`plan.md`、`openapi.yaml`、migration 或任何可執行的檔案。
 
 ## 參考檔案
 
@@ -81,14 +76,12 @@ disable-model-invocation: true
 
 ## 前置確認（Ask user）
 
-不必問。`.feature` 的位置偵測得到（見「產物隔離」），要跑哪些 story 有預設值。
+不必問：`.feature` 的位置偵測得到（〈產物隔離〉），要跑哪些 story 有預設值（步驟 1）。
 
-MUST NOT: 在這裡問問題。**不訪談**——憑空長出來的內容是缺陷。`spec.md` 的
-`## Open Questions` 還有條目時，那些對應的規則就寫不出來，不要順手決定掉。
+MUST NOT: 在這裡問問題——**不訪談**，憑空長出來的內容是缺陷。
 
-NEVER: `spec.md` 不存在時憑需求描述直接寫 `.feature`，或替還有 `- Q-<n>` 的 story 寫成 `@ready`。那會
-產出一份沒有人同意過的規格，而它看起來跟真的一模一樣。唯一的例外是下面的 `@draft`：
-那則 story 還有未答的題，而且使用者明說要先寫。沒有 `spec.md` 就先跑 `spec`。
+NEVER: `spec.md` 不存在時憑需求描述直接寫 `.feature`——那會產出一份沒有人同意過、看起來卻跟真的一模一樣的規格。
+沒有 `spec.md` 就停，請使用者先跑 `/spec`。
 
 ---
 
@@ -114,22 +107,15 @@ NEVER: `spec.md` 不存在時憑需求描述直接寫 `.feature`，或替還有 
 | 既有的 `.feature` 與 `features/dsl.md` | 已經定下的步驟樣板與它們的實作語意，能套就不要另造 |
 | `specs/ongoing/<date>-<feature>/acceptance/*.feature` | **用語的參考**——挑步驟句型、寫 `Feature:` 敘述、取參數名時，優先用業務方在驗收旅程裡讀過的詞，讓兩層講同一套話 |
 
-MUST NOT: 從驗收旅程新增 `spec.md` 沒有的例子、場景或 `Then`。旅程刻意少、句子不受
-封閉文法約束——當成來源的話，漏掉的 AC 與自由發揮的句子會流進可執行的那一層。
-`Rule:`、`Example:` 與 `@rule-`／`@example-` tag 只從 `spec.md` 來。旅程的用語跟
-`spec.md` 打架（同一件事兩個名字）時以 `spec.md` 的 `## Domain Concepts` 為準、再來是 `docs/CONTEXT.md`，
-回報給使用者，不改旅程。
+MUST NOT: 從驗收旅程新增 `spec.md` 沒有的例子、場景或 `Then`——旅程刻意少、句子不受封閉文法約束，當成來源的話，
+漏掉的 AC 與自由發揮的句子會流進可執行的那一層。用語打架時以 `spec.md` 的 `## Domain Concepts` 為準、再來是
+`docs/CONTEXT.md`，回報給使用者，不改旅程。
 
-寫新樣板之前先 grep 一次既有的 `.feature`——第三項最容易被跳過、代價最貴：封閉文法的價值全在重用，另造一個形狀等於白做。
+寫新樣板之前先 grep 一次既有的 `.feature`——最容易被跳過、代價最貴：封閉文法的價值全在重用。
 
-IMPORTANT: `spec.md` 由 `spec` 維護，本 skill **不得寫入**。要補一條
-規則、改一個例子，都回 `spec`；`intent.md` 裡沒有的，它會列成一題問題。本 skill 通常是
-`plan` 在三份設計之後 DELEGATE 的；它只交 `spec.md` 與 seam，不交設計——場景不寫表名、endpoint、欄位（見 `plan`〈設計〉）。
-
-MUST: 只做 `#### Question` 底下沒有任何 `- Q-<n>` 的 story；還有的整則跳過（例外只有下一段的 `@draft`），
-並在回報裡列出卡住它的題號——還沒定案的東西寫成場景，等於**把不確定性從顯眼的問題檔搬進一份看起來已完成的規格**，之後沒有人會回頭質疑它。
-
-使用者明說「還有問題的也先寫」時就寫，標成 `@draft`——見下方「狀態 tag」。一條 FR 都還沒有的 story 不寫。
+MUST: 只做 `#### Question` 底下沒有任何 `- Q-<n>` 的 story；還有的整則跳過，回報裡列出卡住它的題號——還沒定案的東西
+寫成場景，等於**把不確定性從顯眼的問題檔搬進一份看起來已完成的規格**。唯一的例外：使用者明說「還有問題的也先寫」，
+寫成 `@draft`（〈狀態 tag〉）。一條 FR 都還沒有的 story 不寫。
 
 ### 2. 規則對應 Rule，例子對應 Example
 
@@ -147,17 +133,13 @@ spec.md 的 `## User Stories` 段      .feature
 `spec.md` 的 story 底下先列 `#### AC`、再列 `#### FR`；每條 AC 行尾的「（驗 FR-n）」說它屬於哪條規則，照它把 AC
 收進那條 FR 的 `Rule:`，不看 AC 在檔裡的位置。
 
-| `spec.md`（PRD 詞彙） | `.feature`（Gherkin 詞彙） |
-| --- | --- |
-| `FR-<n>` | `@rule-<n>` |
-| `AC-<n>.<m>` | `@example-<n>.<m>` |
-
+- `FR-<n>` → `@rule-<n>`、`AC-<n>.<m>` → `@example-<n>.<m>`：`Rule:` 區塊帶規則的文字，編號在 tag 裡。兩個 tag 都要——
+  `@example-` 讓你機械稽核哪個例子還沒有場景，`@rule-` 讓你一次跑完一條規則的所有場景（含 Outline 展開的每一列）
 - tag 不跟著 `spec.md` 改名——`@example` 是 Gherkin 的字、FR／AC 是 PRD 的字，接縫寫明對應就夠了
 - 用 `Example:` 不用 `Scenario:`——同一個東西在鏈上換名字，讀的人就得自己對應
 
-MUST: 每個 Example 至少對應一個場景，且**不新增 `spec.md` 裡沒有的例子**。
-
-覺得少了一個邊界時，那是 DISCOVERY 的發現：回去補一題，讓它經過同樣的討論——在這裡順手加一個場景，等於一個人決定了驗收條件。
+MUST: 每個 Example 至少對應一個場景，且**不新增 `spec.md` 裡沒有的例子**——`Rule:`、`Example:` 與 `@rule-`／`@example-`
+tag 只從 `spec.md` 來。覺得少了一個邊界，那是 DISCOVERY 的發現，回報要回 `spec`；在這裡順手加一個場景，等於一個人決定了驗收條件。
 
 **唯一的例外是中性的填充值。** 最常見的是識別碼：`spec.md` 寫「物件導向基礎」，`.feature` 需要
 一個 ID 才能穩定指涉。編一個不算發明驗收條件——**ID 是定址，不是行為**。同一類還有：可執行場景
@@ -172,15 +154,6 @@ SHOULD: 補的 ID 寫成看不出順序的不透明代號（`a3f1c2…`），不
 MUST NOT: 在場景或 `features/dsl.md` 寫出 ID 的型別（`UUID`、整數、`int64`）。ID 實際長什麼樣是 `plan` 在 API 契約裡定的，
 本 skill 看不到契約；寫了型別，就是場景綁死一個還沒定、或已經定成別的樣子的設計——`plan` 〈設計〉第 7 步會把它當成設計滲入退回來。
 參數欄只寫「指出是哪一筆 <實體> 的代號」。
-
-**編號用 tag 帶下去。** `Rule:` 區塊帶規則的文字，編號在 tag 裡：
-
-```gherkin
-@rule-2 @example-2.2
-Example: 進度回退時操作失敗
-```
-
-兩個 tag 都要——`@example-2.1` 讓你機械稽核哪個例子還沒有場景，`@rule-2` 讓你一次跑完一條規則的所有場景（含 Outline 展開的每一列）。
 
 MUST NOT: 事後重排 `spec.md` 的 FR 與 AC 編號。**編號在 `spec` 誕生**，本 skill 原封不動搬進 tag——下游回指的是 `@example-2.2`
 這個 tag，重排等於讓那些引用**靜默**指向別的東西：不會報錯，只會對錯。
@@ -216,8 +189,8 @@ MUST: 在 `.feature` 裡留一行註解說明它是**合理地空**還是**沒�
 MUST: 每條規則的三種結果，在覆蓋表裡各標**有／無／不適用**，
 `不適用` 要寫理由。
 
-不是每條規則三種都要有（查詢常沒有失敗，例如 `workout-history` 的分頁規則；常數規則沒有邊界），但**「沒有」與「沒想到」在 `.feature` 裡長得一樣**——
-這一條把它們分開。實測：一批 55 條規則只有 5 條同時有成功與失敗的例子，一個 `@command` 的 feature 四條規則全部沒有失敗場景——不是那些 story 不會失敗，是沒有人問過它怎麼失敗。
+不是每條規則三種都要有（查詢常沒有失敗，常數規則沒有邊界），但**「沒有」與「沒想到」在 `.feature` 裡長得一樣**——
+這一條把它們分開。
 
 #### 場景名字要能定位
 
@@ -245,8 +218,8 @@ MUST: 每條規則的三種結果，在覆蓋表裡各標**有／無／不適用
 
 產出：每個步驟都套進下表四種形狀之一（套不進的留一行為什麼），而且在 `features/dsl.md` 恰好對到一列（新句型先加列）
 
-`.feature` 寫給**下一個要實作 step definition 的人或模型**讀，目標是**規律**，不是看得懂——實測散文式（封閉文法之前 `spec` 的產出）76 個場景長出 208 個樣板、
-172 個只用一次（step def 比場景還多，遲早分岔）；封閉文法（`examples/1-video-progress.md`）7 個場景 10 個樣板、3 個只用一次，再加二十個場景樣板表也幾乎不變長（`check_spec.py` 量的）。
+`.feature` 寫給**下一個要實作 step definition 的人或模型**讀，目標是**規律**，不是看得懂：散文式的步驟幾乎每句都是新樣板，
+step definition 比場景還多、遲早分岔；封閉文法讓場景加倍時樣板數幾乎不變。
 
 每個步驟套下列四種形狀之一：
 
@@ -362,22 +335,17 @@ IMPORTANT: 一個 Outline 涵蓋 Example 3.1 到 3.3 時，**三個 tag 都要�
 
 產出：`check_spec.py` 的輸出、覆蓋表（回報，不落地）、`.feature` 裡的缺口註解、`gherkin-and-dsl` 的檢查結果
 
-**這一步跑在最後**——它比對 `spec.md` `## User Stories` 段（FR／AC 的定版與 story 涵蓋哪些 FR）與寫好的 `.feature`，兩者都要存在才對得起來——合起來才拼得出「這個 `.feature` 該有哪些 `@example` tag」。
+**這一步跑在最後**——它比對 `spec.md` 的 `## User Stories` 與寫好的 `.feature`，兩者都要存在才對得起來。
 
 ```bash
 python3 <skill>/scripts/check_spec.py <專案根>
 ```
 
-**不能因為 `spec` 跑過同一支腳本而省略**——沒有 `.feature` 時它只跑九項，需要 `.feature` 的五項（雙向覆蓋、狀態 tag、方言陷阱、
-缺口註解、樣板重用率）明講跳過；十三項全開只在這裡。
-
-十三項的完整清單與各自的理由在 `scripts/check_spec.py` 開頭的說明（編號不重排，取消的項目留著標「取消」）：前五項需要
-`.feature`（上面那五項），其餘八項只讀 `spec.md` 與 `acceptance/`——FR 有沒有掛 AC、標題形式、AC 編號對帳、無主的 FR、
-驗收旅程的 `@covers-`、`## Domain Concepts` 在不在、`spec.md` 不出現 `Q-<n>` 與 `←`。只讀不寫，
-退出碼可直接進 CI。
+**不能因為 `spec` 跑過同一支腳本而省略**——沒有 `.feature` 時，需要 `.feature` 的那幾項（雙向覆蓋、狀態 tag、方言陷阱、
+缺口註解、樣板重用率）明講跳過，全開只在這裡。每一項的清單與理由在腳本開頭的說明。
 
 - **發明比漏做更該優先看**——漏一條會被覆蓋數字抓到；憑空多一條看起來很完整，沒有人有理由懷疑它
-- 樣板重用率沒有及格線，參考點是步驟 3 的兩組實測（`examples/anti-patterns.md`）；只用一次的樣板數逼近場景數，代表文法沒有真的套上
+- 樣板重用率沒有及格線，參考點在 `examples/anti-patterns.md`；只用一次的樣板數逼近場景數，代表文法沒有真的套上
 - MUST: 產出覆蓋表，缺的列出來、寫出為什麼，不要只說「完成」
 - MUST: 缺口也**在 `.feature` 裡就地留一行註解**——回報會隨對話消失；半年後看到沒解釋的洞，只能當漏做補上（把還在討論的東西變成驗收條件）或花半小時考古
 
@@ -396,9 +364,6 @@ python3 <skill>/scripts/check_spec.py <專案根>
 | `features/dsl.md`——整個專案一份 | 3、5 | `../gherkin-and-dsl/references/dsl-format.md` |
 
 覆蓋表只回報、不落地（格式 `references/coverage-report.md`）。`spec.md` 只讀不寫；`plan.md` 不讀也不寫。
-
-規則與例子的**定版編號在 `spec` 誕生**：`FR-<n>`、`AC-<n>.<m>`。`.feature` 的
-`@rule-<n>`／`@example-<n>.<m>` 回指它們——本 skill 只把它們原封不動地搬進 tag。
 
 **關鍵字用英文，名稱與步驟用中文。** 不加 `# language:` 那一行（英文是預設方言）。完整骨架見步驟 3 的範例。
 
@@ -427,7 +392,7 @@ MUST: 狀態 tag 旁邊再掛一個型別 tag：`@ready @command` 或 `@ready @q
 
 同時是命令又是查詢的 feature 是兩則 story → 回 `spec` 重切（手法見 `story-splitting`）。
 
-必填而不是「有問題才標」——**少標一個要看得出來**，負向旗標分不出「不需要標」與「忘了標」；第一次真實產出就是兩則還有問題的 `.feature` 沒有任何標記，跟沒有問題的長得一模一樣。
+必填而不是「有問題才標」——**少標一個要看得出來**，負向旗標分不出「不需要標」與「忘了標」。
 
 `@draft` 的說明段要具體到讀者能自己判斷「這份能不能信」：卡在哪幾題、
 答案補進 `intent.md` 後要再跑 `spec`。只寫「未定」等於把問題換個地方藏。
@@ -436,8 +401,8 @@ MUST: 狀態 tag 旁邊再掛一個型別 tag：`@ready @command` 或 `@ready @q
 
 MUST NOT: 寫 `規則:` 當關鍵字。
 
-zh-TW 方言**沒有**「規則」這個字（`zh-CN`、`ja` 有）。實測 `gherkin/go/v42`：`規則:` 產生 **0 個 Rule 節點**，整行被吞進
-`Feature.Description`，**不報錯**、照樣 exit 0，規則與場景的從屬關係安靜消失——而那正是這份規格最主要的結構。這也是關鍵字一律用英文的理由：不必逐個記哪些字有翻譯。
+zh-TW 方言**沒有**「規則」這個字：`規則:` 整行被吞進 `Feature` 的敘述，**不報錯**，規則與場景的從屬關係安靜消失。
+這也是關鍵字一律用英文的理由：不必逐個記哪些字有翻譯。
 
 ---
 

@@ -113,13 +113,14 @@ work starts.
 8. Artifacts, `intent.md` included, go to the consuming repo's `specs/ongoing/<date>-<feature>/`,
    one directory that can be deleted whole; `archive` `git mv`s it to `specs/sleeping/` (finished
    work and its history) and never moves it back. A change to a delivered feature opens a new
-   `specs/ongoing/<date>-<feature>/`; its `spec.md` starts as a copy of `docs/specs/<feature>/spec.md`
-   and records `**基於**`, which `archive` checks before it overwrites the current state. Executable
+   `specs/ongoing/<date>-<feature>/`; its `spec.md` is a delta — `**基於**：V<n>`, `## Current Behavior`,
+   and only the changed FR/AC, each marked （新增）（修改）（刪除）. `archive` checks the version, folds the
+   delta into `docs/specs/<feature>/spec.md` and bumps its `**版本**`. Executable
    `.feature` files and `features/dsl.md` stay in `features/`.
 9. Only `archive` writes the consuming project's `docs/`, and never `docs/CONTEXT.md`: it may create `docs/DOMAIN-MODEL.md`,
    `docs/DATABASE-SCHEMA.md`, `docs/TECH.md` or change only their `<!-- ai-bdd:begin … -->` blocks,
-   and writes `docs/specs/<feature>/spec.md` whole — the delivered `spec.md`, the feature's current
-   state.
+   and writes `docs/specs/<feature>/spec.md` — whole on first delivery (V1), then by folding each
+   delta in — the feature's current state.
 
 These boundaries matter more for an agent than for a person: a human who finds a hole while
 writing a spec stops and asks; an agent supplies a plausible answer and continues.

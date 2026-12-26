@@ -107,7 +107,7 @@ Cucumber），內迴圈是 domain 與 use case 的單元測試。兩圈都先看
 - `spec.md`：只讀這張票的 FR 與 AC，看規則的原話
 - `Blocked by` 各票節 `#### 缺口` 裡點名這張票的列（「留給 03」）——前一個 session 的猜測，用這張票的第一個紅驗證，不直接信
 - 改既有 feature 的票（`spec.md` 有 `**基於**`）：另讀**接合點或模組跟這張票重疊的所有舊票**的 `#### 缺口`——包括
-  `specs/sleeping/<基於>/tasks.md` 裡上一次交付的票（只讀）；被推翻的暫定行為常記在不在 `Blocked by` 裡的票上
+  `specs/sleeping/<基於括號裡的交付目錄>/tasks.md` 裡上一次交付的票（只讀）；被推翻的暫定行為常記在不在 `Blocked by` 裡的票上
 
 規則：
 

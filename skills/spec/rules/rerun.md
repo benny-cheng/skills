@@ -15,23 +15,28 @@ Good：已有 FR-1、FR-3（FR-2 刪過），新增的是 FR-4。
 
 Bad：刪掉 FR-2 之後把 FR-3 改號成 FR-2。
 
-## R3 有 `plan.md` 或 `**基於**` 時，每個改動記修訂 —— `MUST`
+## R3 有 `plan.md` 時，每個改動記修訂 —— `MUST`
 
 動到 FR／AC 的每一條，在 `### 版本修訂歷史` 表尾記一列：改了什麼、**為什麼**、誰。`.feature`、票或程式碼已經照舊版寫了，
-`formulation` 與 `plan` 靠這幾列知道要改哪裡。兩者都沒有的不記。
+`formulation` 與 `plan` 靠這幾列知道要改哪裡。沒有 `plan.md` 的不記；delta 的變動標記本身不算修訂，標記之後再改才記。
 
 Bad：只記「FR-1 改了」——沒有為什麼，之後有人會改回去。
 
-## R4 變動：從現況複製，寫 `**基於**` —— `MUST`
+## R4 變動：寫 delta，不複製現況 —— `MUST`
 
-同目錄還沒有 `spec.md`、而 `docs/specs/<feature>/spec.md` 存在，這是一次變動：
+同目錄還沒有 `spec.md`、而 `docs/specs/<feature>/spec.md` 存在，這是一次變動。照 `../references/spec-format.md`〈Delta〉寫：
 
-1. 把它複製成 `spec.md`，拿掉第一行 archive 標頭
-2. 在 `**最後更新**` 下一行寫 `**基於**：<標頭記的 <date>-<feature>>`
-3. `### 版本修訂歷史` 表尾加一列 `| — | <今天> | 基於 <date>-<feature> 起頭 | <intent.md 的 Outcome> | — |`
-4. 之後照 R1 修補；這次的改動記在那一列下面（R3）
+1. `**基於**：V<n>（<交付目錄>）`——現況的 `**版本**`（沒寫算 V1）與它第一行 archive 標頭記的目錄
+2. `## Current Behavior`：從現況讀受影響的 story／FR，摘要並指向編號
+3. User Stories 只列受影響的 story、有變的條目，每一條帶（新增）（修改）（刪除）；修改附 `原本：`，刪除附 `理由：`
+4. Boundaries 只列差異；Success Metrics 寫「不能變的」
 
-`archive` 交付前拿 `**基於**` 比對現況，`formulation`、`plan` 只看「基於…起頭」之後的列——少了任何一樣，下游就分不出哪些是這次的。
+Good：`- **FR-1**（修改）: 當館員借出一本書時，系統 MUST …，順延最多 7 天`，下一行 `原本：…`。
+
+Bad：把整份現況抄進來再改——下游分不出哪幾條是這次的，`archive` 也無從判斷要併什麼；或漏了標記，`check_spec.py`
+第 20 項會報「沒有變動標記」。
+
+標記就是下游的交接：`formulation` 照它改 `.feature`、`plan` 照它切票、`archive` 照它併回現況。現況檔本身一個字都不改。
 
 ## R5 舊版 `spec.md` 改成新的節序 —— `SHOULD`
 

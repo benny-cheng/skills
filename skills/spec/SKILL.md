@@ -47,6 +47,7 @@ disable-model-invocation: true
 | --- | --- |
 | `references/spec-format.md` | `spec.md` 的骨架：8 節的順序、每節的範例與欄位。Phase 1 開始寫之前 |
 | `examples/minimal-spec.md` | 一份寫好的 `spec.md` |
+| `examples/delta-spec.md` | 一份寫好的 delta：改一個已交付的 feature（Phase 1 判定是變動時） |
 | `rules/traceability.md` | 每一條的來源、推論的界線、不編例子、沒有假設（Phase 2、4） |
 | `rules/story-slicing.md` | 優先級、獨立驗證、角色、型別、大小（Phase 3） |
 | `rules/boundary-sweep.md` | 五類邊界與 `**邊界情況**`（Phase 4） |
@@ -81,7 +82,8 @@ NEVER: 沒有 `intent.md` 時開始，或拿對話裡的描述代替它——寫
 
 1. READ `intent.md`、`references/spec-format.md`；`docs/CONTEXT.md` 有的話，照它的用詞寫。
 2. CHECK 同目錄已有 `spec.md` → 再跑：照 `rules/rerun.md` R1–R3 修補；它是舊版節序 → 先照 R5 改名併節。
-3. CHECK 同目錄沒有 `spec.md`、`docs/specs/<feature>/spec.md` 存在 → 變動：照 R4 複製、寫 `**基於**`、加「基於…起頭」列。
+3. CHECK 同目錄沒有 `spec.md`、`docs/specs/<feature>/spec.md` 存在 → 變動：照 R4 寫 delta（`**基於**：V<n>`、Current Behavior、
+   只列有變的條目並標新增／修改／刪除）；`examples/delta-spec.md` 是寫好的樣子。
 4. 兩者都不是 → 新做：照骨架寫 8 節。
 
 ### 2. 框架
@@ -153,7 +155,7 @@ MUST: 只新增或修改上表的產物，**不修改專案既有的任何其他
 - [ ] 沒有對使用者提任何需求問題；`intent.md` 沒有被改過；`docs/` 底下沒有任何檔案被碰
 - [ ] 跑了 `check_spec.py`，輸出貼在回報裡；沒過的只有覆蓋比對裡這一輪新改、`.feature` 還沒跟上的 AC
 - [ ] `spec.md` 裡沒有任何技術決定
-- [ ] 再跑時編號沒有重排；有 `plan.md` 或 `**基於**` 時改動的每一條都記了修訂；變動時從現況複製並寫了 `**基於**`（R2–R4）
+- [ ] 再跑時編號沒有重排；有 `plan.md` 時改動的每一條都記了修訂；變動時寫的是 delta，每一條都有變動標記（R2–R4）
 - [ ] 沒有呼叫 `spec-by-example`、`plan` 或 `formulation`，也沒有寫任何 `.feature`
 
 ## 完成後

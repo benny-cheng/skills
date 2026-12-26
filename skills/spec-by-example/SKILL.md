@@ -72,7 +72,8 @@ Check if: `spec.md` 存在，`## User Stories` 底下有 FR 與 AC。不是的�
 讀 `## Problem Statement`、`## User Stories` 每則的驗收情境、功能需求（FR）與邊界情況（角色取 story 的 `身為`）、
 `## Out of Scope`，以及 `docs/CONTEXT.md` 的詞彙——跟 aixbdd `spec-by-example` 讀的東西一樣。邊界情況寫「還沒定」的那幾行，
 旅程走到時照第 3 步標 `# [need clarification]`。挑的是**業務方會想看人走一遍的流程**：主流程一條，加少數結果明顯不同的變種。
-一條旅程可以跨好幾則 story、好幾條 AC。
+一條旅程可以跨好幾則 story、好幾條 AC。`spec.md` 是 delta（有 `**基於**`）時，只為它列出的 story 寫旅程，
+`@covers-` 可以指現況裡沒變的 AC（`check_spec.py` 拿合併後的集合比）。
 
 ### 2. 寫旅程
 

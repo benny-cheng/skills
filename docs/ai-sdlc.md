@@ -152,6 +152,17 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
 沒有照抄它只寫差異的格式：那要 `plan`、`formulation`、`check_spec.py` 多認得一種格式，`archive` 還得靠模型判斷把差異
 併回去。改成「完整的新版 ＋ 修訂歷史」：差異已經分散在修訂歷史、git diff 與 `.feature` 覆蓋比對報的缺口裡。
 
+### 2026-12-26：改成只寫差異的 delta
+
+隔天就改回 addyosmani 的做法。完整新版的代價實際算下來比預期高：`plan`、`formulation` 都得在修訂歷史裡數到「基於…起頭」
+那一列才知道哪些是這次的，需求方讀一份兩百行的新版也找不到改了哪三行。現在 `spec.md` 只寫差異——`**基於**：V<n>`、
+`## Current Behavior`、只列受影響的 story，每條 FR／AC 帶（新增）（修改）（刪除）（逐條標動作的做法取自 aixbdd `truth-delta`
+的 ADD／MODIFY／DELETE）——Success Metrics 加「不能變的」。現況 `docs/specs/<feature>/spec.md` 標 `**版本**`，`archive`
+併一次加一。
+
+昨天擔心的兩件事各有解：多認得一種格式的是 `check_spec.py`，它只比編號集合（現況 − 刪除 + 新增），不合併文字，
+第 20 項同時擋掉標記指錯、版本已經往前走；`archive` 併文字仍靠模型，但併完拿同一套編號集合核對。sleeping 照舊不喚醒。
+
 ### 以前：為什麼 discovery 只記問答（2026-11-14 到 12-23）
 
 2026-11-14 之前 DISCOVERY 邊問邊把答案寫成 `spec.md` 的 FR／AC。改成只記問答，有兩種做法：

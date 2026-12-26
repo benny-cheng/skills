@@ -40,6 +40,11 @@
  18.（2026-12-26 取消）`## Domain Concepts` 在不在——spec 不再產詞彙，詞彙只住專案自己維護的 docs/CONTEXT.md。
  19. 不追溯——不出現 `←` 來源標記；`Q-<n>` 只准當還沒答的題的那一項（`- Q-<n>：…`）。spec.md 是給人讀的完整規格，
      舊習慣寫回來時讀的人又得跳過一串索引。
+ 20. delta（2026-12-26 起）——spec.md 有 `**基於**：V<n>（<交付目錄>）` 時，它只寫改一個已交付 feature
+     的差異：列出的每條 FR／AC 都要帶（新增）（修改）（刪除）；修改、刪除的編號要在現況
+     docs/specs/<feature>/spec.md 裡，新增的不能在；現況的 `**版本**`（沒寫算 V1）要等於基於的版本。
+     第 1、6、17 項改拿「現況 − 刪除 + 新增」比，第 6 項只要求（新增）的 FR 有 AC。
+     只比編號集合，不合併文字。
 
 退出碼 0 = 全過，1 = 有問題。適合放進 CI。找不到 specs/、沒有 spec.md、
 `## User Stories` 底下沒有任何 story 也各自退出 1——那些是「先跑上一步」，
@@ -79,6 +84,9 @@ AC_LINE = re.compile(r"^\s*(?:-|\d+\.)\s*\*\*AC-(\d+\.\d+)\*\*")
 FR_LINE = re.compile(r"^(?:-\s+)?\*\*FR-(\d+)\*\*")
 STORY_HEADING = re.compile(r"^### 使用者故事 \d+ - .+ \(Priority: [^)]+\)\s*$")
 SLUG_LINE = re.compile(r"^\*\*slug\*\*：`([^`\s]+)`\s*$")
+BASED_ON = re.compile(r"^\*\*基於\*\*：V(\d+)（([^）]+)）", re.M)
+VERSION = re.compile(r"^\*\*版本\*\*：V(\d+)", re.M)
+MARK = re.compile(r"\*\*(?:FR|AC)-[\d.]+\*\*\s*（(新增|修改|刪除)）")
 VERIFIES = re.compile(r"（驗 FR-(\d+)）")
 
 
@@ -226,6 +234,67 @@ def orphan_frs(text: str) -> list[str]:
     """
     owned = {fr for frs in stories_in_spec(text).values() for fr in frs}
     return sorted(set(frs_in_spec(text)) - owned, key=int)
+
+
+def delta_marks(text: str) -> tuple[dict[str, str], list[str]]:
+    """delta 的 `## User Stories` 段：{"FR-1": "修改", "AC-1.4": "新增"}，與沒有標記的編號。
+
+    delta 只列有變的條目；沒標記的那一條分不出是新增還是改，下游也就不知道要加場景還是改場景。
+    """
+    section = re.search(
+        r"^## User Stories\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    marks: dict[str, str] = {}
+    unmarked: list[str] = []
+    if not section:
+        return marks, unmarked
+    for line in section.group(1).splitlines():
+        fr, ac = FR_LINE.match(line), AC_LINE.match(line)
+        if not (fr or ac):
+            continue
+        key = f"FR-{fr.group(1)}" if fr else f"AC-{ac.group(1)}"
+        m = MARK.search(line)
+        if m:
+            marks[key] = m.group(1)
+        else:
+            unmarked.append(key)
+    return marks, unmarked
+
+
+def delta_problems(base_frs: dict[str, set[str]], marks: dict[str, str]) -> list[str]:
+    """變動標記跟現況對不上的地方：改或刪一條現況沒有的，或新增一條現況已經有的。"""
+    base_acs = {ac for acs in base_frs.values() for ac in acs}
+    out = []
+    for key, kind in marks.items():
+        num = key.split("-", 1)[1]
+        exists = num in base_frs if key.startswith("FR-") else num in base_acs
+        if kind == "新增" and exists:
+            out.append(f"{key} 標了新增，但現況已經有它")
+        elif kind != "新增" and not exists:
+            out.append(f"{key} 標了{kind}，但現況沒有它")
+    return out
+
+
+def apply_delta(base_frs: dict[str, set[str]], base_stories: dict[str, set[str]],
+                delta_frs: dict[str, set[str]], delta_stories: dict[str, set[str]],
+                marks: dict[str, str]) -> tuple[dict[str, set[str]], dict[str, set[str]]]:
+    """交付後的編號集合：現況 − 刪除 + 新增（修改的編號不變）。只動集合，不動文字。"""
+    deleted_frs = {k[3:] for k, v in marks.items() if k.startswith("FR-") and v == "刪除"}
+    frs = {fr: set(acs) for fr, acs in base_frs.items()}
+    for fr, acs in delta_frs.items():
+        target = frs.setdefault(fr, set())
+        for ac in acs:
+            if marks.get(f"AC-{ac}") == "刪除":
+                target.discard(ac)
+            else:
+                target.add(ac)
+    for fr in deleted_frs:
+        frs.pop(fr, None)
+    stories = {slug: set(f) for slug, f in base_stories.items()}
+    for slug, f in delta_stories.items():
+        stories.setdefault(slug, set()).update(f)
+    for slug in stories:
+        stories[slug] -= deleted_frs
+    return frs, stories
 
 
 TRACE = re.compile(r"←|\bQ-\d+")
@@ -395,6 +464,36 @@ def check(root: Path) -> int:
 
         frs = frs_in_spec(stext)
 
+        # 第 20 項：delta 只寫差異，覆蓋要拿交付後的集合比。現況讀不到就停在這一份——
+        # 沒有基準，連「漏了」與「多了」都說不準。
+        based = BASED_ON.search(stext)
+        base = None
+        if based:
+            feature = re.sub(r"^\d{4}-\d{2}-\d{2}-", "", spec_path.parent.name)
+            base_path = root / "docs" / "specs" / feature / "spec.md"
+            if not base_path.is_file():
+                print(f"✗ {spec_path.parent.name} 的 spec.md 寫了 `**基於**`，但找不到現況 "
+                      f"docs/specs/{feature}/spec.md")
+                problems += 1
+                continue
+            btext = base_path.read_text(encoding="utf-8")
+            vm = VERSION.search(btext)
+            current = vm.group(1) if vm else "1"
+            if current != based.group(1):
+                print(f"✗ {spec_path.parent.name} 基於 V{based.group(1)}，但現況已經是 V{current}"
+                      f"——在新的現況上重跑 spec")
+                problems += 1
+            marks, unmarked = delta_marks(stext)
+            if unmarked:
+                print(f"✗ {spec_path.parent.name} 的 delta 這些條目沒有變動標記（新增／修改／刪除）："
+                      f"{', '.join(unmarked)}")
+                problems += 1
+            mismatch = delta_problems(frs_in_spec(btext), marks)
+            if mismatch:
+                print(f"✗ {spec_path.parent.name} 的變動標記對不上現況：{'；'.join(mismatch)}")
+                problems += 1
+            base = (frs_in_spec(btext), stories_in_spec(btext), marks)
+
         # 要先於 barren 檢查：v2 形式的標題會讓那條 FR 連同它的例子一起
         # 從 frs 消失，barren 於是對著一份殘缺的 dict 發出誤導訊息。
         stale = v2_forms_in_spec(stext)
@@ -425,7 +524,13 @@ def check(root: Path) -> int:
         # 正是這支腳本要抓的另一個方向。FR 編號是每個 feature 各自從 1 編起，
         # 「FR-3」在多 feature 的 repo 裡定位不到是哪一份，所以訊息要帶上是
         # 哪個 feature 目錄。
-        barren = sorted(fr for fr, exs in frs.items() if not exs)
+        delta_frs = frs
+        if base:
+            frs, merged_stories = apply_delta(base[0], base[1], frs, stories_in_spec(stext), base[2])
+            barren = sorted(fr for fr, exs in frs.items()
+                            if not exs and base[2].get(f"FR-{fr}") == "新增")
+        else:
+            barren = sorted(fr for fr, exs in frs.items() if not exs)
         if barren:
             print(f"✗ {spec_path.parent.name} 這些 FR 沒有任何 AC，FORMULATION 無從寫出場景："
                   f"{', '.join('FR-' + b for b in barren)}")
@@ -441,7 +546,7 @@ def check(root: Path) -> int:
                   f"{', '.join('AC-' + a for a in loose)}")
             problems += 1
         mismatched = sorted(
-            (fr, ac) for fr, acs in frs.items() for ac in acs
+            (fr, ac) for fr, acs in delta_frs.items() for ac in acs
             if ac.split(".")[0] != fr)
         if mismatched:
             print(f"✗ {spec_path.parent.name} 這些 AC 的編號對不上它所屬的 FR："
@@ -470,7 +575,7 @@ def check(root: Path) -> int:
                       f"`@covers-`，無從稽核：{', '.join(jbare)}")
                 problems += 1
 
-        stories = stories_in_spec(stext)
+        stories = merged_stories if base else stories_in_spec(stext)
         if not stories:
             print(f"✗ {spec_path.parent.name} 的 spec.md `## User Stories` 一節底下沒有任何 story "
                   f"—— spec 還沒寫 story")

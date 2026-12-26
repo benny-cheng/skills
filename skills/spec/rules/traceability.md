@@ -10,7 +10,7 @@
 `## User Stories` 的每條 FR、AC、優先級，以及 Problem Statement、Boundaries、Success Metrics、Out of Scope 的每一條。
 說得出就寫，不在檔上標；說不出來就不寫，列一題（`questions.md`）。
 
-有 `**基於**` 時分兩段：沿用基準、這次沒改的那幾條，追到上一次交付（它當時追過了）；新增或改動的，追到這次的 `intent.md`。
+delta（有 `**基於**`）只列這次有變的條目，每一條都追到這次的 `intent.md`；`## Current Behavior` 追到現況檔，不另外編。
 
 Good：`intent.md` 寫「借期兩週，遇到休館就順延」→ `**FR-1** … 借出當天加 14 天，遇休館日順延到下一個開館日。`
 

@@ -59,8 +59,8 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
 | `tasks.md`（一波一節、一張票一個票節：行為、模組、大小、Blocked by、接合點、驗收條件、驗證命令；波與波之間是檢查點） | `<feature>/` | `plan` 建立；`implement` 只改自己的票節：勾驗收條件、記檢查點、寫 `#### 缺口` | `implement`：挑下一張票、判斷能不能跟別張同時做、開新一波前跑檢查點，一張票一個 session；`plan` 再跑時把設計的洞在設計裡補上（記進 `## Further Notes`）；屬於需求的才進 `## 缺口` 交回 `spec` |
 | 產品程式碼、step definition、`@review` tag、票節勾選 | 專案程式碼、`features/` | `implement` | `archive`：確認全部做完；REVIEW／VERIFY（尚未實作，目前人工對照） |
 | `docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`docs/TECH.md`（專案現況，只動 ai-bdd 區塊） | 專案 `docs/` | `archive` | 下一個 feature 的 `plan`：聚合、表與技術現況從這裡讀 |
-| `docs/specs/<feature>/spec.md`（這個 feature 現在的規格：交付的 `spec.md` 原樣複製） | 專案 `docs/specs/` | `archive`（整份換新） | 讀現況的人：這個 feature 現在照哪份規格運作 |
-| `specs/sleeping/<date>-<feature>/`（做完的任務：意圖、規格、計畫、票的歷程） | `specs/sleeping/` | `archive`（`git mv`） | 只讀：查這次怎麼做出來的。不搬回來——要改就開新的 `specs/ongoing/<date>-<feature>/` |
+| `docs/specs/<feature>/spec.md`（這個 feature 現在的規格，標 `**版本**：V<n>`） | 專案 `docs/specs/` | `archive`（第一次整份寫成 V1，之後併 delta、版本加一） | 讀現況的人：這個 feature 現在照哪份規格運作 |
+| `specs/sleeping/<date>-<feature>/`（做完的任務：意圖、規格、計畫、票的歷程） | `specs/sleeping/` | `archive`（`git mv`） | 只讀：查這次怎麼做出來的。不搬回來——要改就開新的 `specs/ongoing/<date>-<feature>/`，`spec` 寫只含差異的 delta（`**基於**：V<n>`） |
 
 ## 每個 skill：職責與流程
 
@@ -248,7 +248,7 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
 
 #### `archive`
 
-**職責**：把一個做完的 feature 併進專案的真實來源：`docs/` 三份現況檔照它增修、`docs/specs/<feature>/spec.md` 寫成它現在的規格，再把它的目錄搬進 `specs/sleeping/`
+**職責**：把一個做完的 feature 併進專案的真實來源：`docs/` 三份現況檔照它增修、`docs/specs/<feature>/spec.md` 寫成它現在的規格（第一次寫成 V1，之後把 delta 併進來、版本加一），再把它的目錄搬進 `specs/sleeping/`
 
 - **上游**：`implement`（讓最後一張票完成的那次合回之後）
 - **下游**：無；要改這個 feature 時開新的 `specs/ongoing/<date>-<feature>/`，`spec` 從 `docs/specs/<feature>/spec.md` 起頭

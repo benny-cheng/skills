@@ -535,8 +535,6 @@ class FindFeatures(unittest.TestCase):
             self.assertNotIn("訪客出場", orphan_lines[0])
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 class StoriesNotYetFormulated(unittest.TestCase):
     """A features/ dir that holds only unrelated files (the walking skeleton's
@@ -569,3 +567,157 @@ class StoriesNotYetFormulated(unittest.TestCase):
 
             self.assertEqual(code, 1)
             self.assertIn("漏了", out)
+
+
+# 2026-12-26 起改一個已交付的 feature 寫 delta：spec.md 只列有變的 FR／AC，各帶（新增）（修改）（刪除），
+# 現況在 docs/specs/<feature>/spec.md。覆蓋比對的期望要拿「現況 − 刪除 + 新增」去比 .feature——
+# 只看 delta，沒變的 AC 會被報成「指向不存在的例子」；只看現況，新增的 AC 永遠不會被要求寫場景。
+BASE = GOOD.replace("**最後更新**：2026-10-02", "**最後更新**：2026-10-02\n**版本**：V1")
+
+DELTA = """# spec: parking
+
+## Document Overview
+
+**最後更新**：2027-01-05
+**基於**：V1（2026-10-02-parking）
+
+## Problem Statement
+
+夜間停車要另外計費。
+
+## Current Behavior
+
+使用者故事 1 的 FR-1 只依停留時長計費，不分日夜。
+
+## User Stories
+
+### 使用者故事 1 - 訪客出場計費 (Priority: P1)
+
+**slug**：`visitor-billing`
+
+身為訪客，我想在出場前知道要付多少
+
+**驗收情境**：
+
+1. **AC-1.2**（新增） **Given** 訪客車 22:00 入場，**When** 23:00 出場，**Then** 收夜間費 50 元（驗 FR-1）
+
+**功能需求（FR）**：
+
+- **FR-1**（修改）: 當訪客車出場時，系統 MUST 依停留時長計費，22:00 後另收夜間費
+  - 原本：當訪客車出場時，系統 MUST 依停留時長計費
+
+#### Question
+
+（空）——這則 story 沒有還沒答的題
+""" + TAIL
+
+
+def write_base(root: Path, text: str = BASE) -> None:
+    d = root / "docs" / "specs" / "parking"
+    d.mkdir(parents=True)
+    (d / "spec.md").write_text(text, encoding="utf-8")
+
+
+def write_feature(root: Path, examples: list[str]) -> None:
+    body = "".join(
+        f"    @rule-1 @example-{e}\n    Example: 例 {e}\n      Given g\n      When w\n      Then t\n"
+        for e in examples)
+    (root / "features").mkdir(exist_ok=True)
+    (root / "features" / "visitor-billing.feature").write_text(
+        "@ready @command\nFeature: 訪客出場計費\n\n  Rule: 依停留時長計費\n\n" + body, encoding="utf-8")
+
+
+class DeltaSpec(unittest.TestCase):
+    def check(self, delta: str, examples: list[str] | None, base: str | None = BASE) -> tuple[int, str]:
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = Path(d.name)
+        write_spec(root, delta)
+        if base is not None:
+            write_base(root, base)
+        if examples is not None:
+            write_feature(root, examples)
+        return run(root)
+
+    def test_feature_matching_merged_set_passes(self):
+        # 現況的 AC-1.1 沒變、不在 delta 裡；新增的 AC-1.2 有場景——兩條都在才算對
+        code, out = self.check(DELTA, ["1.1", "1.2"])
+        self.assertEqual(code, 0, out)
+
+    def test_new_ac_without_scenario_is_missing(self):
+        code, out = self.check(DELTA, ["1.1"])
+        self.assertEqual(code, 1, out)
+        self.assertIn("漏了", out)
+
+    def test_deleted_ac_still_in_feature_is_invented(self):
+        delta = DELTA.replace("1. **AC-1.2**（新增）", "1. **AC-1.1**（刪除）")
+        code, out = self.check(delta, ["1.1"])
+        self.assertEqual(code, 1, out)
+        self.assertIn("不存在的例子", out)
+
+    def test_missing_base_is_reported(self):
+        code, out = self.check(DELTA, None, base=None)
+        self.assertEqual(code, 1, out)
+        self.assertIn("docs/specs/parking/spec.md", out)
+
+    def test_unmarked_item_is_reported(self):
+        delta = DELTA.replace("- **FR-1**（修改）:", "- **FR-1**:")
+        code, out = self.check(delta, None)
+        self.assertEqual(code, 1, out)
+        self.assertIn("沒有變動標記", out)
+        self.assertIn("FR-1", out)
+
+    def test_added_id_that_already_exists_is_reported(self):
+        delta = DELTA.replace("1. **AC-1.2**（新增）", "1. **AC-1.1**（新增）")
+        code, out = self.check(delta, None)
+        self.assertEqual(code, 1, out)
+        self.assertIn("AC-1.1", out)
+        self.assertIn("現況已經有", out)
+
+    def test_modified_id_missing_from_base_is_reported(self):
+        delta = DELTA.replace("- **FR-1**（修改）:", "- **FR-1**（修改）:").replace(
+            "（驗 FR-1）\n\n**功能需求", "（驗 FR-9）\n\n**功能需求").replace(
+            "**AC-1.2**（新增）", "**AC-9.1**（新增）").replace("- **FR-1**（修改）", "- **FR-9**（修改）")
+        code, out = self.check(delta, None)
+        self.assertEqual(code, 1, out)
+        self.assertIn("FR-9", out)
+        self.assertIn("現況沒有", out)
+
+    def test_new_fr_without_ac_is_barren(self):
+        delta = DELTA.replace("  - 原本：當訪客車出場時，系統 MUST 依停留時長計費\n",
+                              "  - 原本：當訪客車出場時，系統 MUST 依停留時長計費\n- **FR-2**（新增）: 系統 MUST 開收據\n")
+        code, out = self.check(delta, None)
+        self.assertEqual(code, 1, out)
+        self.assertIn("FR-2", out)
+
+    def test_base_version_moved_on_is_reported(self):
+        # 別的變動先歸檔了：現況已是 V2，這份 delta 是在 V1 上寫的，套上去會蓋掉別人的交付
+        code, out = self.check(DELTA, None, base=BASE.replace("**版本**：V1", "**版本**：V2"))
+        self.assertEqual(code, 1, out)
+        self.assertIn("V2", out)
+
+    def test_base_without_version_counts_as_v1(self):
+        code, out = self.check(DELTA, None, base=GOOD)
+        self.assertEqual(code, 0, out)
+
+
+    def test_shipped_delta_example_passes_against_minimal_spec(self):
+        # 兩份範例要對得上：delta-spec.md 基於的 V1 就是 minimal-spec.md
+        examples = ROOT / "skills" / "spec" / "examples"
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        root = Path(d.name)
+        spec_dir = root / "specs" / "ongoing" / "2027-01-05-library"
+        spec_dir.mkdir(parents=True)
+        (spec_dir / "spec.md").write_text((examples / "delta-spec.md").read_text(encoding="utf-8"), encoding="utf-8")
+        base_dir = root / "docs" / "specs" / "library"
+        base_dir.mkdir(parents=True)
+        (base_dir / "spec.md").write_text((examples / "minimal-spec.md").read_text(encoding="utf-8"), encoding="utf-8")
+
+        code, out = run(root)
+
+        self.assertEqual(code, 0, out)
+
+
+if __name__ == "__main__":
+    unittest.main()

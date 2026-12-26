@@ -2,12 +2,12 @@
 name: spec
 description: >
   讀一份意圖檔 `intent.md`（Outcome、User、Why now、Success、Constraint、Out of scope），照現況寫一份給人讀的完整
-  `spec.md`——背景與目標、角色、範圍、story、FR／AC、假設與限制；寫不出來的就地列成問題，不問任何人。
-  只寫要做成什麼，不寫技術決定；詞彙寫進 `## Domain Concepts`。BDD 六步流程的 SPEC 步驟。
+  `spec.md`——一句話的問題、story 與 FR／AC、Boundaries、成功指標、不做什麼；寫不出來的就地列成問題，不問任何人。
+  只寫要做成什麼，不寫技術決定。BDD 六步流程的 SPEC 步驟。
   觸發詞：「寫 spec」「to spec」「把意圖寫成規格」「intent 寫好了，接下來」
-  「寫成 FR 跟 AC」「這個 feature 的規格」「spec.md」「寫詞彙表」「更新 spec」。
+  「寫成 FR 跟 AC」「這個 feature 的規格」「spec.md」「更新 spec」。
   English: write the spec, turn the intent into a spec, to spec, write FRs and
-  acceptance criteria, update the spec, write the glossary.
+  acceptance criteria, update the spec.
 disable-model-invocation: true
 ---
 
@@ -33,7 +33,6 @@ FR／AC 都要說得出是 `intent.md` 哪一行，說不出來就不寫、列�
 
 - 有了 `intent.md`，要寫成規格
 - `intent.md` 改過了（補了答案、改了範圍），要更新 `spec.md`
-- 要定這個 feature 的詞彙（寫在 `spec.md`，做完時由 `archive` 併進 `docs/`）
 - 要改一個已經交付的 feature：開一個新的 `specs/ongoing/<date>-<feature>/`（`<feature>` 跟 `docs/specs/<feature>/` 同名），
   `intent.md` 寫這次的變動。`specs/sleeping/` 是做完的歷程，不搬回來
 
@@ -84,7 +83,7 @@ NEVER: 沒有 `intent.md` 時開始，或拿對話裡的描述代替它。規格
 
 ### 1. 寫需求部分
 
-產出：`spec.md`——需求各節、`## Scope`、FR／AC、`## Edge Cases`；寫不出來的列成問題
+產出：`spec.md`——各節與 FR／AC；五類邊界都有 AC 或問題；寫不出來的列成問題
 
 1. READ `references/spec-format.md`，骨架照抄；`examples/minimal-spec.md` 是寫好的樣子。
 2. READ `intent.md`。
@@ -96,20 +95,20 @@ NEVER: 沒有 `intent.md` 時開始，或拿對話裡的描述代替它。規格
 
    | `intent.md` | `spec.md` |
    | --- | --- |
-   | Outcome、Why now | `### Background`、`### Goals` |
-   | User | `### Persona` 的 `#### P-<n>`；五欄裡意圖檔沒說的寫「（意圖檔沒說）」 |
+   | Outcome、Why now | `## Problem Statement`（一句話） |
+   | User | story 的 `身為<角色>` |
    | Success | `## Success Metrics` |
-   | Constraint | `## Assumptions / Constraints`；是品質屬性的進 `## Non-Functional Requirements` |
-   | Out of scope | `### Non-Goals` |
+   | Constraint | `## Boundaries`（Always／Ask first／Never；品質屬性寫成 Always） |
+   | Out of scope | `## Out of Scope` |
    | 描述了一個會改變行為的規則或具體例子 | 所屬 story 底下的 `**FR-<n>**` 與 `- **AC-<n>.<m>**` |
 
 4. WRITE `## User Stories`：從 Outcome 與 User 切出 story（`### US-<n> · <slug>`、「身為…」一句）。
-   優先級意圖檔沒說時寫 `**優先級**：（意圖檔沒說）` 並列一題問題。
+   優先級意圖檔沒說時寫 `**優先級**：（意圖檔沒說）` 並列一題問題；每則寫 `**獨立驗證**`（拿哪幾條 AC 就能 demo）。
 5. CHECK 每條 FR 與 AC 都說得出是 `intent.md` 哪一行（不寫在檔上，但要說得出）；有 `**基於**` 時，沿用基準沒改的那幾條
    追到上一次交付，新增或改動的追到這次的 `intent.md`。說不出來 → 列成問題，不寫那條規則。
 6. CHECK 每條 AC 的值都照 `intent.md` 寫的例子；要**新算一個數字**才寫得出來的 → 列成問題。
-7. WRITE `## Edge Cases`：失敗、併發、空值、重複、權限邊界一類一類找，每一條指向涵蓋它的 AC；
-   找不到 AC 的寫「（沒有 AC）」並列一題問題（`references/spec-format.md`〈Edge Cases〉）。
+7. CHECK 五類邊界：失敗、併發、空值、重複、權限邊界一類一類找，每一類要嘛有 AC 涵蓋、要嘛列一題問題，不另寫一節
+   （`references/spec-format.md`〈五類邊界〉）。
 
 IMPORTANT: 意圖檔通常只有六行，問題會很多。這是正常的現況，不是寫失敗了——照實列，不要為了讓規格看起來完整而補規則。
 
@@ -122,18 +121,18 @@ MUST NOT: `intent.md` 只有結論、沒有例子時，從結論編一個例子�
 `**影響**`（什麼定不下來）、`**該問誰**`。本文說「列成問題」都是這個動作。
 
 **做完的樣子**：每條 FR／AC 都說得出來自 `intent.md` 哪一行、每個 AC 的值都對得到例子、每則 story 有優先級
-或一題問題、`## Scope` 寫了、五類邊界都找過；寫不出來的都列成了問題。→ 第 2 步
+或一題問題、有獨立驗證、五類邊界都找過；寫不出來的都列成了問題。→ 第 2 步
 
 ### 2. 收尾檢查
 
 產出：重切過的 `## User Stories`（需要時）；不成立的列成問題
 
-1. CHECK **角色**：`### Persona` 的每個角色至少被一條 FR 的主詞或一則 story 的 `身為` 用到，FR 與 story
-   用到的角色都在 `### Persona` 裡。不成立 → 列成問題。
+1. CHECK **角色**：story 的 `身為` 與 FR 的主詞用到的角色，都在 `intent.md` 的 User 或例子裡說得出；同一個角色整份只用
+   一個名字。不成立 → 列成問題。
 2. CHECK **型別**：每則 story 底下的 FR 要嘛全是改變世界的（命令），要嘛全是只讀的（查詢）。不成立 →
    DELEGATE `../story-splitting/SKILL.md`，沿型別切開——`.feature` 一檔只能是 `@command` 或 `@query`。
 3. CHECK **大小**：一則 story 的 FR 多到講的已經不是同一件事（三條以上各自獨立的規則就要懷疑）→ 同上，先切。
-4. WRITE 重切的結果寫進 `## User Stories`；`## Scope` 的表跟著改。
+4. WRITE 重切的結果寫進 `## User Stories`。
 
 **同目錄有 `plan.md` 之後不再重切**：`.feature` 與票已經掛在舊的切法上。要重切只能列一題問題，並記修訂。
 
@@ -152,26 +151,7 @@ MUST NOT: `intent.md` 只有結論、沒有例子時，從結論編一個例子�
 
 **做完的樣子**：除了上面預期的「漏了」，全過；輸出留著貼進回報。→ 第 4 步
 
-### 4. 詞彙
-
-產出：`## Domain Concepts` 的 `### 詞彙`；有爭議的詞列成問題
-
-1. READ `docs/CONTEXT.md`（專案的現況詞彙；沒有就是第一個 feature）。
-2. WRITE `## Domain Concepts` 的 `### 詞彙`：`intent.md` 裡定義過的詞，一詞一列。欄位固定，
-   `archive` 才能原樣追加進 `docs/CONTEXT.md`：
-
-   | 詞 | 定義 | 為什麼要定義 |
-   | --- | --- | --- |
-   | 到期日 | 借出當天加 14 天，遇休館日順延到下一個開館日 | 「兩週內還」的兩週不是 14 個開館日 |
-
-   最後一欄不是裝飾——不需要解釋為什麼要定義的詞，通常本來就沒有歧義。
-3. CHECK 詞義有爭議、或跟 `docs/CONTEXT.md` 裡同一個詞的定義不同 → 列成問題。**只轉錄，不裁決。**
-
-MUST NOT: 寫 `docs/CONTEXT.md` 或 `docs/` 底下任何檔案。詞彙等這個 feature 做完，由 `archive` 併進去。
-
-**做完的樣子**：`### 詞彙` 寫了（沒有內容的寫為什麼空）；有爭議的詞列成了問題。→ 第 5 步
-
-### 5. 交回，然後停
+### 4. 交回，然後停
 
 產出：給使用者的回報
 
@@ -194,14 +174,16 @@ MUST NOT: 寫任何技術決定——Tech Stack、seam、模組、契約、測�
    指到另一條規則。
 3. WRITE 同目錄已有 `plan.md`、或 `spec.md` 有 `**基於**` 的，改動的每一條在 `### 版本修訂歷史` 記一列（改了什麼、為什麼）——
    `.feature` 與程式碼已經照舊版寫了，`formulation` 與 `plan` 靠這幾列知道要改哪裡；兩者都沒有的不記。
-4. CHECK 舊版 `spec.md` 照 `references/spec-format.md` 的順序改名併節，不改規則的內容：拿掉 `### 原文`、
-   `**狀態**`、`**結束方式**`、每行的 `← …` 來源標記；補上缺的節。
+4. CHECK 舊版 `spec.md` 照 `references/spec-format.md` 的順序改名併節，不改規則的內容：Background、Goals 濃縮成
+   Problem Statement 一句話；拿掉 Scope 的表與 Persona（story 的 `身為 P-<n>（角色）` 改成 `身為<角色>`）；跨 story 的 NFR
+   與 Constraints 進 Boundaries；每條假設改成一題問題；Non-Goals 改成 Out of Scope；刪掉 Domain Concepts 與 Edge Cases
+   （「（沒有 AC）」的那幾條確認已經有問題）；拿掉 `### 原文`、`**狀態**`、`**結束方式**`、`← …` 來源標記；補上缺的節。
 
 ## 產物
 
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
-| `specs/ongoing/<date>-<feature>/spec.md`（含 `## Scope`、`## Domain Concepts`） | 1–4 | `references/spec-format.md`；寫好的樣子 `examples/minimal-spec.md` |
+| `specs/ongoing/<date>-<feature>/spec.md` | 1–3 | `references/spec-format.md`；寫好的樣子 `examples/minimal-spec.md` |
 
 MUST: 只新增或修改上表的產物，**不修改專案既有的任何其他檔案**——`intent.md` 一個字都不動，`docs/` 底下也不碰。
 
@@ -217,7 +199,7 @@ MUST: 只新增或修改上表的產物，**不修改專案既有的任何其他
 - [ ] `spec.md` 裡沒有任何技術決定（Tech Stack、seam、模組、契約、測試層級）
 - [ ] 再跑時 FR／AC 編號沒有重排；有 `plan.md` 或 `**基於**` 時改動的每一條都記了修訂
 - [ ] 這是一次變動（`docs/specs/<feature>/spec.md` 存在）時，`spec.md` 從它複製、寫了 `**基於**`
-- [ ] 詞彙寫在 `## Domain Concepts`；`docs/` 底下沒有任何檔案被碰
+- [ ] `docs/` 底下沒有任何檔案被碰；每則 story 有獨立驗證，五類邊界都有 AC 或問題
 - [ ] 沒有呼叫 `spec-by-example`、`plan` 或 `formulation`，也沒有寫任何 `.feature`
 
 ## 完成後
@@ -227,6 +209,6 @@ MUST: 只新增或修改上表的產物，**不修改專案既有的任何其他
 1. `spec.md` 寫了幾則 story、幾條 FR、幾條 AC；收尾檢查重切了哪幾則、為什麼
 2. 還有幾題問題，各自擋住什麼（列題目，不列答案）
 3. `check_spec.py` 跑出什麼——過了就說「全過」，抓到就說抓到哪幾條、怎麼處理
-4. `## Domain Concepts` 新增或改了哪些詞彙；`## Edge Cases` 有幾條找不到 AC
+4. 五類邊界各自的結果：哪幾類有 AC、哪幾類列成了問題、哪幾類 `intent.md` 說不適用
 5. 下一步的選項：補 `intent.md` 再跑 `/spec`；叫 `/spec-by-example` 寫驗收旅程給需求方確認；或帶著問題叫 `/plan`
    （問題會進 `plan.md` 的 `## 缺口`）

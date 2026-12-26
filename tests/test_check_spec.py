@@ -36,12 +36,8 @@ STORIES = """# spec: parking
 """
 
 # 2026-11-29 起 spec.md 不追溯：沒有來源標記；Q 編號只當還沒答的題的標題，答掉就刪
-# 2026-12-23 起沒有 `### 原文` 與狀態欄；`## Domain Concepts` 一律要有
+# 2026-12-23 起沒有 `### 原文` 與狀態欄；2026-12-26 起 spec 不產詞彙，沒有 `## Domain Concepts`
 TAIL = """
-## Domain Concepts
-
-（無）——沒有新詞、沒改聚合
-
 ## Open Questions
 
 （無）——還沒答的洞都屬於某則 story，寫在它的 `#### Question`
@@ -274,19 +270,9 @@ class CheckReadsSpec(unittest.TestCase):
             self.assertIn("沒有進行中的 feature", out)
             self.assertNotIn("先跑 discovery", out)
 
-    def test_spec_without_domain_concepts_fails(self):
-        # archive 靠這一節判斷要不要動 docs/CONTEXT.md；缺了就分不出「沒改」與「漏寫」。
-        # 2026-12-23 起沒有 `已對焦`，所以不再只在對焦後才查
-        with tempfile.TemporaryDirectory() as d:
-            root = Path(d)
-            write_spec(root, GOOD.replace("## Domain Concepts\n\n（無）——沒有新詞、沒改聚合\n", ""))
-
-            code, out = run(root)
-
-            self.assertEqual(code, 1, out)
-            self.assertIn("## Domain Concepts", out)
-
-    def test_spec_with_empty_domain_concepts_passes(self):
+    def test_spec_without_domain_concepts_passes(self):
+        # 2026-12-26 起 spec 不產詞彙：詞彙只住專案自己維護的 docs/CONTEXT.md，
+        # 缺 `## Domain Concepts` 不是漏寫，擋下它會逼 spec 寫出一節沒人讀的東西
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             write_spec(root, GOOD)

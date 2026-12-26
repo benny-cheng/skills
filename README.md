@@ -51,7 +51,6 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
 | `spec.md` 的問題（`intent.md` 撐不住的地方，受影響 story 的 `#### Question` 或 `## Open Questions` 一題 `- Q-<n>：…`，答掉就刪） | `<feature>/spec.md` | `spec` | 使用者：答案補進 `intent.md` 再跑 `/spec`；`formulation`：那則 story 標 `@draft` 或跳過；`plan`：照抄進 `## 缺口`，不切成票 |
 | `splitting.md`（切分紀錄） | `<feature>/` | `story-splitting` | `spec`：照切法寫 story，FR 編號不重編 |
 | 驗收旅程 `*.feature`（不執行） | `<feature>/acceptance/` | `spec-by-example`（使用者手動跑） | 需求方：對著能 demo 的流程讀規格；`formulation`：只借用語 |
-| `spec.md` `## Domain Concepts`（只有 `### 詞彙`；聚合與不變條件在 `plan.md`） | `<feature>/spec.md` | `spec`（第 4 步，先讀 `docs/CONTEXT.md`） | `spec-by-example`、`formulation`：用詞對齊；`data-models`：設計 Domain Model 的起點；`archive`：併進 `docs/CONTEXT.md` |
 | 可執行 `.feature`（`@ready`；story 還有問題時 `@draft`） | `features/` | `formulation`（由 `plan` 委派） | `plan`：每個 AC 的測試層級、每張票涵蓋哪些場景；`implement`：讓場景由紅變綠 |
 | `features/dsl.md`（步驟句型詞彙表：句型、參數、Data Table、預設值、業務語言的實作語意） | `features/` | `formulation`；`gherkin-and-dsl` 檢查 | `implement`：每支 step definition 照它命中的那一列寫，對到 `contracts/` |
 | `plan.md`（技術決定：Tech Stack、Commands、Project Structure、Code Style、Boundaries、Implementation／Testing Decisions；三份設計：Domain Model、Database Schema 與 API 契約的變更摘要；依賴圖、風險、要不要並行與接合點） | `<feature>/` | `plan`（seam 經使用者確認；有洞加進 `## 缺口`） | `plan`：讀三份設計切票、每張票列碰到的 operation 與表、抄模組、內迴圈、驗證命令，高風險排前面；`implement`：照著寫程式；`archive`：聚合併進 `docs/DOMAIN-MODEL.md`、技術現況併進 `docs/TECH.md` |
@@ -92,11 +91,10 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
 - **上游／下游**：無；讀 `intent.md`，不管它是怎麼寫出來的；寫好的 `spec.md` 誰要用誰讀
 - **不做**：不訪談、不問使用者任何需求問題、不填 `intent.md` 沒有的答案、不寫 `intent.md`、不寫 `.feature`（`acceptance/` 以外）、不寫 `docs/`、不寫技術決定與 seam、不切票
 
-1. 寫需求部分：背景與目標、Scope、每則 story 的 AC → FR → NFR → Question、Edge Cases；撐不住的列成 `- Q-<n>`
+1. 寫需求部分：一句話的 Problem Statement、每則 story（優先級、獨立驗證、AC → FR → NFR → Question）、Boundaries、Success Metrics、Out of Scope；五類邊界各有 AC 或問題；撐不住的列成 `- Q-<n>`
 2. 收尾檢查，必要時委派 `story-splitting` 重切
 3. 自檢 `check_spec.py`
-4. 詞彙 → `spec.md` 的 `## Domain Concepts`（聚合與不變條件留給 `plan`）
-5. 回報幾題問題，停
+4. 回報幾題問題，停
 
 #### `spec-by-example`
 
@@ -250,14 +248,14 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
 
 #### `archive`
 
-**職責**：把一個做完的 feature 併進專案的真實來源：`docs/` 四份現況檔照它增修、`docs/specs/<feature>/spec.md` 寫成它現在的規格，再把它的目錄搬進 `specs/sleeping/`
+**職責**：把一個做完的 feature 併進專案的真實來源：`docs/` 三份現況檔照它增修、`docs/specs/<feature>/spec.md` 寫成它現在的規格，再把它的目錄搬進 `specs/sleeping/`
 
 - **上游**：`implement`（讓最後一張票完成的那次合回之後）
 - **下游**：無；要改這個 feature 時開新的 `specs/ongoing/<date>-<feature>/`，`spec` 從 `docs/specs/<feature>/spec.md` 起頭
-- **不做**：不訪談、不改 `spec.md`／票節／`.feature`、不改程式碼、不改寫 `docs/CONTEXT.md` 既有的段落、不動區塊外的內容、不判斷實作對不對
+- **不做**：不訪談、不改 `spec.md`／票節／`.feature`、不改程式碼、不碰 `docs/CONTEXT.md`（專案自己維護的詞彙）、不動區塊外的內容、不判斷實作對不對
 
 1. 先查手改，再讀這個 feature 的 `spec.md`、`plan.md` 與 `docs/` 現況，列出要改的條目
-2. 增修 `docs/` 四份檔，記修訂紀錄；寫 `docs/specs/<feature>/spec.md`
+2. 增修 `docs/` 三份檔，記修訂紀錄；寫 `docs/specs/<feature>/spec.md`
 3. `git mv` 到 `specs/sleeping/`，跟第 2 步同一個 commit
 ### 不在流程裡
 

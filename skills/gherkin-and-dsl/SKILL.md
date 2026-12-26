@@ -17,7 +17,7 @@ disable-model-invocation: true
 | | |
 | --- | --- |
 | **職責** | 檢查 `.feature` 與 `features/dsl.md`：每個步驟恰好命中一列 DSL，Gherkin 只講業務，DSL 足以直接寫 step definition |
-| **讀** | `features/*.feature`、`features/dsl.md`、`spec.md` 的 FR／AC 與 `### 詞彙`（對照用） |
+| **讀** | `features/*.feature`、`features/dsl.md`、`spec.md` 的 FR／AC 與 `docs/CONTEXT.md`（對照用詞） |
 | **寫** | 流程內：`features/<story-slug>.feature` 與 `features/dsl.md`，只修 `formulation` 這一輪寫的；單獨：不寫檔 |
 | **上游** | `formulation`（第 6 步 DELEGATE）；也可單獨使用 `/gherkin-and-dsl` |
 | **下游** | 回 `formulation` |

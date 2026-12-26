@@ -33,7 +33,7 @@ symlink to this file.
 - **Run all unit tests:** `python3 -m unittest discover -s tests`
 - **Run one test file:** `python3 -m unittest discover -s tests -p test_check_dsl.py`
 - **Check spec.md shape and coverage:** `python3 skills/formulation/scripts/check_spec.py [root]`
-  (each AC names its FR, `## Domain Concepts` present, no `←` markers or stray `Q-<n>`, acceptance
+  (each AC names its FR, no `←` markers or stray `Q-<n>`, acceptance
   `@covers-` tags, `.feature` ↔ `spec.md` coverage once features exist)
 - **Check steps against the DSL:** `python3 skills/gherkin-and-dsl/scripts/check_dsl.py [root]`
   (every step matches exactly one row of `features/dsl.md`)
@@ -91,8 +91,9 @@ work starts.
 2. DISCOVERY is `interview-me`: it asks the originator until the intent is clear and, with their
    consent, saves the intent statement to `specs/ongoing/<date>-<feature>/intent.md`. It writes no
    `spec.md` and no FR/AC.
-3. SPEC reads only `intent.md` and is the only writer of `spec.md`: background and goals, scope,
-   stories with AC → FR → NFR → Question, written as things stand. No status field, no sign-off
+3. SPEC reads only `intent.md` and is the only writer of `spec.md`: a one-sentence problem statement,
+   stories with AC → FR → NFR → Question, boundaries, success metrics and out of scope, written as
+   things stand. It writes no glossary: `docs/CONTEXT.md` belongs to the consuming project. No status field, no sign-off
    gate. Without `intent.md` it stops and points at `/interview-me`.
 4. SPEC never asks anyone. A hole becomes a `- Q-<n>：…` item under the story's `#### Question`
    (or `## Open Questions`); the user answers it by updating `intent.md` and re-running `/spec`.
@@ -115,8 +116,7 @@ work starts.
    `specs/ongoing/<date>-<feature>/`; its `spec.md` starts as a copy of `docs/specs/<feature>/spec.md`
    and records `**基於**`, which `archive` checks before it overwrites the current state. Executable
    `.feature` files and `features/dsl.md` stay in `features/`.
-9. Only `archive` writes the consuming project's `docs/`: it may create `docs/CONTEXT.md` or
-   append entries without rewriting existing sections, may create `docs/DOMAIN-MODEL.md`,
+9. Only `archive` writes the consuming project's `docs/`, and never `docs/CONTEXT.md`: it may create `docs/DOMAIN-MODEL.md`,
    `docs/DATABASE-SCHEMA.md`, `docs/TECH.md` or change only their `<!-- ai-bdd:begin … -->` blocks,
    and writes `docs/specs/<feature>/spec.md` whole — the delivered `spec.md`, the feature's current
    state.

@@ -69,7 +69,7 @@ Check if: `spec.md` 存在，`## User Stories` 底下有 FR 與 AC。不是的�
 
 產出：無，只讀——要寫的旅程清單：主流程一條，加少數結果明顯不同的變種
 
-讀 `## User Stories` 的 FR／AC、`### Persona`、`### Goals`、`### Non-Goals`、`## Domain Concepts`，以及 `docs/CONTEXT.md`
+讀 `## Problem Statement`、`## User Stories` 的 FR／AC（角色取 story 的 `身為`）、`## Out of Scope`，以及 `docs/CONTEXT.md`
 的詞彙。挑的是**業務方會想看人走一遍的流程**：主流程一條，加少數結果明顯不同的變種。
 一條旅程可以跨好幾則 story、好幾條 AC。
 

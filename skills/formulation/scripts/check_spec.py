@@ -37,7 +37,7 @@
  17. 驗收旅程的引用——同目錄 `acceptance/*.feature` 每個 `@covers-<n>.<m>` 都要是
      spec.md 裡的 AC，每個 `Example:` 上方至少一個。沒有 `acceptance/` 就跳過。
      旅程不執行，不算 .feature：找 .feature 時排除 `specs/` 底下。
- 18. `## Domain Concepts` 在不在——一律要有這一節，沒有新詞、沒改聚合寫「（無）」（2026-12-23 以前只在「已對焦」時查）。
+ 18.（2026-12-26 取消）`## Domain Concepts` 在不在——spec 不再產詞彙，詞彙只住專案自己維護的 docs/CONTEXT.md。
  19. 不追溯——不出現 `←` 來源標記；`Q-<n>` 只准當還沒答的題的那一項（`- Q-<n>：…`）。spec.md 是給人讀的完整規格，
      舊習慣寫回來時讀的人又得跳過一串索引。
 
@@ -395,13 +395,6 @@ def check(root: Path) -> int:
         if malformed:
             print(f"✗ {spec_path.parent.name} 的 `## User Stories` 底下有不合規的 "
                   f"story 標題，形式要是 `### US-<n> · <slug>`：{', '.join(malformed)}")
-            problems += 1
-
-        # 第 18 項：archive 靠這一節判斷要不要動 docs/CONTEXT.md。
-        # 缺這一節跟寫「（無）」對它是同一個結果，但前者可能是漏寫——所以要寫出來。
-        if not re.search(r"^## Domain Concepts\s*$", stext, re.M):
-            print(f"✗ {spec_path.parent.name} 沒有 `## Domain Concepts` 一節——"
-                  f"沒有新詞、沒改聚合也要寫「（無）」")
             problems += 1
 
         if not frs:

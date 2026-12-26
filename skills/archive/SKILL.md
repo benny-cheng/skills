@@ -2,7 +2,7 @@
 name: archive
 description: >
   一個 feature 的票全部合回之後收尾：把 `spec.md` 與 `plan.md` 講定、已經做出來的東西併進專案的真實來源——
-  `docs/CONTEXT.md`（詞彙）、`docs/DOMAIN-MODEL.md`（聚合、不變條件）、`docs/DATABASE-SCHEMA.md`（資料表）、
+  `docs/DOMAIN-MODEL.md`（聚合、不變條件）、`docs/DATABASE-SCHEMA.md`（資料表）、
   `docs/TECH.md`（Tech Stack、Commands、Project Structure、Code Style、Boundaries），並把交付的 `spec.md` 寫成
   `docs/specs/<feature>/spec.md`（這個 feature 現在的規格）——再把整個
   `specs/ongoing/<date>-<feature>/` 用 `git mv` 搬進 `specs/sleeping/`（做完的任務與它的歷程）。只動 ai-bdd 維護的區塊，
@@ -18,12 +18,12 @@ disable-model-invocation: true
 
 | | |
 | --- | --- |
-| **職責** | 把一個做完的 feature 併進專案的真實來源：`docs/` 四份現況檔照它增修、`docs/specs/<feature>/spec.md` 寫成它現在的規格，再把它的目錄搬進 `specs/sleeping/` |
-| **讀** | `specs/ongoing/<date>-<feature>/` 的 `spec.md`（`## Domain Concepts` 的 `### 詞彙`）、`plan.md`（技術決定、`## Domain Model`、`## Database Schema` 的變更摘要）、`contracts/database.dbml`、`tasks.md`（全部勾完）、涵蓋的 `.feature`（`@review`）、`docs/` 既有的四份檔與 `docs/specs/<feature>/spec.md` |
-| **寫** | `docs/CONTEXT.md`（只追加）；`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`docs/TECH.md` 裡 ai-bdd 維護的區塊；`docs/specs/<feature>/spec.md`（整份）；`git mv` 這個 feature 的目錄到 `specs/sleeping/` |
+| **職責** | 把一個做完的 feature 併進專案的真實來源：`docs/` 三份現況檔照它增修、`docs/specs/<feature>/spec.md` 寫成它現在的規格，再把它的目錄搬進 `specs/sleeping/` |
+| **讀** | `specs/ongoing/<date>-<feature>/` 的 `spec.md`、`plan.md`（技術決定、`## Domain Model`、`## Database Schema` 的變更摘要）、`contracts/database.dbml`、`tasks.md`（全部勾完）、涵蓋的 `.feature`（`@review`）、`docs/` 既有的三份檔與 `docs/specs/<feature>/spec.md` |
+| **寫** | `docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`docs/TECH.md` 裡 ai-bdd 維護的區塊；`docs/specs/<feature>/spec.md`（整份）；`git mv` 這個 feature 的目錄到 `specs/sleeping/` |
 | **上游** | `implement`（讓最後一張票完成的那次合回之後） |
 | **下游** | 無；要改這個 feature 時開新的 `specs/ongoing/<date>-<feature>/`，`specs/sleeping/` 的不搬回來 |
-| **不做** | 不訪談、不改 `spec.md`／票節／`.feature`、不改程式碼、不改寫 `docs/CONTEXT.md` 既有的段落、不動區塊外的內容、不判斷實作對不對 |
+| **不做** | 不訪談、不改 `spec.md`／票節／`.feature`、不改程式碼、不碰 `docs/CONTEXT.md`（專案自己維護的詞彙）、不動區塊外的內容、不判斷實作對不對 |
 
 **只搬已經講定、已經做出來的東西。** `docs/` 是系統現在長怎樣；這一步不做任何新決定。
 兩個地方各管一件事：`specs/sleeping/<date>-<feature>/` 是**做完的任務**——意圖、規格、計畫、票，當時怎麼想的；
@@ -40,14 +40,14 @@ disable-model-invocation: true
 | 情況 | 改用 |
 | --- | --- |
 | 還有票沒勾完、或某個 `.feature` 還是 `@wip`／`@ready` | `implement` 把票做完 |
-| 要改詞彙 | `spec`（寫在 `spec.md` 的 `## Domain Concepts`；做完時由本 skill 追加進 `docs/CONTEXT.md`） |
+| 要改詞彙 | 專案自己改 `docs/CONTEXT.md`；ai-bdd 只讀它 |
 | 要改聚合或資料表 | `plan`（由 `data-models` 寫在 `plan.md` 的 `## Domain Model` 與 `contracts/database.dbml`） |
 | 要改一個已經在 `specs/sleeping/` 的 feature | 開新的 `specs/ongoing/<date>-<feature>/` 與 `intent.md`，再跑 `spec` |
 | 要判斷實作是不是真的滿足規格 | REVIEW／VERIFY（未實作） |
 
 ## 參考檔案
 
-- `references/docs-format.md` — `docs/` 四份檔的骨架、區塊標記、修訂紀錄。**改 `docs/` 之前先讀**
+- `references/docs-format.md` — `docs/` 三份檔的骨架、區塊標記、修訂紀錄。**改 `docs/` 之前先讀**
 - `references/domain-model-format.md` — `docs/DOMAIN-MODEL.md` 與 `plan.md` `## Domain Model` 共用的骨架
 - `../data-models/references/data-format.md` — `plan.md` 的 `## Domain Model`、`## Database Schema` 與 `contracts/database.dbml` 長什麼樣
 - `../plan/references/tech-format.md` — `plan.md` 技術決定各節的格式，`docs/TECH.md` 照它
@@ -74,7 +74,7 @@ Check if: `docs/specs/<feature>/spec.md` 已經存在時，`spec.md` 的 `**基�
 | 步驟 | 做什麼 | 要問使用者嗎 |
 | --- | --- | --- |
 | 1 | 先查區塊與現況規格有沒有被手改過，再讀 `spec.md`、`plan.md` 與 `docs/` 現況，列出要改的條目 | 手改過、沒有區塊的舊檔、或衝突時要 |
-| 2 | 增修 `docs/` 四份檔，記修訂紀錄；寫 `docs/specs/<feature>/spec.md` | — |
+| 2 | 增修 `docs/` 三份檔，記修訂紀錄；寫 `docs/specs/<feature>/spec.md` | — |
 | 3 | `git mv` 到 `specs/sleeping/`，跟第 2 步同一個 commit | — |
 
 ### 1. 讀，列出要改的
@@ -94,7 +94,6 @@ Check if: `docs/specs/<feature>/spec.md` 已經存在時，`spec.md` 的 `**基�
 
 | `docs/` 的檔 | 從哪裡來 | 怎麼比 |
 | --- | --- | --- |
-| `CONTEXT.md` | `spec.md` `## Domain Concepts` 的 `### 詞彙` | 新的詞追加在表尾；已經有、定義一樣的不動；已經有、定義不同的**停**——`spec` 第 4 步該擋下它，到這裡代表漏了 |
 | `DOMAIN-MODEL.md` | `plan.md` `## Domain Model` | 新的聚合加進去；改了既有聚合的，照那個聚合的「原本是什麼、為什麼改」記修訂紀錄 |
 | `DATABASE-SCHEMA.md` | `contracts/database.dbml`，與 `plan.md` `## Database Schema` 的變更摘要 | 新表加區塊；修改的表照 DBML 裡改完的樣子重寫那個區塊；刪除的表拿掉區塊。三種都照摘要表的「原本是什麼、為什麼改」記修訂紀錄。搬進去時拿掉欄位 `note` 的 `守住：` 與表 `Note` 裡的聚合與變更（聚合歸屬只記在 `DOMAIN-MODEL.md`），`來源` 前面加 `<date>-<feature>` |
 | `specs/<feature>/spec.md` | 這次交付的 `spec.md`，整份 | 不比條目：整份換成這次的版本。`<feature>` 是目錄名去掉開頭的 `<date>-` |
@@ -104,7 +103,7 @@ Check if: `docs/specs/<feature>/spec.md` 已經存在時，`spec.md` 的 `**基�
 
 ### 2. 增修 `docs/`
 
-產出：改過的 `docs/` 四份檔（各自追加一列修訂紀錄），與 `docs/specs/<feature>/spec.md`
+產出：改過的 `docs/` 三份檔（各自追加一列修訂紀錄），與 `docs/specs/<feature>/spec.md`
 
 照 `references/docs-format.md`〈區塊標記〉：檔不存在就新建，存在就只改 ai-bdd 的區塊、沒有就在檔尾
 加。每份改過的檔在 `修訂紀錄` 區塊追加一列。
@@ -119,7 +118,7 @@ MUST: 區塊的內容跟上一次 `archive` 寫的不一樣（有人手改過）
 | 碰到 | 怎麼辦 |
 | --- | --- |
 | `spec.md`／`plan.md` 跟 `docs/` 現況衝突（同一條，兩邊說法不同，而它們沒有記這是一次改動） | **停**，列出兩邊原文問使用者——可能是 spec 抄錯，也可能是現況過期 |
-| `spec.md` 的 `### 詞彙`、或 `plan.md` 某節寫「（無）」 | 對應的那份檔不動，回報裡說明 |
+| `plan.md` 某節寫「（無）」 | 對應的那份檔不動，回報裡說明 |
 
 **現況規格整份由本 skill 寫。** `docs/specs/<feature>/spec.md` 是這次交付的 `spec.md` 原樣複製，只在第一行之前加一行：
 
@@ -155,20 +154,19 @@ MUST: commit 標題固定寫 `docs: archive <date>-<feature>`——下一次查�
 
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
-| `docs/CONTEXT.md` | 2 | `../spec/references/spec-format.md`〈Domain Concepts〉的詞彙表，一列一詞照抄 |
 | `docs/DOMAIN-MODEL.md` | 2 | `references/domain-model-format.md` |
 | `docs/DATABASE-SCHEMA.md`、`docs/TECH.md` | 2 | `references/docs-format.md` |
 | `docs/specs/<feature>/spec.md` | 2 | `../spec/references/spec-format.md`；第一行前加〈2. 增修 `docs/`〉那一行註解 |
 | `specs/sleeping/<date>-<feature>/` | 3 | 從 `specs/ongoing/` `git mv` 過來，內容不變 |
 
-MUST NOT: 寫 `docs/` 底下這四份與 `docs/specs/` 以外的任何檔，或改 `specs/` 底下任何檔的內容。`docs/CONTEXT.md` 只追加，不改寫既有的列。
+MUST NOT: 寫 `docs/` 底下這三份與 `docs/specs/` 以外的任何檔（包括 `docs/CONTEXT.md`），或改 `specs/` 底下任何檔的內容。
 
 ## Verification
 
 交回前逐項確認；任何一項答「否」就不交——修好，或在回報裡明說哪一項沒過：
 
 - [ ] 開工前每張票都勾完、涵蓋的 `.feature` 都是 `@review`
-- [ ] `docs/` 只改了四份檔與 `docs/specs/<feature>/spec.md`；三份有區塊的只改了區塊裡的內容，`CONTEXT.md` 只在表尾追加
+- [ ] `docs/` 只改了三份檔與 `docs/specs/<feature>/spec.md`，只改了區塊裡的內容；`docs/CONTEXT.md` 沒有被碰
 - [ ] `docs/specs/<feature>/spec.md` 是這次交付的 `spec.md` 原樣複製加一行註解；手改過的先停下問了
 - [ ] 每條寫進 `docs/` 的內容都指得出來自 `spec.md` 或 `plan.md` 的哪一節、保留了來源
 - [ ] 改過的檔都在 `修訂紀錄` 追加了一列
@@ -185,5 +183,5 @@ MUST NOT: 寫 `docs/` 底下這四份與 `docs/specs/` 以外的任何檔，或�
 1. `docs/` 改了哪幾份、哪些區塊；哪幾份沒動、為什麼；`docs/specs/<feature>/spec.md` 是新建還是換新
 2. 有沒有停下來問的衝突或手改過的區塊
 3. 這個 feature 已搬到 `specs/sleeping/<date>-<feature>/`；之後要改它，開新的 `specs/ongoing/<date>-<feature>/` 與 `intent.md`，再跑 `/spec`
-4. `docs/` 只放結構（詞彙、聚合、資料表、技術現況）；行為的現況——規則怎麼算——住在 `features/*.feature`
+4. `docs/` 只放結構（聚合、資料表、技術現況；詞彙在專案自己維護的 `docs/CONTEXT.md`）；行為的現況——規則怎麼算——住在 `features/*.feature`
    與 `docs/specs/<feature>/spec.md`；`specs/sleeping/` 留的是這次怎麼做出來的

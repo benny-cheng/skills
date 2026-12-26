@@ -35,7 +35,7 @@
 
 - 句中業務世界本來就有的字串（讀者證號 `"R-001"`、人名、狀態名）加雙引號；數字（`1`）與系統配發、只用來定址的 ID
   （`課程 <id>`）不加；Data Table 的值一律不加引號。界線與理由見 `../../formulation/references/step-grammar.md`〈引號〉
-- 參數名用繁體中文，跟 `spec.md` 的 `### 詞彙` 一致
+- 參數名用繁體中文，跟 `spec.md` FR／AC 的用詞與 `docs/CONTEXT.md` 一致
 
 ## G7 Then 不只看回應 —— `MUST`
 

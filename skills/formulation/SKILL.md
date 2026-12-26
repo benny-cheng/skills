@@ -39,7 +39,7 @@ disable-model-invocation: true
 | `spec.md` 不存在 | `spec`（它從 `intent.md` 寫 `spec.md`） |
 | story 的 `#### Question` 還有 `- Q-<n>` | 使用者補 `intent.md`，再跑 `spec` |
 | 要決定 seam（情境跑在哪一層測試） | `plan` |
-| 要定詞彙或切 story | `spec`（詞彙寫在 `spec.md` 的 `## Domain Concepts`；切 story 用 `story-splitting`） |
+| 要切 story | `spec`（切 story 用 `story-splitting`）；詞彙由專案自己維護在 `docs/CONTEXT.md` |
 | 要決定實作順序、切票 | `plan` |
 | 要稽核既有 `.feature` 寫得好不好、步驟對不對得到 DSL | `gherkin-and-dsl`（單獨叫用只回報）；`.feature` 與 `spec.md` 的覆蓋仍跑本 skill 的 `scripts/check_spec.py` |
 
@@ -102,13 +102,13 @@ NEVER: `spec.md` 不存在時憑需求描述直接寫 `.feature`——那會產�
 
 | 讀什麼 | 為了什麼 |
 | --- | --- |
-| `specs/ongoing/<date>-<feature>/spec.md` | **唯一的規範來源**——`## User Stories` 底下的 FR 與 AC 是這一步要翻譯的全部內容，`### Persona` 是 `Feature:` 敘述裡角色的來源，`### Goals`／`### Non-Goals` 劃出碰不得的界線 |
-| `spec.md` 的 `## Domain Concepts` 與 `docs/CONTEXT.md` | **措辭的來源**——前者是這個 feature 定下的詞，後者是專案既有的詞。同一個概念在不同 `.feature` 裡換一個說法，封閉文法的重用就從第一份開始漂移 |
+| `specs/ongoing/<date>-<feature>/spec.md` | **唯一的規範來源**——`## User Stories` 底下的 FR 與 AC 是這一步要翻譯的全部內容，story 的 `身為` 是 `Feature:` 敘述裡角色的來源，`## Out of Scope` 劃出碰不得的界線 |
+| `spec.md` 的 FR／AC 用詞與 `docs/CONTEXT.md` | **措辭的來源**——前者是這個 feature 用的詞，後者是專案既有的詞。同一個概念在不同 `.feature` 裡換一個說法，封閉文法的重用就從第一份開始漂移 |
 | 既有的 `.feature` 與 `features/dsl.md` | 已經定下的步驟樣板與它們的實作語意，能套就不要另造 |
 | `specs/ongoing/<date>-<feature>/acceptance/*.feature` | **用語的參考**——挑步驟句型、寫 `Feature:` 敘述、取參數名時，優先用業務方在驗收旅程裡讀過的詞，讓兩層講同一套話 |
 
 MUST NOT: 從驗收旅程新增 `spec.md` 沒有的例子、場景或 `Then`——旅程刻意少、句子不受封閉文法約束，當成來源的話，
-漏掉的 AC 與自由發揮的句子會流進可執行的那一層。用語打架時以 `spec.md` 的 `## Domain Concepts` 為準、再來是
+漏掉的 AC 與自由發揮的句子會流進可執行的那一層。用語打架時以 `spec.md` 的 FR／AC 為準、再來是
 `docs/CONTEXT.md`，回報給使用者，不改旅程。
 
 寫新樣板之前先 grep 一次既有的 `.feature`——最容易被跳過、代價最貴：封閉文法的價值全在重用。
@@ -367,7 +367,7 @@ python3 <skill>/scripts/check_spec.py <專案根>
 
 **關鍵字用英文，名稱與步驟用中文。** 不加 `# language:` 那一行（英文是預設方言）。完整骨架見步驟 3 的範例。
 
-`Feature:` 底下的敘述寫這則 story 的「作為⋯我要⋯以便⋯」：角色抄 `spec.md` 的 `### Persona`，能力與價值從涵蓋的 FR 濃縮（起點是
+`Feature:` 底下的敘述寫這則 story 的「作為⋯我要⋯以便⋯」：角色抄 story 的 `身為`，能力與價值從涵蓋的 FR 濃縮（起點是
 `## User Stories` 的切法說明）——它是這份規格存在的理由，而讀 `.feature` 的人不會同時開著 `spec.md`。
 
 ### 狀態 tag —— 每個檔恰好一個

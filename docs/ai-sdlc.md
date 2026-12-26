@@ -230,7 +230,7 @@ operation 與表名，場景很容易寫成「Then 回應 201」，所以有兩�
 **三份設計留在同一個 skill，不拆成 `api-plan`／`data-plan`／`domain-plan`（aixbdd 的做法）。** 聚合邊界、
 資料表的切法、operation 的形狀三者互相約束，要並排讀才看得見衝突；拆給三個擁有者，衝突只會在實作時才
 浮現。所以聚合與不變條件也從 `spec.md` 移到 `plan.md` 的 `## Domain Model`：聚合邊界是設計判斷，不是需求方的決定。
-`spec.md` 的 `## Domain Concepts` 只留詞彙。
+`spec.md` 的 `## Domain Concepts` 只留詞彙（2026-12-26 連詞彙也拿掉，見〈`spec.md` 為什麼長這樣〉）。
 
 PLAN 的後半是**執行**：哪裡危險、能不能並行、合回時哪些檔會相撞，以及把工作切到一個 fresh
 session 做得完。實作者讀 `plan.md` 的技術決定、三份設計與自己那張票節就夠（票由 `plan` 切到
@@ -268,25 +268,41 @@ session 做得完。實作者讀 `plan.md` 的技術決定、三份設計與自�
 
 ### `spec.md` 為什麼長這樣
 
-格式本身在 `skills/spec/references/spec-format.md`，這裡只留理由與歷史（2026-12-25 從格式檔搬出來）。
+格式本身在 `skills/spec/references/spec-format.md`，這裡只留理由與歷史。
+
+**2026-12-26：從讀者倒推，收成 8 節。** 一節留不留，看說不說得出誰讀它、讀了做什麼。骨架借了三個地方：
+mattpocock `to-spec` 的 Problem Statement、Out of Scope、Further Notes；addyosmani `spec-driven-development` 的三級
+Boundaries（Always／Ask first／Never）與 Success Criteria、`## Open Questions`；aixbdd `specify` 把 AC、FR、NFR 收在
+story 底下的寫法。`intent.md` 的六項各對到一節：Outcome、Why now 到 Problem Statement，User 到 story 的 `身為`，
+Constraint 到 Boundaries，Success 到 Success Metrics，Out of scope 到 Out of Scope。
+
+拿掉的節與理由：
+
+- **Background、Goals、Scope**：Problem Statement 一句話就夠；交付的能力就是 story 本身，Scope 的表只是 story 的索引。
+- **Persona**：它的用處是讓 `身為 P-<n>` 有東西可指；直接寫角色名就不需要。會影響規則真假的身分條件本來就該寫進 AC 的 Given。
+- **Domain Concepts**：`spec` 不產詞彙。`docs/CONTEXT.md` 從此由專案自己維護、ai-bdd 只讀，`archive` 不再寫它；
+  `check_spec.py` 第 18 項取消。代價是新詞沒有自動進 `CONTEXT.md` 的路，要專案自己補。
+- **Assumptions**：「沒問過、先當真」在這條流程裡就是一題 Q——`spec` 不准自己假設；寫成假設，它就跟問過的限制長得一樣。
+  限制與跨 story 的 NFR 進 Boundaries，NFR 寫成 Always。
+- **Edge Cases**：它是一個檢查動作，不是交付物——五類邊界每類的結果不是 AC 就是 Q，兩者都已經有地方住。
+
+story 新增「獨立驗證」一行（取自 aixbdd 的「獨立驗證方式」）：`plan` 切垂直切片時，「做完能 demo 什麼」直接從這裡讀。
+
+**之前的設計留下來的部分：**
 
 - **AC 排在 FR 前面。** 需求方最讀得懂「週四借出 → 到期日是兩週後的週四」這種情境，不是 EARS 句型；先例子後規則，
-  跟 Example Mapping 先擺綠卡再收斂成藍卡同一個順序。整則 story 對應一張桌面：🟨 story、🟩 AC、🟦 FR、🟥 `#### Question`。
+  跟 Example Mapping 先擺綠卡再收斂成藍卡同一個順序。
 - **AC 只有一層，而且帶 Given／When／Then。** v2 有兩層：`AC` 給 PM（不含數字）、`EX` 給 FORMULATION（含數字）。
   一層寫不清楚的東西，兩層只會在兩個地方各寫一半，v3 合成一層。單行例子把前置狀態藏起來（讀者證有效嗎？那天休館嗎？），
-  `formulation` 寫 `.feature` 時卻必須回答——於是它自己編一個。那不是 FORMULATION 不守規矩，是前面沒把話講完。
-- **叫 AC 不叫 Example。** 產物是 PRD，讀者帶著 PRD 的詞彙來；手法的詞彙不覆蓋產物的詞彙。要知道一個詞義衝突：
-  Matt Wynne 把藍卡描述成 "a business rule or acceptance criterion"，在 Example Mapping 裡 AC 是藍卡；主流 PRD／Jira
-  用法裡 AC 是那串 Given/When/Then。這裡用 PRD 的。
+  `formulation` 寫 `.feature` 時卻必須回答——於是它自己編一個。
+- **叫 AC 不叫 Example。** 產物是 PRD，讀者帶著 PRD 的詞彙來；手法的詞彙不覆蓋產物的詞彙。Matt Wynne 把藍卡描述成
+  "a business rule or acceptance criterion"，在 Example Mapping 裡 AC 是藍卡；主流 PRD／Jira 用法裡 AC 是那串 Given/When/Then。這裡用 PRD 的。
 - **AC 不巢狀在 FR 底下、用粗體項目不用標題。** AC 底下還要掛 Given／When／Then，用標題會走到 H6；不巢狀了，
   就要在行尾自己標「（驗 FR-<n>）」。
 - **接縫上兩個名字是設計。** `FR` ↔ `@rule`、`AC` ↔ `@example`：同一份產物裡兩個名字才是缺陷，兩份產物各用母語、
   接縫寫明對應不是。
-- **Persona 在 v1 Actors 的三欄上加了「他要什麼」「現在什麼讓他痛」。** FR 掛在 story、story 掛在 persona，沒有目標的
-  persona 會產出沒有理由的 story。需求方常在轉述別人的痛，所以「無資料」是合法的值。
 - **不放問答與原文。** `check_spec.py` 的雙向覆蓋靠比對兩份獨立的表述：`spec.md` 的 FR／AC 與 `.feature` 的場景。
-  2026-11-29 以前問答整份抄進 `spec.md`，FR／AC 行尾標 `← Q-<n>`，詞彙表有 `來源` 欄，`check_spec.py` 第 14 項擋沒有來源的
-  規則；之後不追溯，問答留在旁邊的 `interview-log.md`、`spec.md` 只抄 `### 原文`。2026-12-23 起連那份紀錄與 `### 原文`
+  2026-11-29 以前問答整份抄進 `spec.md`、FR／AC 行尾標 `← Q-<n>`；之後不追溯。2026-12-23 起連紀錄與 `### 原文`
   都拿掉（見〈2026-12-23：技能之間只靠檔案交接〉）。
 - **G/W/T 與 `.feature` 字面重複是已知弱點。** `spec.md` 的是談定的，`.feature` 的是可執行的（還要套封閉步驟文法與
   `Rule:`）。沒有東西檢查兩者一致；格式檔最後列了所有沒有腳本檢查的規則。

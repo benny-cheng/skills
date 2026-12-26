@@ -17,7 +17,7 @@ disable-model-invocation: true
 | | |
 | --- | --- |
 | **職責** | 把一份規格裡的資料設計成聚合與資料表：每條不變條件有聚合守住，資料庫守得住的有約束；每張表屬於一個聚合 |
-| **讀** | `spec.md` 的 FR／AC、`### 詞彙`、`## Assumptions / Constraints`、`## Non-Functional Requirements`；`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`（有的話）；專案既有的 migration 與 repository；`plan` 傳來的 seam |
+| **讀** | `spec.md` 的 FR／AC、`## Boundaries`、story 的 `#### NFR`；`docs/CONTEXT.md`、`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`（有的話）；專案既有的 migration 與 repository；`plan` 傳來的 seam |
 | **寫** | 流程內：`specs/ongoing/<date>-<feature>/plan.md` 的 `## Domain Model` 與 `## Database Schema`（變更摘要）、`specs/ongoing/<date>-<feature>/contracts/database.dbml`；單獨：不寫檔，設計只印在終端 |
 | **上游** | `plan`（〈設計〉在 seam 之後 DELEGATE）；也可單獨使用 `/data-models` |
 | **下游** | 回 `plan`，接著 DELEGATE `api-and-interface-design` |
@@ -83,7 +83,7 @@ Check if: 流程內時 `plan` 已經定了 seam。不成立就停下，交回 `p
 產出：每個碰到的聚合與表的變更標記；高影響改動的使用者回覆
 
 1. READ `docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`（沒有就是第一個 feature，全部是新增）與專案既有的 migration。
-2. 從 FR／AC 與 `### 詞彙` 列出這次碰到的聚合與表，每一項標一個變更：`新增`、`修改`、`刪除`、`不變`。`不變` 的不寫進
+2. 從 FR／AC 的用詞（對照 `docs/CONTEXT.md`）列出這次碰到的聚合與表，每一項標一個變更：`新增`、`修改`、`刪除`、`不變`。`不變` 的不寫進
    產物，只用來確認沒漏看。
 3. ASK 高影響的 `修改` 與 `刪除`：改了既有資料的生命週期、唯一鍵、關聯方向、對外看得到的欄位，或換了儲存方式。攤出
    「原本是什麼、要改成什麼、為什麼、既有資料怎麼辦」，使用者確認了才寫，行尾標 `← 使用者 <日期>`。

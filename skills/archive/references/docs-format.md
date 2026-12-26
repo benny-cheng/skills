@@ -6,13 +6,11 @@
 
 | 檔 | 裝什麼 | 從哪裡來 |
 | --- | --- | --- |
-| `docs/CONTEXT.md` | 詞彙 | `spec.md` `## Domain Concepts` 的 `### 詞彙`；只追加，不用區塊標記 |
 | `docs/DOMAIN-MODEL.md` | 聚合、不變條件、跨聚合的規則 | `plan.md` `## Domain Model`；骨架見 `domain-model-format.md` |
 | `docs/DATABASE-SCHEMA.md` | 資料表與欄位、索引與約束（DBML） | `contracts/database.dbml`，拿掉欄位 `note` 的 `守住：` 與表 `Note` 裡的聚合與變更（聚合歸屬在 `DOMAIN-MODEL.md`） |
 | `docs/TECH.md` | Tech Stack、Commands、Project Structure、Code Style、Boundaries | `plan.md` 技術決定的同名五節 |
 
-`docs/CONTEXT.md` 不包區塊：它的規則從來就是「只建立或追加，不改寫既有段落」，專案自己也會加詞，
-不必分 ai-bdd 寫的與人寫的。檔不存在就新建，第一行是表頭（欄位同 `### 詞彙`）。
+`docs/CONTEXT.md`（詞彙）不在這裡：它由專案自己維護，`archive` 不寫，`formulation`、`spec-by-example` 等只讀它取用詞。
 
 ---
 

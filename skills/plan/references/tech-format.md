@@ -98,12 +98,12 @@ MUST: 這個標記不是裝飾。少了它，「這個決定是從某條 FR 或�
 - HTTP 層沿用既有的 chi router，不另起一套 ← 推論
 ```
 
-**跟 `## Assumptions / Constraints` 怎麼分邊：限制的來源在不在我們的控制範圍內。**
+**跟 `spec.md` 的 `## Boundaries` 怎麼分邊：限制的來源在不在我們的控制範圍內。** `spec.md` 的那一節是需求方定的業務限制，這裡是技術上的規矩。
 
 | 這一條 | 進哪一節 |
 | --- | --- |
-| 館務會議否決自助借還書機 | `## Assumptions / Constraints`——外部決定的，我們改不了 |
-| 縣裡的讀者證系統只開放查詢介面 | `## Assumptions / Constraints`——外部既成事實 |
+| 館務會議否決自助借還書機 | `spec.md` `## Boundaries`——外部決定的，我們改不了 |
+| 縣裡的讀者證系統只開放查詢介面 | `spec.md` `## Boundaries`——外部既成事實 |
 | 不准引入需要授權費的套件 | `## Tech Stack`——我們自己的規矩 |
 | 沿用既有的 router 不另起 | `## Tech Stack`——我們自己的選擇 |
 
@@ -211,9 +211,9 @@ MUST: 每一條照樣標來源。`要先問` 的條目要寫**該問誰**——�
 等於把一件事掛起來而沒有人接。該問誰要指向誰才算數，判準見 `../../spec/references/spec-format.md`
 〈Document Overview 的三個部分〉那條 MUST，**不要在這裡抄一份**。
 
-MUST NOT: 把 `spec.md` `### Non-Goals` 裡「不做」的能力搬進 `絕對不做`。
-兩者不同：Non-Goals 是**這次不做**，`絕對不做` 是**做了要負責**。
-下一期可能會做的東西進 Non-Goals；下一期也不准做的才進這裡。
+MUST NOT: 把 `spec.md` `## Out of Scope` 裡「不做」的能力搬進 `絕對不做`。
+兩者不同：Out of Scope 是**這次不做**，`絕對不做` 是**做了要負責**。
+下一期可能會做的東西進 Out of Scope；下一期也不准做的才進這裡。
 
 **空著的分類保留標題並寫為什麼空。** 三張清單都空的 feature 是存在的（純查詢、
 沒有副作用），但那要寫出來——空清單與沒想過在檔案上長得一樣。
@@ -264,7 +264,7 @@ MUST NOT: 把 `spec.md` `### Non-Goals` 裡「不做」的能力搬進 `絕對�
   - 不選 <B>：<為什麼>；不選 <C>：<為什麼>
 ```
 
-**NFR 怎麼落地**：`spec.md` 的每條 NFR 與 `## Assumptions / Constraints` 裡的限制，落成具體的處理方式。
+**NFR 怎麼落地**：`spec.md` story 的每條 NFR 與 `## Boundaries` 裡的限制（含寫成 Always 的品質屬性），落成具體的處理方式。
 
 | 情況 | 怎麼處理 | 守哪條 | 來源 |
 | --- | --- | --- | --- |

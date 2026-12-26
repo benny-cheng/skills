@@ -1,13 +1,9 @@
 ---
 name: plan
 description: >
-  SPEC 說要做成什麼，PLAN 說用什麼做、怎麼排、切成哪幾張票——照 addyosmani 的 planning-and-task-breakdown 五步走：
-  唯讀收集 `spec.md` 與專案現況（`spec.md` 還列著的問題照抄進 `## 缺口`）；Step 2 之前先定 seam，再設計三份可以直接照著寫程式的東西——Domain Model
-  與 Database Schema（DELEGATE `data-models`，表寫成 `contracts/database.dbml`）、API 契約（DELEGATE `api-and-interface-design`，
-  寫成 `contracts/api.yaml`，沒有 HTTP 時寫程式碼層介面契約），並排對過，再 DELEGATE `formulation` 用業務語言寫 `.feature`、
-  定技術決定七節（seam 攤給使用者確認）；然後排依賴圖、
-  切成 tracer bullet、寫每張票、排序與 checkpoint、問要不要並行，把切法攤給使用者看、點頭才寫
-  `tasks.md`。不改 `spec.md`、`.feature` 只經 `formulation` 寫、不動 `api/openapi.yaml`、不寫程式。BDD 六步流程的 PLAN 步驟。
+  SPEC 說要做成什麼，PLAN 說用什麼做、怎麼排、切成哪幾張票：定 seam，設計 Domain Model、Database Schema、API 契約
+  （寫成 `contracts/`），DELEGATE `formulation` 用業務語言寫 `.feature`，定技術決定，排依賴圖、切成 tracer bullet，
+  切法點頭才寫 `tasks.md`。不改 `spec.md`、不寫程式。BDD 六步流程的 PLAN 步驟。
   觸發詞：「寫 plan」「執行計畫」「技術設計」「決定 seam」「驗收測試打在哪一層」「API 契約要怎麼定」
   「這個 feature 動哪些模組」「schema 怎麼定」「domain model 怎麼切」「聚合怎麼定」「依賴圖」
   「這批有什麼風險」「哪裡最危險」「這批要怎麼切」「拆成幾張票」「切票」「拆成 tasks」「先做哪一個」
@@ -31,10 +27,7 @@ disable-model-invocation: true
 | **下游** | `implement <票號>`（一張票一個全新 session）；`data-models`、`api-and-interface-design` 與 `formulation` 由〈設計〉DELEGATE |
 | **不做** | 不改 `spec.md`、不自己寫或改 `.feature`（只經 `formulation`）、不動 `api/openapi.yaml`、不寫 migration、不訪談需求、不寫程式、不動開工了的票（只准補 `接合點`／`Blocked by`／`大小`）、不派工 |
 
-**Plan Mode：只寫 `plan.md`、`contracts/` 與 `tasks.md`，不寫程式、不改 `spec.md`、切法點頭才寫。**
-- 程式碼、migration、`api/openapi.yaml` 都是 `implement` 做票時才碰
-- 需求有洞寫進 `## 缺口` 交回 `spec`，不順手補、不順口問掉——要做成什麼只看 `spec.md`；技術題才在這裡問
-- 票寫進 `tasks.md` 就有人照著開工，切錯的代價在實作時才付——所以先攤給使用者
+**Plan Mode：只寫 `plan.md`、`contracts/` 與 `tasks.md`；票寫進 `tasks.md` 就有人照著開工，所以切法先攤給使用者。**
 
 ## 使用時機
 
@@ -69,12 +62,7 @@ disable-model-invocation: true
 - `../data-models/SKILL.md` — 〈設計〉DELEGATE，設計 `## Domain Model` 與 `contracts/database.dbml`
 - `../api-and-interface-design/SKILL.md` — 〈設計〉DELEGATE，設計 API 契約
 - `../formulation/SKILL.md` — 〈設計〉DELEGATE，把 `spec.md` 寫成 `.feature`
-- addyosmani/agent-skills 的 `planning-and-task-breakdown`（MIT）——整個流程的骨架：Step 1 唯讀收集（Plan Mode）、
-  Step 2 依賴圖、Step 3 垂直切片、Step 4 每張票的寫法、Step 5 順序與 checkpoint；Task Sizing（XS–XL，L 以上要拆）、
-  「先定契約，再並行」、「不覆寫還有沒勾的計畫」、`## Open Questions`（本專案的 `## 缺口`）、Common Rationalizations
-  與 Red Flags。本專案加上：Step 2 之前插一步〈設計〉
-- mattpocock/skills 的 `to-tickets`——tracer bullet 的三條規則、blocking edges、前置整理、wide refactor 的
-  expand–contract，以及〈ASK 切法〉的 Quiz：粒度、Blocked by、合併或再拆三問，點頭才寫
+- 骨架借自 addyosmani `planning-and-task-breakdown` 與 mattpocock `to-tickets`，借了哪些見 `RESOURCES.md`；本專案在 Step 2 之前插一步〈設計〉
 
 ## 前置確認（Ask user）
 
@@ -404,15 +392,12 @@ MUST NOT: 在這一步新增、刪除或改寫任何 FR、AC、story、範圍；
 判準：指著 `plan.md` 或 `tasks.md` 裡的任何一句話，說得出它是為了 `spec.md` 的哪條 FR 或 NFR 嗎？說不出來就是這一步
 僭越了。
 
-寫計畫時才發現的，依種類處理：
+場景驗不到、覆蓋缺口、三份設計對不上、依賴圖切不出票，去處寫在〈設計〉第 4、6、10 步與 Step 3 第 7 步。其餘寫計畫時才發現的：
 
 | 種類 | 例子 | 怎麼處理 |
 | --- | --- | --- |
 | **技術選擇** | 哪個 library、欄位叫什麼 | `## Further Notes` 的「留給 IMPLEMENT 的技術選擇」 |
 | **執行上的選擇** | 某個檢查要不要加 | 留給 IMPLEMENT 決定 |
-| **場景驗不到** | 〈設計〉第 10 步找到的 | 換說法看得到 → 再 DELEGATE `formulation`；怎麼換都看不到 → `## 缺口` 交回 `spec`（換驗法） |
-| **`.feature` 的覆蓋缺口** | 〈設計〉第 6 步 `formulation` 回報的：`spec.md` 漏了例子、規則與例子打架 | `## 缺口`，交回 `spec`；只少一個等價值的，進 `## Further Notes`（〈設計〉第 6 步的表） |
-| **三份設計對不上、依賴圖切不出票** | 表屬於兩個聚合、不變條件沒人守、operation 改兩個聚合；照圖排會把一條行為拆成兩半 | 錯在設計 → 不進 `## 缺口`：這一步當場改掉錯的那一份，記進 `## Further Notes` 的「技術決定的修訂」；錯在需求 → `## 缺口` 交回 `spec` |
 | **需求的洞** | 某條規則在某個情況下該怎麼做，沒人說過；兩條 FR 對同一個介面假設不一樣 | `## 缺口`，告訴使用者把答案補進 `intent.md`、再跑 `spec` |
 
 ## 常見的藉口與紅旗
@@ -423,9 +408,6 @@ MUST NOT: 在這一步新增、刪除或改寫任何 FR、AC、story、範圍；
 | 「票很明顯，不用寫」 | 照樣寫下來。寫出來的票才看得見藏著的依賴與被忘掉的邊界情況 |
 | 「我記得住」 | context 有限。寫下來的計畫活得過 session 邊界與 compaction |
 | 「舊的 `tasks.md` 過期了，整份換掉」 | 沒勾的票可能正在另一個 worktree 裡做；照〈再跑〉重切，不重編 |
-
-看到這些就停下來修：票說「實作這個功能」卻沒有驗收條件；票沒有 `**驗證**`；每張都是 L 或 XL；票與票之間沒有檢查點；
-沒照依賴圖排順序；沒問過就改了有勾的票；規劃到一半開始寫程式。
 
 ---
 
@@ -454,13 +436,13 @@ MUST: 只寫入 `specs/ongoing/<date>-<feature>/` 的 `plan.md`、`contracts/` �
 - [ ] 技術決定七節都在（空的寫了為什麼空），`## Implementation Decisions` 裡沒有 API 契約與 schema；模組表每列有「不負責」、架構圖的方框都在模組表或外部系統裡、每條 NFR 落成了一列處理方式；每條行尾有來源，每條 `← 推論` 同時列在 `## Further Notes`
 - [ ] 每個場景都對照過 seam；有要回 `spec` 的 `## 缺口` 時沒有切票
 - [ ] `## 依賴圖` 的節點是模組與契約；`## Risks` 每條指得出從哪條規則長出來、標了影響程度
-- [ ] 每張票答得出能 demo 什麼；每張票每一欄都在（沒有就「無」），模組照抄、沒有檔案路徑，接合點是路徑加種類；沒有 L 與 XL
-- [ ] 有 `contracts/api.yaml` 時，有契約的票驗收條件裡有「搬進 api/openapi.yaml 的 operation 與 contracts/api.yaml 一致」；程式碼層契約的票沒有這一條
-- [ ] 每張票的 `**驗證**` 有閘門命令；有 `涵蓋場景` 的票另有場景命令，tag 運算式跟 `涵蓋場景` 一一對應
-- [ ] 指著票裡的任何一句話，說得出它來自哪條 FR、`plan.md` 的哪一個技術決定、或哪個 `@example-N.M`
-- [ ] `## Risks` 影響程度「高」的票，在 `Blocked by` 允許的範圍內排在前面
-- [ ] `**可以同時開始**` 的票之間沒有共同的 `爭用` 接合點，也沒有兩張都要新建的東西
-- [ ] 沒有一張票排在它依賴的 `## 依賴圖` 節點之前；每一波（不並行時每 2–3 張票）之後有檢查點；`## Parallel Work` 記了使用者的回答
+- [ ] 每張票答得出能 demo 什麼；每一欄都在（沒有就「無」），模組照抄、沒有檔案路徑，接合點是路徑加種類；沒有 L 與 XL；
+      指著票裡的任何一句話，說得出它來自哪條 FR、`plan.md` 的哪一個技術決定、或哪個 `@example-N.M`
+- [ ] 每張票的 `**驗證**` 有閘門命令，有 `涵蓋場景` 的另有場景命令、tag 運算式跟 `涵蓋場景` 一一對應；有 `contracts/api.yaml`
+      時，有契約的票驗收條件裡有「搬進 api/openapi.yaml 的 operation 與 contracts/api.yaml 一致」，程式碼層契約的票沒有
+- [ ] 順序：沒有一張票排在它依賴的 `## 依賴圖` 節點之前，影響程度「高」的票在 `Blocked by` 允許的範圍內排在前面；每一波
+      （不並行時每 2–3 張票）之後有檢查點；`## Parallel Work` 記了使用者的回答；`**可以同時開始**` 的票之間沒有共同的 `爭用`
+      接合點、沒有兩張都要新建的東西
 - [ ] 寫 `tasks.md` 之前把切法攤給使用者、問過粒度／Blocked by／合併或再拆三件事，使用者點了頭
 - [ ] 再跑時，驗收條件已有勾的票只動了 `接合點`／`Blocked by`／`大小`，編號沒有重排或重用
 

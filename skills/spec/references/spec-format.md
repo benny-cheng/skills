@@ -2,6 +2,7 @@
 
 `spec` 寫它時讀這份；`formulation`、`plan` 讀它寫出來的東西。寫好的樣子見 `../examples/minimal-spec.md`。
 格式為什麼長這樣，見 [`docs/ai-sdlc.md`](../../../docs/ai-sdlc.md)〈`spec.md` 為什麼長這樣〉。
+這份只講**長什麼樣**；每一條寫得對不對的判準在 `../rules/`。
 
 - **只寫要做成什麼。** Tech Stack、seam、模組、契約、測試層級在 `plan.md`（`../../plan/references/plan-format.md`）。
 - **一個 feature 一份**：`specs/ongoing/<date>-<feature>/spec.md`，跟 `intent.md` 同目錄，裝這個 feature 的全部 story。
@@ -112,24 +113,18 @@ MUST NOT: 在這一節列「誰卡著哪幾題」。每一題自己寫了該問�
 
 - **標題** `### US-<n> · <slug>`：`<slug>` 是 kebab-case，**也是它的 `.feature` 檔名**，整份唯一；`check_spec.py`
   精確比對標題，優先級與句子都不寫進標題
-- **優先級** P1／P2／P3 加一句為什麼，決定 `plan` 的切片順序；`intent.md` 沒說就寫「（意圖檔沒說）」並列一題，不自己排
-- **獨立驗證**：只交付這一則時拿哪幾條 AC 就能 demo。它從 AC 推，不新增行為；`plan` 切票時「做完能 demo 什麼」從這裡讀。
-  指不出任何一條 AC 能單獨 demo，就是這則 story 切得不對（回 `story-splitting`）
-- **身為**後面直接寫角色名（讀者、館員），同一個角色整份只用一個名字；會影響規則真假的身分條件（持有效讀者證）寫進 AC 的 Given
+- **優先級** P1／P2／P3 加一句為什麼，決定 `plan` 的切片順序（`../rules/story-slicing.md` ST1）
+- **獨立驗證**：只交付這一則時拿哪幾條 AC 就能 demo；`plan` 切票時從這裡讀（ST2）
+- **身為**後面直接寫角色名（讀者、館員），同一個角色整份只用一個名字（ST3）
 - **四個分組順序固定**：AC → FR → NFR → Question。先例子後規則，需求方最讀得懂具體情境
 - **AC** 是一行摘要加 Given／When／Then 三行，行尾「（驗 FR-<n>）」，一條 AC 只驗一條 FR
 - **FR** 用 EARS 句式（六個 pattern 見 [`docs/sdd.md`](../../../docs/sdd.md)〈EARS〉）；`shall` 是 MUST，需求方明說「最好」
   才用 `should`。每條 FR 至少一條 AC
 - **NFR** 只服務這則 story 的放這裡，跨 story 的寫成 `## Boundaries` 的 Always
 
-MUST: 每條 AC 的 Given／When／Then 三行齊全。Given 寫不出來＝前置狀態沒人說過，列一題，不省略也不編。
-
 ### `#### Question`
 
-這則 story 還沒答的題，一題一項，寫法見〈Open Questions〉；沒有就寫「（空）——這則 story 沒有還沒答的題」。
-
-- 題號整份 `spec.md` 一個序列，是暫時的：答掉、寫成 FR／AC 後**整項刪掉**，題號不留、不被引用
-- `check_spec.py` 第 19 項只准 `Q-<n>` 出現在 `- Q-<n>：` 開頭
+這則 story 還沒答的題，一題一項，寫法見〈Open Questions〉與 `../rules/questions.md`；沒有就寫「（空）——這則 story 沒有還沒答的題」。
 
 ### 一條 FR 服務多則 story
 
@@ -145,29 +140,6 @@ MUST: 每條 AC 的 Given／When／Then 三行齊全。Given 寫不出來＝前�
 ```
 
 住的那則開頭的說明寫明它也驗了哪些別則的動作。
-
-### 五類邊界
-
-寫完每則 story 的 AC，照下面五類各找一次：失敗、併發、空值、重複、權限邊界。每一類的結果只有兩種去處——
-**有 AC 涵蓋**，或**列一題**在受影響 story 的 `#### Question`。不另寫一節，不在任何地方用一句「系統 MUST…」把規則寫掉。
-
-- 「不適用」只在 `intent.md` 說過時能用（「只有一位使用者、一台裝置」→ 併發不適用）；`intent.md` 沒說，就不是寫的人能判的
-- 掃過哪幾類、各自的結果，寫進 `spec` 的回報，不落地
-
-## 不追溯，但不准編
-
-FR／AC 行尾不標來源（沒有 `←`），問答不抄進來。代價：「需求方說過的」與「agent 補的」在檔上長得一樣，沒有腳本分得出來。
-
-MUST: `## User Stories` 的每條 FR、AC、優先級，以及 Problem Statement、Boundaries、Success Metrics、Out of Scope 的每一條，
-都說得出是 `intent.md` 哪一行。說不出來的不寫，列一題。有 `**基於**` 時，沿用基準沒改的那幾條追到上一次交付（它當時追過了），
-新增或改動的追到這次的 `intent.md`。
-
-推論只准用在**不改變行為的措辭**（story 的「身為…以便…」、獨立驗證、Problem Statement 的濃縮）。會改變一條 FR 或 AC 真假的推論
-——門檻、例外、預設值——就是沒說過的規則，列一題。
-
-**沒有假設。** 「沒問過、先當真」的東西不寫成假設，一律列一題：寫成假設，它就跟問過的限制長得一樣。
-
-判準：拿給需求方看，他會說「我說過」，還是「我沒這樣講」？
 
 ## 編號規則
 
@@ -230,19 +202,11 @@ MUST NOT: 把該進其他節的東西丟進來——下游沒有東西讀這一�
 
 | 欄位 | 寫什麼 |
 | --- | --- |
-| `- Q-<n>：` | 要問的事，一句話；題號暫時（見〈`#### Question`〉） |
+| `- Q-<n>：` | 要問的事，一句話；題號暫時 |
 | `**影響**` | 什麼定不下來（哪條 FR、AC、story） |
 | `**該問誰**` | `### 核心關係人` 表裡的某個關係人 |
 
-### 寫規格時發現的洞
-
-發現 `intent.md` 推不出某條規則、兩條 FR 打架、例子缺前置狀態（包括使用者把 `spec-by-example` 回報的標記寫回
-`intent.md` 之後再跑時）——**加一題**：受影響 story 的 `#### Question`，不屬於任何 story 就 `## Open Questions`，
-題號接現有最大的號。
-
-MUST NOT: 順手決定掉，或當場問使用者。使用者補了 `intent.md`，`spec` 再跑時寫成 FR／AC、刪掉那一題。
-
-**改主意也走同一條路**：使用者改 `intent.md`，`spec` 照它改規格；有 `plan.md` 的記修訂。
+什麼時候加一題、掛在哪、答掉怎麼處理：`../rules/questions.md`。
 
 ---
 
@@ -257,4 +221,4 @@ MUST NOT: 順手決定掉，或當場問使用者。使用者補了 `intent.md`�
 - FR 編號不重複——重複的 `**FR-1**` 會被併成一條，覆蓋率看起來剛好對上
 - AC 的 Given／When／Then 三行齊全——它只比對 `AC-<n>.<m>` 的編號有沒有 tag，不看底下寫了什麼
 - AC 的 Given／When／Then 與 `.feature` 的場景一致
-- 每條 FR／AC 都來自 `intent.md`（〈不追溯，但不准編〉）
+- 每條 FR／AC 都來自 `intent.md`（`../rules/traceability.md`）

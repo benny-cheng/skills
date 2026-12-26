@@ -42,7 +42,7 @@ Cucumber），內迴圈是 domain 與 use case 的單元測試。兩圈都先看
 | 還沒有 `.feature` | `plan`（它 DELEGATE `formulation`） |
 | `plan.md` 沒有技術決定（seam、埠、契約） | `plan` |
 | 要改 operation、`components` 或表的形狀 | `plan`（改 `contracts/api.yaml`／`contracts/database.dbml`）——本 skill 只照抄 |
-| 還沒有 `tasks.md`（包括票還寫在 `plan.md` `## 票` 裡、或還是 `tasks/` 目錄的舊格式） | `plan` |
+| 還沒有 `tasks.md` | `plan` |
 | 票之間的順序、要不要再切、哪幾張能同時做 | `plan` |
 | 只推進**一個場景**的 red／green／refactor 其中一步，而不是做一張票 | 使用者手動叫 `/behavior-driven-development`；本 skill 做票時第 3、4 步本來就委派它 |
 | 場景綠了之後「真的滿足它宣稱的情境嗎、鏈斷了嗎」 | REVIEW（`review`，未實作） |
@@ -75,8 +75,6 @@ Cucumber），內迴圈是 domain 與 use case 的單元測試。兩圈都先看
 4. 讀得到 `specs/ongoing/<date>-<feature>/` 的 `tasks.md` 這張票節、`plan.md`、`spec.md` 與涵蓋的 `.feature`
 
 - NEVER: `plan.md` 沒有技術決定時開始——seam、埠的形狀、錯誤分類都在那裡；沒有它，這一步會自己設計出沒有場景驗得到的東西
-- Check if 舊格式（`plan.md` 沒有 `## Domain Model`，或 `spec.md` 還有 `## Domain Model`／`### 聚合與不變條件`）→
-  停下，請使用者重跑 `/plan`（舊節由再跑 `/spec` 刪掉；`plan` 照〈再跑〉重切 `tasks.md`）——舊格式沒有可照抄的契約與資料表
 - MUST: 一個 session 一張票——撿起票的人只看過票節與 `plan.md`，這是 `plan` 的 Step 3 切票的上界；做到第二張時第一張的脈絡已經在擠
 - SHOULD: 跟別張票同時做時一張票一個 worktree；開工前看 `tasks.md`，跟正在做的票有共同的 `爭用` 接合點、或兩張都要新建同一個東西，就不要同時開——合不回來
 - MUST: 開工時工作區乾淨；一張票一個 commit，只 stage 這張票動到的檔——合回與回滾都以它為單位
@@ -178,7 +176,6 @@ go test -test.v ./test/acceptance/ -test.run "^TestFeatures/借書"  # 用名字
 
 - 第二行：`tasks.md` 裡驗收條件已全勾的票，把各自 `**驗證**` 的場景運算式接成一個「或」（實測場 godog 用逗號）；
   前置整理的票跳過；還沒有這種票就整行省略
-- 票節沒有 `**驗證**`（舊格式）：從 `涵蓋場景` 自己組，並在 `#### 缺口` 記一列
 - MUST: 每次跑場景都看輸出的**場景數**——運算式寫錯時 runner 常選到 0 個場景照樣成功（實測場 godog 對 `@a || @b`、`@a or @b` 就是），0 個場景的綠是假綠
 - MUST: 場景與閘門兩個都綠才算做完——閘門含 fmt、產碼過期、lint、`-race`，任一項紅而只回報「場景綠了」是這一步最常見的「完成」謊言
 - 閘門裡跑場景的那段也要看得到場景數；看不到就另帶旗標重跑一次
@@ -308,7 +305,6 @@ IMPORTANT: git 合得乾淨不等於合對了——兩張票各自新建同一�
 - [ ] 這個 session 只做了一張票
 - [ ] 有 `contracts/api.yaml` 時，`api/openapi.yaml` 裡這張票的 operation 與 `components` 跟它一致；migration 跟
   `contracts/database.dbml` 一致；要改形狀的記進了 `#### 缺口`，沒有在專案裡改
-- [ ] `plan.md` 有 `## Domain Model`、`spec.md` 沒有 `## Domain Model` 與 `### 聚合與不變條件`；不是就停下請使用者重跑 `/plan`
 
 ## 完成後
 

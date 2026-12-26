@@ -67,9 +67,6 @@ Check if: `docs/specs/<feature>/spec.md` 已經存在時，`spec.md` 的 `**基�
 重跑 `/spec`（把這次的改動重新套上去），再跑 `/plan` 對齊。`docs/specs/<feature>/spec.md` 不存在時，`spec.md` 不該有 `**基於**`，
 有就停下問。`specs/sleeping/<date>-<feature>/` 已經存在也停下：同一天同一個 feature 兩次交付，目錄名撞了。
 
-Check if: 舊格式——`plan.md` 沒有 `## Domain Model`，或 `spec.md` 還有 `## Domain Model` 或 `### 聚合與不變條件`。是就停下，請使用者
-重跑 `/plan`（`spec.md` 的舊節由再跑 `/spec` 刪掉）。舊格式不吃：聚合不在 `plan.md`，`DOMAIN-MODEL.md` 沒有來源可抄。
-
 ---
 
 ## 流程
@@ -179,8 +176,7 @@ MUST NOT: 寫 `docs/` 底下這四份與 `docs/specs/` 以外的任何檔，或�
 - [ ] commit 標題是 `docs: archive <date>-<feature>`
 - [ ] feature 目錄是 `git mv` 搬的，目錄裡的檔一個字都沒改；`docs/` 的改動與搬家在同一個 commit
 - [ ] 沒有改程式碼、`spec.md`、`plan.md`、票節或 `.feature`
-- [ ] `DOMAIN-MODEL.md` 照 `plan.md` `## Domain Model`、`DATABASE-SCHEMA.md` 照 `contracts/database.dbml` 與變更摘要（拿掉了 `守住：` 與表 `Note` 裡的聚合與變更）；
-  遇到舊格式（`plan.md` 沒有 `## Domain Model`、`spec.md` 有 `## Domain Model` 或 `### 聚合與不變條件`）停下請使用者重跑 `/plan`
+- [ ] `DOMAIN-MODEL.md` 照 `plan.md` `## Domain Model`、`DATABASE-SCHEMA.md` 照 `contracts/database.dbml` 與變更摘要（拿掉了 `守住：` 與表 `Note` 裡的聚合與變更）
 
 ## 完成後
 

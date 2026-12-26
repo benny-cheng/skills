@@ -21,7 +21,7 @@ disable-model-invocation: true
 | | |
 | --- | --- |
 | **職責** | 把一份規格變成計畫與票：定 seam，設計聚合、資料表、API 契約並排對過，交 `formulation` 寫 `.feature`，定技術決定，排依賴圖，切成一疊 tracer bullet、排好順序與 checkpoint |
-| **讀** | `spec.md`、`formulation` 寫出的 `.feature`、`docs/TECH.md`、`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`api/openapi.yaml`（有的話）、專案既有的結構與程式碼；再跑時同目錄既有的 `plan.md` 與 `tasks.md`（或舊的 `tasks/`） |
+| **讀** | `spec.md`、`formulation` 寫出的 `.feature`、`docs/TECH.md`、`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`api/openapi.yaml`（有的話）、專案既有的結構與程式碼；再跑時同目錄既有的 `plan.md` 與 `tasks.md` |
 | **寫** | `specs/ongoing/<date>-<feature>/plan.md`、`specs/ongoing/<date>-<feature>/contracts/api.yaml`、`specs/ongoing/<date>-<feature>/tasks.md`（一張票一個票節）；`specs/ongoing/<date>-<feature>/contracts/database.dbml` 由 DELEGATE 的 `data-models` 寫，`features/*.feature` 與 `features/dsl.md` 由 `formulation` 寫 |
 | **上游** | 無；使用者手動 `/plan`，讀同目錄的 `spec.md` |
 | **下游** | `implement <票號>`（一張票一個全新 session）；`data-models`、`api-and-interface-design` 與 `formulation` 由〈設計〉DELEGATE |
@@ -102,7 +102,7 @@ Check if: 同目錄有 `spec.md`，`## User Stories` 底下有 FR 與 AC。不�
 
 ### Step 1 收集
 
-產出：無，只讀——知道每一份輸入有沒有、舊格式（`spec.md` 的聚合一節、`tasks/` 目錄）有沒有
+產出：無，只讀——知道每一份輸入有沒有
 
 1. READ 照下表一次讀完；只讀，不寫任何檔、不寫程式：
 
@@ -118,10 +118,6 @@ Check if: 同目錄有 `spec.md`，`## User Stories` 底下有 FR 與 AC。不�
    | `api/openapi.yaml`（有的話） | 既有的契約——`contracts/api.yaml` 只放新增與改動的，錯誤格式與命名照它 |
    | 專案的 Makefile、README、`CLAUDE.md`、架構文件、既有程式碼 | `## Commands`、`## Project Structure`、`## Code Style` 的來源，標 `← 專案 <路徑>`；找既有的 seam；哪些檔是產生的、哪些介面會長大；前置整理（prefactoring）的機會 |
    | 同目錄既有的 `plan.md`、`tasks.md`（再跑時） | 哪些票開工了——見〈再跑：重切，不重編〉 |
-
-2. CHECK `spec.md` 還有 `## Domain Model` 或 `### 聚合與不變條件`（舊格式，聚合寫在 SPEC）→ 當成〈設計〉
-   `## Domain Model` 的素材讀，照本 skill 的規則重新判，不照抄；不改 `spec.md`。切票之前停下（Step 3 第 2 步）。
-3. CHECK 同目錄是 2026-11-16 以前的 `tasks/` 目錄 → 記下，切票之前照〈再跑〉先併成一份 `tasks.md`（Step 3）。
 
 **一次讀完整批，不分批**——契約、schema、聚合、接合點、風險與依賴天生跨 story，只有並排才看得見衝突；分批切會各自長出一套順序，實作時才發現互相卡住。
 
@@ -241,30 +237,27 @@ MUST NOT: 在這一步改 `api/openapi.yaml` 或寫 migration。`contracts/` 是
 
 ### Step 3 垂直切片
 
-產出：票的清單草稿（還不寫 `tasks.md`）；兩道關沒過時是 `## Overview` 與回報，不切票；圖錯了時是 `## Further Notes` 的修訂
+產出：票的清單草稿（還不寫 `tasks.md`）；關卡沒過時是 `## Overview` 與回報，不切票；圖錯了時是 `## Further Notes` 的修訂
 
-先過兩道關，任何一道不過就 WRITE `## Overview`（〈WRITE〉第 2 步）、照〈完成後〉回報、STOP，**不切票**：
+先過一道關，不過就 WRITE `## Overview`（〈WRITE〉第 2 步）、照〈完成後〉回報、STOP，**不切票**：
 
 1. CHECK `## 缺口` 有要回 `spec` 的列 → 告訴使用者先回 `/spec`。
    設計還會變時切的票，`**契約**`、`**資料表**`、`**驗證**` 抄的都是會變的東西。
-2. CHECK Step 1 記下 `spec.md` 還有舊的聚合一節 → 請使用者跑 `/spec`（`plan.md` 已有 `## Domain Model`，它只刪那一節），
-   再叫 `/plan` 接著切票。舊節留著，兩份聚合各說各的，票的 `**契約**`／`**資料表**` 就只能自己猜。
+然後 READ `references/tasks-format.md`，切：
 
-Step 1 記下舊的 `tasks/` 目錄 → 先照〈再跑〉併成一份 `tasks.md`。然後 READ `references/tasks-format.md`，切：
-
-3. 切出**最薄的完整路徑**當第一張票：碰到每一層、邏輯最少。它證明的是接線，不是行為。專案已經有骨架就跳過。
+2. 切出**最薄的完整路徑**當第一張票：碰到每一層、邏輯最少。它證明的是接線，不是行為。專案已經有骨架就跳過。
    專案還是空的、要照一個樣板（使用者在 seam ASK 指定的 skeleton）起頭時：搬樣板是 `00` 前置整理（不交付行為，只證明樣板在新位置
    照樣綠），最薄的完整路徑是 `01`，也是第一張碰到這批 FR 的票——搬樣板證明不了這批行為的接線。
-4. 其餘依 `spec.md` 的 FR 切，一張票一組相關的 `@example-N.M`。每張票守三條規則（〈三條切票規則〉）：
+3. 其餘依 `spec.md` 的 FR 切，一張票一組相關的 `@example-N.M`。每張票守三條規則（〈三條切票規則〉）：
    **垂直**——穿過所有層；**自己可 demo**——做完當下就能展示；**塞得進一個全新 session**。每張票問一次「做完之後
    我能 demo 什麼」，答不出來就是水平切片，重切。
    `spec.md` 有 `**基於**`（改一個已經交付的 feature）：只為 `formulation` 回報改過的 tag 切票（也就是修訂歷史「基於 … 起頭」之後的列）；沒改的 AC 已經交付，不切。
-5. 現有結構容不下這批行為時，切一張 `00` 前置整理排在最前：「make the change easy, then make the easy change.」
+4. 現有結構容不下這批行為時，切一張 `00` 前置整理排在最前：「make the change easy, then make the easy change.」
    兩張以上的票都需要一個還不存在的 package、共用的測試輔助函式或同一張還不存在的表時，指定一張票擁有它
    （通常是 `00`），其他票 `Blocked by` 它——各自新建，合回時會撞成重複宣告。
-6. CHECK 這批有沒有一個機械性改動（改欄位名、換共用型別）影響面擴散到全 codebase、沒有任何垂直切片能綠 → 改用
+5. CHECK 這批有沒有一個機械性改動（改欄位名、換共用型別）影響面擴散到全 codebase、沒有任何垂直切片能綠 → 改用
    expand–contract：expand 一張、migrate 依 blast radius 每批一張、contract 一張（〈wide refactor 的例外〉）。
-7. CHECK 照 `## 依賴圖` 切不出可 demo 的票（圖要求的先後把一條行為拆成兩半）→ 圖錯了：回 Step 2 改圖，記進
+6. CHECK 照 `## 依賴圖` 切不出可 demo 的票（圖要求的先後把一條行為拆成兩半）→ 圖錯了：回 Step 2 改圖，記進
    `## Further Notes` 的「技術決定的修訂」。
 
 **做完的樣子**：每張票答得出能 demo 什麼；需要前置整理的有 `00`；wide refactor 照 expand–contract 排了。→ Step 4
@@ -367,8 +360,7 @@ addyosmani 的「不覆寫還有沒勾的計畫」：`tasks.md` 有人照著開�
 `plan.md` 已經存在時照新的 `spec.md` 改，不另開一份——〈設計〉第 2、3 步照新的規格改 `contracts/`，第 6 步 DELEGATE `formulation` 照它的〈再跑〉改 `.feature`；票切出去之後改了 seam、介面、schema、聚合、API 契約，
 記進 `## Further Notes` 的「技術決定的修訂」。
 
-`tasks.md` 已經存在時（還是 2026-11-16 以前的 `tasks/` 目錄時，先併成一份：照 `index.md` 的順序把每張票檔的內容放進
-對應的票節、標題 `# 01 — …` 改 `### 01 — …`、`## 缺口` 改 `#### 缺口`，其餘一字不改，`git rm -r tasks/`，單獨一個 commit）：
+`tasks.md` 已經存在時：
 
 - 驗收條件已經有勾的票**不動**——有人做過了，改它等於改掉一份已經驗過的約定。判斷看**主線上**的票節；正在 worktree
   裡做的票（`.feature` 是 `@wip`、主線上的票節還沒勾）也算開工了
@@ -392,7 +384,7 @@ MUST NOT: 在這一步新增、刪除或改寫任何 FR、AC、story、範圍；
 判準：指著 `plan.md` 或 `tasks.md` 裡的任何一句話，說得出它是為了 `spec.md` 的哪條 FR 或 NFR 嗎？說不出來就是這一步
 僭越了。
 
-場景驗不到、覆蓋缺口、三份設計對不上、依賴圖切不出票，去處寫在〈設計〉第 4、6、10 步與 Step 3 第 7 步。其餘寫計畫時才發現的：
+場景驗不到、覆蓋缺口、三份設計對不上、依賴圖切不出票，去處寫在〈設計〉第 4、6、10 步與 Step 3 第 6 步。其餘寫計畫時才發現的：
 
 | 種類 | 例子 | 怎麼處理 |
 | --- | --- | --- |
@@ -415,15 +407,15 @@ MUST NOT: 在這一步新增、刪除或改寫任何 FR、AC、story、範圍；
 
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
-| `specs/ongoing/<date>-<feature>/plan.md` | 設計、Step 2–5、WRITE（`## Overview` 最後寫；Step 3 兩道關沒過時提早寫） | `references/plan-format.md`（整份節序）；技術決定七節 `references/tech-format.md`；`## API 契約` 與 `## 依賴圖` `references/design-format.md` |
+| `specs/ongoing/<date>-<feature>/plan.md` | 設計、Step 2–5、WRITE（`## Overview` 最後寫；Step 3 關卡沒過時提早寫） | `references/plan-format.md`（整份節序）；技術決定七節 `references/tech-format.md`；`## API 契約` 與 `## 依賴圖` `references/design-format.md` |
 | `specs/ongoing/<date>-<feature>/contracts/api.yaml` | 設計第 3 步（有 HTTP 對外介面時） | `references/design-format.md` |
 | `specs/ongoing/<date>-<feature>/contracts/database.dbml` | 設計第 2 步，由 DELEGATE 的 `data-models` 寫 | `../data-models/references/data-format.md` |
 | `specs/ongoing/<date>-<feature>/tasks.md` | WRITE（〈ASK 切法〉點頭後） | `references/tasks-format.md`：開頭三行（來源、哪幾張可以同時開始）、一波一節、一張票一個票節（`00` 前置整理有才寫） |
 | `features/*.feature` | 設計第 6、7、10 步，由 DELEGATE 的 `formulation` 寫 | `../formulation/SKILL.md` |
 | `features/dsl.md` | 設計第 6、7 步，由 DELEGATE 的 `formulation` 寫 | `../gherkin-and-dsl/references/dsl-format.md` |
 
-MUST: 只寫入 `specs/ongoing/<date>-<feature>/` 的 `plan.md`、`contracts/` 與 `tasks.md`，**不修改專案既有的任何檔案**，包括 `spec.md` 與 `api/openapi.yaml`。例外兩個：
-`features/*.feature` 與 `features/dsl.md` 由〈設計〉DELEGATE 的 `formulation` 照它自己的規則寫；併舊的 `tasks/` 目錄時 `git rm -r tasks/`，單獨一個 commit（〈再跑〉）。
+MUST: 只寫入 `specs/ongoing/<date>-<feature>/` 的 `plan.md`、`contracts/` 與 `tasks.md`，**不修改專案既有的任何檔案**，包括 `spec.md` 與 `api/openapi.yaml`。例外：
+`features/*.feature` 與 `features/dsl.md` 由〈設計〉DELEGATE 的 `formulation` 照它自己的規則寫。
 
 ## Verification
 

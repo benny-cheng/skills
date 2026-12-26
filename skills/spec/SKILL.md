@@ -49,7 +49,7 @@ disable-model-invocation: true
 | `examples/minimal-spec.md` | 一份寫好的 `spec.md` |
 | `rules/traceability.md` | 每一條的來源、推論的界線、不編例子、沒有假設（Phase 2、4） |
 | `rules/story-slicing.md` | 優先級、獨立驗證、角色、型別、大小（Phase 3） |
-| `rules/boundary-sweep.md` | 五類邊界（Phase 4） |
+| `rules/boundary-sweep.md` | 五類邊界與 `**邊界情況**`（Phase 4） |
 | `rules/questions.md` | 問題怎麼寫、掛在哪（任何時候列一題之前） |
 | `rules/rerun.md` | 再跑、變動、舊版 `spec.md`（Phase 1） |
 | `../story-splitting/SKILL.md` | Phase 3 要重切時 DELEGATE |
@@ -72,7 +72,7 @@ NEVER: 沒有 `intent.md` 時開始，或拿對話裡的描述代替它——寫
 | 1 定位 | 新做、變動或再跑 | `rules/rerun.md` |
 | 2 框架 | 意圖六項寫進各節 | `rules/traceability.md` |
 | 3 切 story | 切 story、優先級、獨立驗證、型別與大小 | `rules/story-slicing.md` |
-| 4 例子與規則 | AC → FR → NFR，掃五類邊界 | `rules/traceability.md`、`rules/boundary-sweep.md` |
+| 4 例子與規則 | AC → FR → NFR，掃五類邊界寫成邊界情況 | `rules/traceability.md`、`rules/boundary-sweep.md` |
 | 5 自檢、交回 | `check_spec.py`，回報，停 | — |
 
 ### 1. 定位
@@ -102,12 +102,12 @@ NEVER: 沒有 `intent.md` 時開始，或拿對話裡的描述代替它——寫
 
 ### 3. 切 story
 
-產出：`## User Stories` 的 story 標題、優先級、獨立驗證、`身為…`；需要時重切過
+產出：`## User Stories` 的 story 標題、優先級與為何為此優先級、獨立驗證方式、`身為…`；需要時重切過
 
-1. WRITE 從 Outcome 與 User 切出 story：`### US-<n> · <slug>`、優先級、`身為<角色>，我想…，以便…`。
+1. WRITE 從 Outcome 與 User 切出 story：`### 使用者故事 <n> - <標題> (Priority: Pn)`、`**slug**`、`身為<角色>，我想…，以便…`、`**為何為此優先級**`。
 2. CHECK `rules/story-slicing.md` ST1、ST3。
 3. CHECK ST4、ST5 → 不成立就 DELEGATE `../story-splitting/SKILL.md`；同目錄有 `plan.md` 時照 ST6，不切、列一題。
-4. 寫完 Phase 4 的 AC 後回來 WRITE `**獨立驗證**`，CHECK ST2。
+4. 寫完 Phase 4 的 AC 後回來 WRITE `**獨立驗證方式**`，CHECK ST2。
 
 ### 4. 例子與規則
 
@@ -147,7 +147,7 @@ MUST: 只新增或修改上表的產物，**不修改專案既有的任何其他
 - [ ] 8 節照骨架的順序都在，空的寫了為什麼空
 - [ ] 每一條都說得出是 `intent.md` 哪一行；檔上沒有 `←`，`Q-<n>` 只出現在還沒答的題；沒有寫成假設的東西（T1、T5）
 - [ ] 每條 AC 的值都來自 `intent.md` 的例子，Given／When／Then 齊全；只有結論沒有例子的 FR 列成了問題（T3、T4）
-- [ ] 每則 story 有優先級（或一題問題）、獨立驗證指得出 AC，同一個角色只用一個名字（ST1–ST3）
+- [ ] 每則 story 有優先級與理由（或一題問題）、獨立驗證方式指得出 AC，同一個角色只用一個名字（ST1–ST3）
 - [ ] 五類邊界都找過，每類有 AC、一題問題，或 `intent.md` 說過不適用（BS1、BS2）
 - [ ] 每一題問題都寫了影響與該問誰，該問誰在 `### 核心關係人` 表裡（Q2）
 - [ ] 沒有對使用者提任何需求問題；`intent.md` 沒有被改過；`docs/` 底下沒有任何檔案被碰

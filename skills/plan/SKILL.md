@@ -110,7 +110,7 @@ Check if: 同目錄有 `spec.md`，`## User Stories` 底下有 FR 與 AC。不�
    | --- | --- |
    | `spec.md` 的 `## User Stories` | 每條 FR 與 AC——seam 要看過具體的 AC 才推得出來，測試層級要逐個 AC 標，票要指得出涵蓋哪幾條；風險要指得出從哪條規則長出來 |
    | `spec.md` FR／AC 的用詞、`docs/CONTEXT.md`（有的話） | 聚合、表、operation、票的標題照這些詞，不另起一套 |
-   | `spec.md` 的 `## Boundaries`、story 的 `#### NFR` | 需求方定的限制與品質屬性，`## Tech Stack`、`## Boundaries`、`## Risks` 的來源 |
+   | `spec.md` 的 `## Boundaries`、story 的非功能需求（NFR） | 需求方定的限制與品質屬性，`## Tech Stack`、`## Boundaries`、`## Risks` 的來源 |
    | `spec.md` 的每一題 `- Q-<n>` | 照抄進 `## 缺口`；被卡住的 story 不切成票 |
    | 既有的 `.feature`（有的話） | 已經在跑的場景——這次的 `.feature` 由〈設計〉DELEGATE `formulation` 寫，不在這裡讀 |
    | `docs/TECH.md`（有的話） | 技術現況：Tech Stack 到 Boundaries 從這裡抄，逐條確認現在還成立，標 `← 專案 docs/TECH.md` |
@@ -250,7 +250,7 @@ MUST NOT: 在這一步改 `api/openapi.yaml` 或寫 migration。`contracts/` 是
    照樣綠），最薄的完整路徑是 `01`，也是第一張碰到這批 FR 的票——搬樣板證明不了這批行為的接線。
 3. 其餘依 `spec.md` 的 FR 切，一張票一組相關的 `@example-N.M`。每張票守三條規則（〈三條切票規則〉）：
    **垂直**——穿過所有層；**自己可 demo**——做完當下就能展示；**塞得進一個全新 session**。每張票問一次「做完之後
-   我能 demo 什麼」——先讀那則 story 的 `**獨立驗證**`——答不出來就是水平切片，重切。
+   我能 demo 什麼」——先讀那則 story 的 `**獨立驗證方式**`——答不出來就是水平切片，重切。
    `spec.md` 有 `**基於**`（改一個已經交付的 feature）：只為 `formulation` 回報改過的 tag 切票（也就是修訂歷史「基於 … 起頭」之後的列）；沒改的 AC 已經交付，不切。
 4. 現有結構容不下這批行為時，切一張 `00` 前置整理排在最前：「make the change easy, then make the easy change.」
    兩張以上的票都需要一個還不存在的 package、共用的測試輔助函式或同一張還不存在的表時，指定一張票擁有它

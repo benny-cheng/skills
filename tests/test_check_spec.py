@@ -16,17 +16,19 @@ STORIES = """# spec: parking
 
 ## User Stories
 
-### US-1 · visitor-billing
+### 使用者故事 1 - 訪客出場計費 (Priority: P1)
 
-身為 P-1（訪客），我想在出場前知道要付多少
+**slug**：`visitor-billing`
 
-#### AC
+身為訪客，我想在出場前知道要付多少
 
-- **AC-1.1**  停 29 分 → 收 0 元（驗 FR-1）
+**驗收情境**：
 
-#### FR
+1. **AC-1.1** **Given** 訪客車 10:00 入場，**When** 10:29 出場，**Then** 收 0 元（驗 FR-1）
 
-**FR-1**  When 訪客車出場, the system shall 依停留時長計費。
+**功能需求（FR）**：
+
+- **FR-1**: 當訪客車出場時，系統 MUST 依停留時長計費
 
 #### Question
 
@@ -76,7 +78,7 @@ class NoTraceability(unittest.TestCase):
 
     def test_q_number_is_reported(self):
         text = GOOD.replace("（驗 FR-1）\n", "（驗 FR-1）見 Q-1\n")
-        self.assertEqual(check_spec.traces_in_spec(text), ["- **AC-1.1**  停 29 分 → 收 0 元（驗 FR-1）見 Q-1"])
+        self.assertEqual(check_spec.traces_in_spec(text), ["1. **AC-1.1** **Given** 訪客車 10:00 入場，**When** 10:29 出場，**Then** 收 0 元（驗 FR-1）見 Q-1"])
 
     def test_q_item_of_an_open_question_is_allowed(self):
         # 還沒答的題在 `#### Question` 底下寫成 `- Q-<n>：…`；答掉、寫成 FR／AC 就刪掉那一項
@@ -91,6 +93,35 @@ class NoTraceability(unittest.TestCase):
         # 2026-12-23 起 spec.md 沒有 `### 原文`；舊檔留著的那一節不再是例外，裡面的 ← 照樣要報
         text = GOOD.replace("## User Stories", "### 原文\n\n§3 前 30 分鐘免費 ← 場長說的\n\n## User Stories")
         self.assertEqual(check_spec.traces_in_spec(text), ["§3 前 30 分鐘免費 ← 場長說的"])
+
+
+class AixbddStoryLayout(unittest.TestCase):
+    """2026-12-26 起 story 照 aixbdd 排版：`### 使用者故事 n - 標題 (Priority: Pn)`、下一行 `**slug**`，
+    驗收情境是一行的編號清單，FR 是 `- **FR-n**:`。slug 仍是 `.feature` 檔名、`AC-n.m`／`FR-n` 仍對
+    `@example-`／`@rule-`——解析器漏收任何一樣，那則 story 會安靜地掉出覆蓋比對。"""
+
+    def test_slug_comes_from_the_slug_line(self):
+        self.assertEqual(check_spec.stories_in_spec(GOOD), {"visitor-billing": {"1"}})
+
+    def test_numbered_ac_and_dash_fr_are_parsed(self):
+        self.assertEqual(check_spec.frs_in_spec(GOOD), {"1": {"1.1"}})
+
+    def test_old_us_heading_is_malformed(self):
+        old = GOOD.replace("### 使用者故事 1 - 訪客出場計費 (Priority: P1)", "### US-1 · visitor-billing")
+        self.assertEqual(check_spec.malformed_story_headings(old), ["### US-1 · visitor-billing"])
+
+    def test_heading_without_slug_line_is_malformed(self):
+        no_slug = GOOD.replace("**slug**：`visitor-billing`\n", "")
+        self.assertEqual(check_spec.malformed_story_headings(no_slug),
+                         ["### 使用者故事 1 - 訪客出場計費 (Priority: P1)（缺 `**slug**` 那一行）"])
+
+    def test_heading_without_priority_is_malformed(self):
+        no_prio = GOOD.replace(" (Priority: P1)", "")
+        self.assertEqual(check_spec.malformed_story_headings(no_prio), ["### 使用者故事 1 - 訪客出場計費"])
+
+    def test_unknown_priority_is_allowed(self):
+        unknown = GOOD.replace("(Priority: P1)", "(Priority: 意圖檔沒說)")
+        self.assertEqual(check_spec.malformed_story_headings(unknown), [])
 
 
 class AcBeforeFr(unittest.TestCase):
@@ -160,8 +191,9 @@ class CheckReadsSpec(unittest.TestCase):
 
     def test_spec_without_rules_points_at_bdd_spec(self):
         fresh = GOOD.replace(
-            "- **AC-1.1**  停 29 分 → 收 0 元（驗 FR-1）\n\n#### FR\n\n"
-            "**FR-1**  When 訪客車出場, the system shall 依停留時長計費。\n", "（空）\n")
+            "1. **AC-1.1** **Given** 訪客車 10:00 入場，**When** 10:29 出場，**Then** 收 0 元（驗 FR-1）\n\n"
+            "**功能需求（FR）**：\n\n"
+            "- **FR-1**: 當訪客車出場時，系統 MUST 依停留時長計費\n", "（空）\n")
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             write_spec(root, fresh)
@@ -284,8 +316,9 @@ class CheckReadsSpec(unittest.TestCase):
     def test_spec_without_rules_points_at_spec(self):
         # 只有 story、還沒有 FR 的 spec.md：spec 寫到一半，下一步是 spec 寫規則
         fresh = GOOD.replace(
-            "- **AC-1.1**  停 29 分 → 收 0 元（驗 FR-1）\n\n#### FR\n\n"
-            "**FR-1**  When 訪客車出場, the system shall 依停留時長計費。\n", "")
+            "1. **AC-1.1** **Given** 訪客車 10:00 入場，**When** 10:29 出場，**Then** 收 0 元（驗 FR-1）\n\n"
+            "**功能需求（FR）**：\n\n"
+            "- **FR-1**: 當訪客車出場時，系統 MUST 依停留時長計費\n", "")
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             write_spec(root, fresh)

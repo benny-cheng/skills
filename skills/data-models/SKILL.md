@@ -17,7 +17,7 @@ disable-model-invocation: true
 | | |
 | --- | --- |
 | **職責** | 把一份規格裡的資料設計成聚合與資料表：每條不變條件有聚合守住，資料庫守得住的有約束；每張表屬於一個聚合 |
-| **讀** | `spec.md` 的 FR／AC、`## Boundaries`、story 的 `#### NFR`；`docs/CONTEXT.md`、`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`（有的話）；專案既有的 migration 與 repository；`plan` 傳來的 seam |
+| **讀** | `spec.md` 的 FR／AC、`## Boundaries`、story 的非功能需求（NFR）；`docs/CONTEXT.md`、`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`（有的話）；專案既有的 migration 與 repository；`plan` 傳來的 seam |
 | **寫** | 流程內：`specs/ongoing/<date>-<feature>/plan.md` 的 `## Domain Model` 與 `## Database Schema`（變更摘要）、`specs/ongoing/<date>-<feature>/contracts/database.dbml`；單獨：不寫檔，設計只印在終端 |
 | **上游** | `plan`（〈設計〉在 seam 之後 DELEGATE）；也可單獨使用 `/data-models` |
 | **下游** | 回 `plan`，接著 DELEGATE `api-and-interface-design` |

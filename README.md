@@ -91,7 +91,7 @@ interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.m
 - **上游／下游**：無；讀 `intent.md`，不管它是怎麼寫出來的；寫好的 `spec.md` 誰要用誰讀
 - **不做**：不訪談、不問使用者任何需求問題、不填 `intent.md` 沒有的答案、不寫 `intent.md`、不寫 `.feature`（`acceptance/` 以外）、不寫 `docs/`、不寫技術決定與 seam、不切票
 
-1. 寫需求部分：一句話的 Problem Statement、每則 story（優先級、獨立驗證、AC → FR → NFR → Question）、Boundaries、Success Metrics、Out of Scope；五類邊界各有 AC 或問題；撐不住的列成 `- Q-<n>`
+1. 寫需求部分：一句話的 Problem Statement、每則 story（照 aixbdd 排版：Priority、slug、為何為此優先級、獨立驗證方式、驗收情境 → FR → NFR → 邊界情況 → Question）、Boundaries、Success Metrics、Out of Scope；五類邊界各有 AC 或問題；撐不住的列成 `- Q-<n>`
 2. 收尾檢查，必要時委派 `story-splitting` 重切
 3. 自檢 `check_spec.py`
 4. 回報幾題問題，停

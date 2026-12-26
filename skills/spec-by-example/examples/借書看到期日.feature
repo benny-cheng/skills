@@ -1,5 +1,5 @@
 # 驗收旅程範例：不執行，沒有 step definition。
-# 規則與例子來自 ../../spec/examples/minimal-spec.md 的 US-1（FR-1、AC-1.1–1.3）。
+# 規則與例子來自 ../../spec/examples/minimal-spec.md 的使用者故事 1（FR-1、AC-1.1–1.3）。
 
 Feature: 借書看到期日
   讀者在櫃台借書，當場就知道哪天要還。

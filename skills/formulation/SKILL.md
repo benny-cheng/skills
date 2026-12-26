@@ -125,12 +125,13 @@ MUST: 只做 `#### Question` 底下沒有任何 `- Q-<n>` 的 story；還有的�
 spec.md 的 `## User Stories` 段      .feature
 ─────────────────────────────────────────────────────────────
 這則 story 的切法說明                →    Feature: 與其下的敘述
-**FR-2**  影片進度不可回退            →    Rule: 影片進度必須單調遞增
-- **AC-2.2** 進度 70% 想改 60%（驗 FR-2）→ 收進 Rule 2：@rule-2 @example-2.2
+- **FR-2**: 系統 MUST 不讓影片進度回退 →    Rule: 影片進度必須單調遞增
+1. **AC-2.2** **Given** 進度 70%，**When** 改成 60%，**Then** 操作失敗（驗 FR-2）
+                                     →    收進 Rule 2：@rule-2 @example-2.2
                                           Example: 進度回退時操作失敗
 ```
 
-`spec.md` 的 story 底下先列 `#### AC`、再列 `#### FR`；每條 AC 行尾的「（驗 FR-n）」說它屬於哪條規則，照它把 AC
+`spec.md` 的 story 底下先列驗收情境（`**AC-n.m** **Given** …，**When** …，**Then** …`）、再列功能需求（`- **FR-n**: 系統 MUST …`）；每條 AC 行尾的「（驗 FR-n）」說它屬於哪條規則，照它把 AC
 收進那條 FR 的 `Rule:`，不看 AC 在檔裡的位置。
 
 - `FR-<n>` → `@rule-<n>`、`AC-<n>.<m>` → `@example-<n>.<m>`：`Rule:` 區塊帶規則的文字，編號在 tag 裡。兩個 tag 都要——

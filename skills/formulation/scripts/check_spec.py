@@ -20,10 +20,10 @@
      FORMULATION 就無從寫出場景，只能發明。
   7. v2 殘留——`## User Stories` 底下還有 `#### FR-2` 這種標題形式的規則。
      對 v3 的解析器而言那是「不存在」不是「錯」，會安靜地掉出覆蓋率。
-  8. story 標題形式——`### US-<n> · <slug>` 差一點的標題，對
-     stories_in_spec() 而言也是「不存在」；文件有兩則以上 story 時，那則
-     story 連同它的 `.feature` 會安靜地從覆蓋比對裡消失，跟第 7 項是同一
-     種缺陷。層級寫錯（`#### US-1 · x`）與行內寫錯（少了 `·`）都算。
+  8. story 標題形式——`### 使用者故事 <n> - <標題> (Priority: <Pn>)` 差一點的標題，或標題下
+     缺 `**slug**：`<slug>`` 那一行，對 stories_in_spec() 而言也是「不存在」；文件有兩則以上
+     story 時，那則 story 連同它的 `.feature` 會安靜地從覆蓋比對裡消失，跟第 7 項是同一
+     種缺陷。層級寫錯、少了 Priority、舊的 `### US-<n> · <slug>` 都算（2026-12-26 改成 aixbdd 排版）。
   9–11.（2026-11-29 取消）`#### Q` 紅卡群組與它對 `## Open Questions` 表的指標——spec.md
      不再有 Q 編號，story 底下只留一行 `[NEEDS CLARIFICATION: …]`。
  12. AC 編號對帳——每條 AC 行尾要有「（驗 FR-n）」，而且 `AC-<n>.<m>` 的 `<n>` 必須等於它驗的那條 FR。
@@ -73,7 +73,12 @@ def find_features(root: Path) -> Path:
     return sorted(hits, key=lambda p: len(p.parts))[0] if hits else None
 
 
-AC_LINE = re.compile(r"^\s*-\s*\*\*AC-(\d+\.\d+)\*\*")
+# 2026-12-26 起驗收情境照 aixbdd 寫成編號清單（`1. **AC-1.1** **Given** …`）；`- ` 開頭的也收，
+# 不然寫錯清單符號的那條 AC 會安靜地掉出覆蓋比對。FR 同理：`- **FR-1**:` 與行首 `**FR-1**` 都收。
+AC_LINE = re.compile(r"^\s*(?:-|\d+\.)\s*\*\*AC-(\d+\.\d+)\*\*")
+FR_LINE = re.compile(r"^(?:-\s+)?\*\*FR-(\d+)\*\*")
+STORY_HEADING = re.compile(r"^### 使用者故事 \d+ - .+ \(Priority: [^)]+\)\s*$")
+SLUG_LINE = re.compile(r"^\*\*slug\*\*：`([^`\s]+)`\s*$")
 VERIFIES = re.compile(r"（驗 FR-(\d+)）")
 
 
@@ -97,7 +102,7 @@ def frs_in_spec(text: str) -> dict[str, set[str]]:
         return {}
     out: dict[str, set[str]] = {}
     for line in section.group(1).splitlines():
-        fr = re.match(r"^\*\*FR-(\d+)\*\*", line)
+        fr = FR_LINE.match(line)
         if fr:
             out.setdefault(fr.group(1), set())
             continue
@@ -143,19 +148,14 @@ def v2_forms_in_spec(text: str) -> list[str]:
 def malformed_story_headings(text: str) -> list[str]:
     """`## User Stories` 段裡不合規的 story 標題。
 
-    slug 住在標題裡（`### US-<n> · <slug>`），而 stories_in_spec() 比對的是
-    那個確切形式。差一點的標題不會報錯，只會讓那則 story 連同它的 `.feature`
+    slug 住在標題下一行（`**slug**：`<slug>``），而 stories_in_spec() 比對的是
+    那個確切形式。差一點的標題或少了 slug 行不會報錯，只會讓那則 story 連同它的 `.feature`
     一起從覆蓋比對裡消失——文件有兩則以上 story 時，「一則都沒有」那道防線
     也不會觸發，於是整份印出「全部通過」。
 
-    **層級也算差一點。** 只看 `### ` 開頭的話，`#### US-1 · <slug>` 兩個條件
-    都不成立：它不是 `### ` 開頭，所以這裡看不到；它也不是 stories_in_spec()
-    要的形式，所以那裡也收不到——那則 story 與它的 `.feature` 一起靜默消失。
-    比照 v2_forms_in_spec() 用 `^#+` 匹配任何層級，再要求標題文字以
-    `US-<數字>` 起始，就把它收回來了。
-
-    `### ` 那一條仍然保留：這一節底下的 `### ` 只能是 story，寫成別的字也是
-    一則收不到的 story。
+    **層級也算差一點。** 用 `^#+` 匹配任何層級的「使用者故事」與舊的 `US-<n>`，
+    再要求它是 `### 使用者故事 <n> - <標題> (Priority: …)`；這一節底下的 `### ` 只能是 story，
+    寫成別的字也是一則收不到的 story。
 
     這個檢查把那個缺席變回錯誤。跟 v2_forms_in_spec() 是同一種東西：解析器
     找它要的，這個找它不要的，只有後者抓得到缺席。
@@ -164,9 +164,18 @@ def malformed_story_headings(text: str) -> list[str]:
         r"^## User Stories\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
     if not section:
         return []
-    return [line.strip() for line in section.group(1).splitlines()
-            if (line.startswith("### ") or re.match(r"^#+\s*US-\d", line))
-            and not re.match(r"^### US-\d+ · \S+\s*$", line)]
+    lines = section.group(1).splitlines()
+    out: list[str] = []
+    for i, line in enumerate(lines):
+        if not (line.startswith("### ") or re.match(r"^#+\s*(US-\d|使用者故事)", line)):
+            continue
+        if not STORY_HEADING.match(line):
+            out.append(line.strip())
+            continue
+        following = next((l for l in lines[i + 1:] if l.strip()), "")
+        if not SLUG_LINE.match(following):
+            out.append(f"{line.strip()}（缺 `**slug**` 那一行）")
+    return out
 
 
 def stories_in_spec(text: str) -> dict[str, set[str]]:
@@ -176,7 +185,8 @@ def stories_in_spec(text: str) -> dict[str, set[str]]:
     人手維護的清單。併檔之後那個對應是**結構性的**——FR 就掛在它的 story
     底下，所以走一遍同時拿到 slug 與 FR，不需要第二份清單。
 
-    slug 從 `### US-<n> · <slug>` 取，它也是那則 story 的 `.feature` 檔名。
+    slug 從標題下一行的 `**slug**：`<slug>`` 取，它也是那則 story 的 `.feature` 檔名；
+    標題本身寫壞或缺 slug 行，由 malformed_story_headings() 報。
     """
     section = re.search(
         r"^## User Stories\s*$(.*?)(?=^## |\Z)", text, re.M | re.S)
@@ -185,14 +195,16 @@ def stories_in_spec(text: str) -> dict[str, set[str]]:
     out: dict[str, set[str]] = {}
     current = None
     for line in section.group(1).splitlines():
-        st = re.match(r"^### US-\d+ · (\S+)\s*$", line)
+        if line.startswith("### "):
+            current = None          # 新的 story 標題：等它的 slug 行
+            continue
+        st = SLUG_LINE.match(line)
         if st:
             current = st.group(1)
             out.setdefault(current, set())
             continue
-        if current:
-            for fr in re.findall(r"^\*\*FR-(\d+)\*\*", line):
-                out[current].add(fr)
+        if current and (fr := FR_LINE.match(line)):
+            out[current].add(fr.group(1))
     return out
 
 
@@ -203,7 +215,7 @@ def orphan_frs(text: str) -> list[str]:
     該帶哪些 `@example-` tag。沒有 story 認領的 FR 因此不會被任何檔案要求
     覆蓋——它的 AC 一條都不必寫，而腳本照樣印出「全部通過」。
 
-    最常見的來源是位置：FR 擺在第一個 `### US-` 標題之前，stories_in_spec()
+    最常見的來源是位置：FR 擺在第一個 story 標題之前，stories_in_spec()
     的 current 還是 None，於是它兩邊都在（frs_in_spec 看得到它）卻不屬於誰。
     那不是「錯的 FR」而是「沒有人認領的 FR」，只有用減法找得到——正向解析
     永遠看不見自己沒收進來的東西。
@@ -394,7 +406,7 @@ def check(root: Path) -> int:
         malformed = malformed_story_headings(stext)
         if malformed:
             print(f"✗ {spec_path.parent.name} 的 `## User Stories` 底下有不合規的 "
-                  f"story 標題，形式要是 `### US-<n> · <slug>`：{', '.join(malformed)}")
+                  f"story 標題，形式要是 `### 使用者故事 <n> - <標題> (Priority: <Pn>)`，下一行 `**slug**：`<slug>``：{', '.join(malformed)}")
             problems += 1
 
         if not frs:

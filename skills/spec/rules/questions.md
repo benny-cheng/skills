@@ -8,9 +8,9 @@
 屬於某則 story 的，寫在那則的 `#### Question`；不屬於任何 story 的（範圍、角色、Boundaries），寫在 `## Open Questions`。
 題號整份 `spec.md` 一個序列，接現有最大的號。
 
-Good：續借前置狀態的題掛在 US-2 的 `#### Question`。
+Good：續借前置狀態的題掛在使用者故事 2 的 `#### Question`。
 
-Bad：全部集中寫在 `## Open Questions`，讀 US-2 的人看不到它還有洞。
+Bad：全部集中寫在 `## Open Questions`，讀使用者故事 2 的人看不到它還有洞。
 
 ## Q2 每題三欄齊全 —— `MUST`
 

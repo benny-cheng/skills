@@ -288,6 +288,15 @@ Constraint 到 Boundaries，Success 到 Success Metrics，Out of scope 到 Out o
 
 story 新增「獨立驗證」一行（取自 aixbdd 的「獨立驗證方式」）：`plan` 切垂直切片時，「做完能 demo 什麼」直接從這裡讀。
 
+**同一天稍晚：story 改照 aixbdd `specify` 的排版。** 標題 `### 使用者故事 <n> - <標題> (Priority: Pn)`、為何為此優先級、
+獨立驗證方式、一行的編號清單驗收情境、`- **FR-n**: 系統 MUST …`、邊界情況。需求方讀一則 story 時，優先級、理由、能 demo 什麼都在最上面，
+不必往下翻。aixbdd 沒有的兩樣留著：標題下一行的 `**slug**`（`.feature` 檔名），與行首的 `AC-n.m`／`FR-n`（`@example-`／`@rule-`
+tag 靠它們對到）——拿掉它們，`check_spec.py` 的雙向覆蓋就沒有東西可比。AC 從 Given／When／Then 三行併成一行，
+代價是長 AC 讀起來擠；換到的是需求方一眼掃完一則 story 的所有情境。
+
+**邊界情況回來了，但只當索引。** 上午拿掉 `## Edge Cases` 的理由是它跟 AC、問題重複；改成每則 story 的「邊界情況」之後，
+每一行必須指出 AC、指向 `#### Question`，或引 `intent.md` 說不適用——五類掃過的結果留在檔上給需求方看，又不會長出沒有例子的規則。
+
 **之前的設計留下來的部分：**
 
 - **AC 排在 FR 前面。** 需求方最讀得懂「週四借出 → 到期日是兩週後的週四」這種情境，不是 EARS 句型；先例子後規則，

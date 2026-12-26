@@ -14,15 +14,16 @@ step definition、不進 `features/`。寫給業務方讀，讓他對著能 demo
    「兩週後剛好碰上連假」是情境；「到期日遇休館日順延」是規則，已經寫在 `Rule:` 上
 4. **`Background:` 只在多條旅程真的共用 setup 時用。** 只有一條旅程用到的前置寫在
    那條旅程裡
-5. **未定的地方就地標 `# [need clarification] <問題>`**，緊貼引發疑問的那一行。同一個
-   問題同時寫進 `spec.md` 的 `## Open Questions`，標明是哪條旅程。不訪談——
+5. **未定的地方就地標 `# [need clarification] <問題>`**，緊貼引發疑問的那一行，並列進回報（本 skill 不寫
+   `spec.md`；題要帶去 `/interview-me`）。不訪談——
    標記是留給需求方回答的題，不是你要回答的題
 6. **每個 `Example:` 上方標 `@covers-<n>.<m>`**，一個 tag 一個 AC，列出它走過的 AC。
    旅程裡每一個 `Then` 都要對得到某個被 cover 的 AC；對不到的就是 `spec.md` 沒有的
-   結果——**不寫**，改標 `# [need clarification]` 並列進回報
+   結果——**不寫**，改標 `# [need clarification]` 並列進回報。業務方最想確認、卻還沒有任何 AC 可指的旅程
+   （AC 被 Q 擋著），`Example:` 上方緊貼一行 `# [need clarification] <問題>` 代替 `@covers-`——不掛假的 tag
 
 `check_spec.py` 第 17 項擋兩件事：`@covers-` 指到 `spec.md` 沒有的 AC、`Example:` 上方
-沒有任何 `@covers-`。`Then` 的文字對不對得上 AC，機器判不了——那是第 6 條與人讀的事。
+既沒有 `@covers-` 也沒有緊貼的 `# [need clarification]`。`Then` 的文字對不對得上 AC，機器判不了——那是第 6 條與人讀的事。
 
 不要求每條 AC 都被某條旅程涵蓋。旅程選的是業務方想看的流程，不是覆蓋率。
 
@@ -48,5 +49,8 @@ Feature: <驗收主題>
       Then <業務上看得到的結果>
       # [need clarification] <問題>   ← 只在真的定不下來時
 ```
+
+一條旅程跨好幾條 FR 時（業務流程本來就會），`Example:` 直接放在 `Feature:` 底下、不套 `Rule:`——硬塞進某一條 Rule，
+讀的人會以為它只驗那一條。`@covers-` 照樣列出它走過的每條 AC。
 
 範例：`../examples/借書看到期日.feature`，對得上 `../../spec/examples/minimal-spec.md`。

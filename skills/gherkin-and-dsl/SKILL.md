@@ -26,7 +26,7 @@ disable-model-invocation: true
 **修句子，不修規則。** 這一步能做的是收斂句型、拆胖句子、補齊 DSL 的列；一改就會變更意思的（拆 Rule、加例子、
 換斷言），交回 `formulation`，由它交回 `spec`。
 
-## 使用時機
+## When to Use
 
 - `formulation` 寫完 `.feature` 與 DSL，要檢查一次（DELEGATE 進來）
 - 想知道既有的 `.feature` 寫得好不好、步驟對不對得到 DSL
@@ -39,9 +39,9 @@ disable-model-invocation: true
 | 要把 `spec.md` 翻成 `.feature`、新增場景 | `formulation` |
 | 要改 FR、AC | `spec` |
 | 要寫 step definition、讓場景變綠 | `implement` |
-| 要稽核 `spec.md` 本身、`.feature` 與 `spec.md` 的覆蓋 | `formulation` 的 `scripts/check_spec.py` |
+| 要稽核 `spec.md` 本身、`.feature` 與 `spec.md` 的覆蓋 | `spec` 的 `scripts/check_spec.py` |
 
-## 參考檔案
+## References
 
 - `rules/standards.md` — G1–G9，判一份 `.feature` 與 DSL 合不合格。**第 3 步之前先讀**
 - `references/dsl-format.md` — `features/dsl.md` 的骨架、五欄、實作語意怎麼用業務語言寫、範例
@@ -49,13 +49,13 @@ disable-model-invocation: true
 - aixbdd 的 `gherkin-and-dsl` 與 `dsl-refine`（Waterball Software Academy，Apache-2.0）——DSL 詞彙表與五欄、
   每個步驟恰好命中一列、Then 不只看回應、Rule 原子化與一個 Act 的判準；文字是本專案自己寫的
 
-## 前置確認（Ask user）
+## Prerequisites (Ask user)
 
 Check if: `features/` 底下有 `.feature`、而且有 `features/dsl.md`。沒有就停下：要先由 `formulation` 寫，這裡沒有東西可查。
 
 ---
 
-## 流程
+## Process
 
 | 步驟 | 做什麼 | 要問使用者嗎 |
 | --- | --- | --- |
@@ -105,7 +105,7 @@ MUST NOT: 改 `@rule-`／`@example-` tag、新增或刪除 Example。覆蓋稽�
 
 ---
 
-## 產物
+## Outputs
 
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
@@ -119,7 +119,7 @@ MUST NOT: 改 `@rule-`／`@example-` tag、新增或刪除 Example。覆蓋稽�
 - [ ] 沒有改 tag、沒有新增或刪除 Example、沒有改 `spec.md`
 - [ ] 單獨叫用時沒有寫任何檔案
 
-## 完成後
+## After Completion
 
 告訴對方：`check_dsl.py` 的結果（幾個步驟、幾列、幾個沒人用）、找到幾個問題各違反哪一條、修了幾個、交回
 `formulation` 幾個（其中幾個其實是 `spec.md` 的洞）。流程內回 `formulation` 第 6 步；單獨叫用就停。

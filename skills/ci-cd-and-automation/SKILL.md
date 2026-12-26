@@ -1,6 +1,7 @@
 ---
 name: ci-cd-and-automation
 description: Automates CI/CD pipeline setup. Use when setting up or modifying build and deployment pipelines. Use when you need to automate quality gates, configure test runners in CI, or establish deployment strategies.
+disable-model-invocation: true
 ---
 
 # CI/CD and Automation
@@ -20,6 +21,10 @@ Automate quality gates so that no change reaches production without passing test
 - Configuring deployment pipelines
 - When a change should trigger automated verification
 - Debugging CI failures
+
+## When to Use in ai-bdd
+
+`ship` 第 0 步 DELEGATE：主線的閘門有沒有在 CI 上跑、這次要不要改 pipeline。專案沒有 CI 時寫「不適用」與原因。原文的 When to Use 見上。
 
 ## The Quality Gate Pipeline
 

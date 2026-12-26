@@ -1,6 +1,6 @@
 # `docs/DOMAIN-MODEL.md` 的骨架
 
-路徑 `docs/DOMAIN-MODEL.md`——**專案的現況，跨 feature**。`archive` 在一個 feature 的票全部合回之後，
+路徑 `docs/DOMAIN-MODEL.md`——**專案的現況，跨 feature**。`ship` 在一個 feature 的票全部合回之後，
 把它 `plan.md` 的 `## Domain Model` 併進來。它比任何一份 `plan.md` 的技術決定活得
 久：技術決定實作一開始就會過期；domain model 要留下來。
 

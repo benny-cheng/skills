@@ -5,7 +5,7 @@
 ## 規則
 
 BDD 流程的**文件型產物住在 `specs/`**，有兩個例外：`.feature`，以及 `docs/` 底下的現況檔
-（`CONTEXT.md` 等，feature 做完時由 `archive` 寫）。
+（`DOMAIN-MODEL.md` 等由 `ship` 寫；`CONTEXT.md` 由專案自己維護，沒有 skill 寫它）。
 
 ### `.feature`
 
@@ -24,5 +24,5 @@ Go 開發者在預期的地方找不到它。**鏈的完整性靠 tag 與 slug �
 ### `docs/` 的現況檔
 
 系統現在長怎樣，只放做出來了的東西。本 skill **只讀** `docs/CONTEXT.md` 取措辭，不寫 `docs/` 底下任何檔案；
-寫入者是 `archive`，規則見 `../../archive/references/docs-format.md`。
+`CONTEXT.md` 以外的寫入者是 `ship`，規則見 `../../ship/references/docs-format.md`。
 

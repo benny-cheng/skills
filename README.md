@@ -7,292 +7,104 @@
 /plugin install benny-cheng@skills
 ```
 
-內容分兩部分：**ai-bdd** 工作流程（以下說明的都是它），以及不屬於流程的**通用工程技能**——
-審查、簡化、除錯、安全、效能、可觀測性、CI/CD、上線與淘汰，取自 addyosmani/agent-skills，
-各自的用途見 `skills/<name>/SKILL.md` 的 `description`。
+內容分兩層：**SDD 核心**——一條完整的 Spec-Driven Development 流程，骨架取自 addyosmani/agent-skills 的生命週期；
+以及疊在上面、選用的 **ai-bdd 層**——想用 BDD 時，在核心的步驟之間插進去的 skill（驗收旅程、可執行的 `.feature`）。
+哪幾步對應 BDD 的哪個實踐、哪幾步是本專案自己加的，見 [docs/ai-sdlc.md](docs/ai-sdlc.md)。
 
-## ai-bdd
+## SDD 核心
 
-用 BDD（Behavior-Driven Development）把需求一路帶到程式碼——
-先把需求問清楚，寫成規格與驗收旅程，再翻成可執行的 Gherkin，切成票，一張一張做到綠。
+**discovery → spec → plan → implement → verify → review → ship**
 
-> **狀態：早期。** DISCOVERY、SPEC、PLAN、IMPLEMENT 已有 skill；REVIEW、VERIFY 尚未實作。
+每張票跑 implement → verify → review（inner loop），全部票合回主線之後，整個 feature ship 一次。
+每一步是使用者打的一個 `/<skill>`；入口 skill 在自己的步驟裡 DELEGATE 右欄的 skill（讀它的 `SKILL.md`、照它做完再回來，
+產物格式以入口 skill 為準）。右欄的 addyosmani 原文 skill 都標了 `disable-model-invocation`，模型不會自動觸發，也可以單獨手動叫用；`story-splitting`、`data-models` 是本專案的；`architecture-decision-records`、`documentation` 是作者自己的一般 skill，沒有標，平時也會自動觸發。
 
-流程是六步，每一步裡用的方法是 BDD：
+| 步驟 | 入口 | DELEGATE |
+| --- | --- | --- |
+| discovery | `interview-me`（存 `intent.md`；`spec.md` 有題時第二輪補問） | `idea-refine`（想法還模糊時，先發散再收斂） |
+| spec | `spec`（讀 `intent.md` 寫 `spec.md`） | `spec-driven-development`（做法來源）、`story-splitting`（重切 story） |
+| plan | `plan`（設計、技術決定、切票；寫 `plan.md`、`contracts/`、`tasks.md`） | `planning-and-task-breakdown`（骨架）、`data-models`、`api-and-interface-design` |
+| implement | `implement`（一張票：每條 AC 先紅後綠、閘門綠、commit） | `context-engineering`、`test-driven-development`、`incremental-implementation`、`api-and-interface-design`、`source-driven-development`、`doubt-driven-development` |
+| verify | `verify`（新 session 重跑、逐條 AC 對到看過紅的測試、斷言沒被改弱） | `debugging-and-error-recovery`（紅時只做重現與定位） |
+| review | `review`（對照 AC 與 `plan.md` 審 diff；通過就合回主線） | `code-review-and-quality`、`code-simplification`、`security-and-hardening`、`performance-optimization` |
+| ship | `ship`（上線前檢查；寫回 `docs/` 現況、搬進 `specs/sleeping/`） | `ci-cd-and-automation`、`observability-and-instrumentation`、`deprecation-and-migration`、`architecture-decision-records`、`documentation`、`git-workflow-and-versioning`、`shipping-and-launch` |
 
-**DISCOVERY → SPEC → PLAN → IMPLEMENT → REVIEW → VERIFY**
+`architecture-decision-records`、`documentation` 是本專案作者自己的 skill（原本在 dotfiles），取代 addyosmani 的
+`documentation-and-adrs`。撰寫與稽核 skill 的房規 `create-skill-rules` 放在 dotfiles（`~/.claude/skills/create-skill-rules/`）。
 
-| 步驟 | Skill |
-| --- | --- |
-| DISCOVERY | `interview-me`（addyosmani 原文，存 `intent.md`） |
-| SPEC | `spec`（讀 `intent.md` 寫 `spec.md`）、`story-splitting`（由 `spec` 委派重切）、`spec-by-example`（`spec` 之後由使用者手動跑，寫驗收旅程給需求方確認） |
-| 隨時可用 | `feature-mapping`、`example-mapping`（把任何一段需求畫成終端機看得到的文字圖、列出缺口；不寫檔） |
-| PLAN | `plan`（定 seam，設計 Domain Model／Database Schema／API 契約，委派 `formulation` 寫 `.feature`，依賴圖、垂直切片成票、排序與 Checkpoint；寫 `plan.md`、`contracts/` 與 `tasks.md`）、`data-models`（由 `plan` 委派寫聚合與 `contracts/database.dbml`）、`api-and-interface-design`（由 `plan` 委派寫 API 契約）、`formulation`（由 `plan` 委派寫可執行 `.feature` 與 `features/dsl.md`）、`gherkin-and-dsl`（由 `formulation` 委派檢查 `.feature` 與 DSL） |
-| IMPLEMENT | `implement`（一張票：測試層先紅、閘門、合回）、`behavior-driven-development`（由 `implement` 委派 green／refactor，模型不自動觸發）、`archive`（票全部合回後：寫回 `docs/` 現況與 `docs/specs/<feature>/spec.md`、搬進 `specs/sleeping/`） |
-| REVIEW／VERIFY | 尚未實作 |
+## ai-bdd 層
 
-撰寫與稽核 skill 的房規 `skill-rules` 放在 dotfiles（`~/.claude/skills/skill-rules/`）。另有五個 addyosmani 原文技能不在流程裡，
-只能手動叫用：`incremental-implementation`、`test-driven-development`、`context-engineering`、
-`source-driven-development`、`doubt-driven-development`。哪幾步對應 BDD 的哪個實踐、
-哪幾步是本專案自己加的，見 [docs/ai-sdlc.md](docs/ai-sdlc.md)。
+選用。走 BDD 還是 TDD 是 `plan` 在 `## Testing Decisions` 定的「驗收方式」：TDD 直接紅 → 綠 → 整理；BDD 先寫
+`*.feature`，再紅 → 綠 → 整理。選 BDD 時 `plan` 把場景 runner 與 tag 運算式寫進 `## Commands` 與每張票的 `**驗證**`。
+核心 skill 不認識下面這些 skill 的名字，只看 `plan.md` 的驗收方式，是 BDD 就照下表那一列做。
+AC 編號是兩層共用的語言：`@example-1.2` 就是 `AC-1.2`。
+
+| 插在哪 | 使用者叫 | 寫什麼 |
+| --- | --- | --- |
+| 任何時候 | `feature-mapping`、`example-mapping` | 不寫檔：把一段需求畫成終端機裡的文字圖、列出缺口 |
+| spec 之後 | `spec-by-example` | `<feature>/acceptance/*.feature`：不執行的驗收旅程，給需求方對著讀 |
+| plan 之後、implement 之前（驗收方式是 BDD 時） | `formulation`（DELEGATE `gherkin-and-dsl`） | `features/*.feature`（`@ready`）與 `features/dsl.md` |
+
+驗收方式是 BDD 時，核心步驟：
+
+| 核心步驟 | 多做什麼 | 細節在 |
+| --- | --- | --- |
+| implement | 場景就是這張票的驗收測試：開工把檔標 `@wip`，接上 step definition 看到對的紅，一個場景一個場景轉綠、在綠燈下整理；驗收測試命令是 tag 運算式 | `skills/behavior-driven-development/SKILL.md`〈做票〉 |
+| verify | 驗收測試命令是「已完成的票＋這張票」的 `@example-N.M` 組成的 tag 運算式，數輸出裡帶這些 tag 的場景；另跑 `skills/spec/scripts/check_spec.py` 與 `skills/gherkin-and-dsl/scripts/check_dsl.py`，都要過 | `skills/formulation/references/state-tags.md`（閘門按票選、不按檔案 tag 選的理由） |
+| review | 對照場景與 AC：diff 沒改 `.feature` 的文字、step definition 沒有規則；這是最後一張涵蓋某個檔的票時，合回前在 rebase 過的票 branch 上跑整個檔，場景數相符且全綠才翻 `@review`，amend 進票的 commit | `skills/formulation/references/state-tags.md` |
+| ship | 開工前這個 feature 的 `.feature` 都是 `@review`；寫回現況時一併翻 `@done`，跟 `docs: archive` 同一個 commit | `skills/formulation/references/state-tags.md` |
 
 ## 中間產物：誰產生、誰接著用
 
 每一步只讀上一步實際寫出來的檔案，不在對話裡交接，也不知道上一步是哪個 skill。`<feature>` 指 `specs/ongoing/<date>-<feature>/`。
 
 ```
-interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.md → implement
+interview-me → intent.md → spec → spec.md → plan → plan.md ＋ tasks.md → implement → verify → review → （全部票）→ ship
 ```
 
 | 中間產物 | 位置 | 誰產生 | 誰接著用（用來做什麼） |
 | --- | --- | --- | --- |
-| `intent.md`（意圖陳述：Outcome、User、Why now、Success、Constraint、Out of scope） | `<feature>/` | `interview-me`（使用者說 yes、同意存檔時） | `spec`：唯一的輸入，照現況寫成規格 |
-| `spec.md`（照現況寫的規格；沒有狀態欄） | `<feature>/` | `spec`（唯一的寫入者） | `plan`：寫三份設計，再委派 `formulation` 寫可執行 `.feature`、寫技術決定；`archive`：做完時寫成現況規格 |
-| `spec.md` 的問題（`intent.md` 撐不住的地方，受影響 story 的 `#### Question` 或 `## Open Questions` 一題 `- Q-<n>：…`，答掉就刪） | `<feature>/spec.md` | `spec` | 使用者：答案補進 `intent.md` 再跑 `/spec`；`formulation`：那則 story 標 `@draft` 或跳過；`plan`：照抄進 `## 缺口`，不切成票 |
+| `intent.md`（意圖陳述：Outcome、User、Why now、Success、Constraint、Out of scope；第二輪加 `## 補問`：`spec.md` 的題與需求方的原話、例子） | `<feature>/` | `interview-me`（使用者說 yes、同意存檔時；第二輪只加 `## 補問`） | `spec`：唯一的輸入，照現況寫成規格 |
+| `spec.md`（照現況寫的規格；沒有狀態欄） | `<feature>/` | `spec`（唯一的寫入者） | `plan`：設計與切票；`ship`：寫成現況規格 |
+| `spec.md` 的問題（`- Q-<n>：…`，答掉就刪） | `<feature>/spec.md` | `spec` | `interview-me` 第二輪：逐題問需求方，答案進 `## 補問`，再跑 `/spec`；`plan`：只跳過 `**影響**` 列出的 AC／FR（`spec-format.md`〈Q 擋什麼〉），其餘照切 |
 | `splitting.md`（切分紀錄） | `<feature>/` | `story-splitting` | `spec`：照切法寫 story，FR 編號不重編 |
-| 驗收旅程 `*.feature`（不執行） | `<feature>/acceptance/` | `spec-by-example`（使用者手動跑） | 需求方：對著能 demo 的流程讀規格；`formulation`：只借用語 |
-| 可執行 `.feature`（`@ready`；story 還有問題時 `@draft`） | `features/` | `formulation`（由 `plan` 委派） | `plan`：每個 AC 的測試層級、每張票涵蓋哪些場景；`implement`：讓場景由紅變綠 |
-| `features/dsl.md`（步驟句型詞彙表：句型、參數、Data Table、預設值、業務語言的實作語意） | `features/` | `formulation`；`gherkin-and-dsl` 檢查 | `implement`：每支 step definition 照它命中的那一列寫，對到 `contracts/` |
-| `plan.md`（技術決定：Tech Stack、Commands、Project Structure、Code Style、Boundaries、Implementation／Testing Decisions；三份設計：Domain Model、Database Schema 與 API 契約的變更摘要；依賴圖、風險、要不要並行與接合點） | `<feature>/` | `plan`（seam 經使用者確認；有洞加進 `## 缺口`） | `plan`：讀三份設計切票、每張票列碰到的 operation 與表、抄模組、內迴圈、驗證命令，高風險排前面；`implement`：照著寫程式；`archive`：聚合併進 `docs/DOMAIN-MODEL.md`、技術現況併進 `docs/TECH.md` |
-| `contracts/database.dbml`（這次新增與修改的表，DBML） | `<feature>/contracts/` | `data-models`（由 `plan` 委派） | `api-and-interface-design`：對著表設計 API；`plan`：每張票列碰到的表；`implement`：照它寫 migration；`archive`：併進 `docs/DATABASE-SCHEMA.md` |
-| `contracts/api.yaml`（這次新增與改動的 operation，OpenAPI；沒有 HTTP 時不建） | `<feature>/contracts/` | `plan`（照 `api-and-interface-design` 交回的片段） | `plan`：每張票列碰到的 operation；`implement`：把票涵蓋的 operation 照抄進 `api/openapi.yaml` |
-| `tasks.md`（一波一節、一張票一個票節：行為、模組、大小、Blocked by、接合點、驗收條件、驗證命令；波與波之間是檢查點） | `<feature>/` | `plan` 建立；`implement` 只改自己的票節：勾驗收條件、記檢查點、寫 `#### 缺口` | `implement`：挑下一張票、判斷能不能跟別張同時做、開新一波前跑檢查點，一張票一個 session；`plan` 再跑時把設計的洞在設計裡補上（記進 `## Further Notes`）；屬於需求的才進 `## 缺口` 交回 `spec` |
-| 產品程式碼、step definition、`@review` tag、票節勾選 | 專案程式碼、`features/` | `implement` | `archive`：確認全部做完；REVIEW／VERIFY（尚未實作，目前人工對照） |
-| `docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`docs/TECH.md`（專案現況，只動 ai-bdd 區塊） | 專案 `docs/` | `archive` | 下一個 feature 的 `plan`：聚合、表與技術現況從這裡讀 |
-| `docs/specs/<feature>/spec.md`（這個 feature 現在的規格，標 `**版本**：V<n>`） | 專案 `docs/specs/` | `archive`（第一次整份寫成 V1，之後併 delta、版本加一） | 讀現況的人：這個 feature 現在照哪份規格運作 |
-| `specs/sleeping/<date>-<feature>/`（做完的任務：意圖、規格、計畫、票的歷程） | `specs/sleeping/` | `archive`（`git mv`） | 只讀：查這次怎麼做出來的。不搬回來——要改就開新的 `specs/ongoing/<date>-<feature>/`，`spec` 寫只含差異的 delta（`**基於**：V<n>`） |
-
-## 每個 skill：職責與流程
-
-下面摘自每個 skill 的職責卡與流程總表；完整的讀寫檔案、規則與 Verification 在各自的 `skills/<name>/SKILL.md`。
-
-### DISCOVERY
-
-#### `interview-me`
-
-**職責**：一次一題問到能預測使用者的反應，寫回意圖陳述，等他明說 yes。內容照 addyosmani/agent-skills 原樣保留，本專案只補職責卡、使用時機與 Skill Boundaries
-
-- **上游／下游**：無；使用者手動 `/interview-me`，同意存檔時寫 `specs/ongoing/<date>-<feature>/intent.md`
-- **不做**：不寫 `spec.md`、不寫規則與例子、不寫技術決定、不寫程式碼
-
-1. 先猜一個假設，附信心數字
-2. 一次問一題，每題附上猜測的答案
-3. 分辨「想要」與「應該想要」
-4. 用使用者自己的話重述意圖
-5. 等明說 yes，不收「你看著辦」
-6. 信心到 95% 停；同意存檔就寫 `intent.md`
-
-### SPEC
-
-#### `spec`
-
-**職責**：把 `intent.md` 照現況寫成規格：要做成什麼、不做什麼；寫不出來的列成問題
-
-- **上游／下游**：無；讀 `intent.md`，不管它是怎麼寫出來的；寫好的 `spec.md` 誰要用誰讀
-- **不做**：不訪談、不問使用者任何需求問題、不填 `intent.md` 沒有的答案、不寫 `intent.md`、不寫 `.feature`（`acceptance/` 以外）、不寫 `docs/`、不寫技術決定與 seam、不切票
-
-1. 寫需求部分：一句話的 Problem Statement、每則 story（照 aixbdd 排版：Priority、slug、為何為此優先級、獨立驗證方式、驗收情境 → FR → NFR → 邊界情況 → Question）、Boundaries、Success Metrics、Out of Scope；五類邊界各有 AC 或問題；撐不住的列成 `- Q-<n>`
-2. 收尾檢查，必要時委派 `story-splitting` 重切
-3. 自檢 `check_spec.py`
-4. 回報幾題問題，停
-
-#### `spec-by-example`
-
-**職責**：把規格寫成幾條可 demo、只用業務語言的長流程，讓需求方對著它讀規格
-
-- **上游**：無，使用者在 `spec` 之後手動 `/spec-by-example`
-- **下游**：無；`# [need clarification]` 的清單回報給使用者，由他帶回 `intent.md` 再跑 `/spec`
-- **不做**：不執行、不訪談、不寫 `spec.md`、不填答案、不寫 `spec.md` 沒有的結果
-
-1. 讀 `spec.md`，挑旅程
-2. 照 `rules/journey-format.md` 寫旅程
-3. 定不下來的，就地標記，列進回報
-4. 跑 `check_spec.py`，第 17 項要過
-5. 回報給使用者，停
-
-#### `story-splitting`
-
-**職責**：把一則太大的 story 切成數則**各自都還能交付價值**的小 story，並寫下切分依據
-
-- **上游**：`spec`（同目錄還沒有 `plan.md` 時重切）；也可單獨使用
-- **下游**：回到呼叫它的 skill；單獨使用時無
-- **不做**：不排順序、不估點數、不寫規格、同目錄有 `plan.md` 之後不切
-
-1. 過 INVEST（Small 除外），Valuable 不成立就先修、不切
-2. 判斷是真的大（規則太多），還是規則講得太粗
-3. 優先沿規則切
-4. 規則切不動時，換九種模式
-5. 有好幾種切法時，過規則零再套規則一、二
-6. 逐則驗收是不是垂直切片
-
-### 隨時可用：把需求畫成圖
-
-兩個都只讀使用者給的一段文字（貼上來的描述、`intent.md`、`spec.md`、別人的 PRD 都行），在對話裡印一張
-文字圖、診斷與缺口清單，不寫檔、不問缺口的答案、不交給下一步。
-
-#### `feature-mapping`
-
-**職責**：把一段需求攤成「步驟 × 規則 × 例子 × 結果」的文字流程圖、跑三條診斷，列出缺口——看整個 feature 的寬度
-
-1. 排主流程：從使用者給的文字抽出整個 feature 的步驟順序
-2. 攤列：每個例子一列，依規則分組，對齊到主流程，畫成文字流程圖
-3. 跑三條診斷：替代流程、反例、結果沒有規則
-4. 印出圖、診斷、缺口清單、觀察
-
-#### `example-mapping`
-
-**職責**：把一段需求裡的一則 story 攤成四色卡、畫成文字圖、跑四條診斷，列出紅卡——看一則 story 的深度
-
-1. 認輸入：哪段文字、哪一則 story
-2. 攤卡，畫成文字圖
-3. 跑四條診斷
-4. 印出圖、診斷、紅卡清單
-
-### PLAN
-
-#### `plan`
-
-**職責**：把一份規格變成計畫與票：定 seam，設計 Domain Model、Database Schema、API 契約三份並排對過，委派 `formulation` 寫 `.feature`，定技術決定，排依賴圖，垂直切片成一疊 tracer bullet，排好順序與 Checkpoint、能不能並行
-
-- **上游**：無；使用者手動 `/plan`，讀同目錄的 `spec.md`（還列著的問題照抄進 `## 缺口`）
-- **下游**：`implement <票號>`（一張票一個全新 session）；〈設計〉把聚合與表委派給 `data-models`、API 契約委派給 `api-and-interface-design`、`.feature` 委派給 `formulation`
-- **不做**：不改 `spec.md`、不自己寫或改 `.feature`（只經 `formulation`）、不動 `api/openapi.yaml`、不寫 migration、不訪談需求、不寫程式
-
-1. Step 1 收集：讀 `spec.md` 與專案現況
-2. 設計：seam 與其他技術題攤給使用者一次答完 → `data-models`（Domain Model、`contracts/database.dbml`）→ `api-and-interface-design`（`contracts/api.yaml`），三份並排對一次 → 委派 `formulation` 寫 `.feature`（只交 `spec.md` 與 seam）→ grep 場景裡有沒有表名與 operation
-3. Step 2 依賴圖
-4. Step 3 垂直切片、Step 4 寫任務、Step 5 排序與 Checkpoint
-5. ASK 切法：攤給使用者，點頭才寫 `tasks.md`（`plan.md` 在前面各步已寫好），停，交 `/implement <票號>`
-
-#### `data-models`
-
-**職責**：設計這次的聚合與資料表：Domain Model（聚合、不變條件、跨聚合規則）寫進 `plan.md`，表寫成 `contracts/database.dbml`（DBML）；先跟 `docs/` 比對，逐項標新增／修改／刪除，高影響的修改與刪除先問使用者。做法借自 aixbdd 的 `data-plan`
-
-- **上游**：`plan`（定了 seam 之後委派；也可單獨叫用，單獨時只給建議、不寫檔）
-- **下游**：回 `plan`，它接著委派 `api-and-interface-design`
-- **不做**：不改 `spec.md`、不寫 migration、不動 `docs/`、不設計 API、不訪談需求；`disable-model-invocation`
-
-1. 盤點：跟 `docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md` 比，每個聚合與表標變更；高影響的問使用者
-2. 寫 `## Domain Model`
-3. 寫 `contracts/database.dbml` 與 `## Database Schema` 的變更摘要
-4. 對一次：每條不變條件有聚合守住、每張表屬於一個聚合、每個欄位指得出 FR
-
-#### `api-and-interface-design`
-
-**職責**：設計不容易被誤用的 API 與介面（REST、GraphQL、OpenAPI、程式碼層契約）。內容照 addyosmani/agent-skills 原樣保留，本專案只補職責卡、使用時機與 Skill Boundaries
-
-- **上游**：`plan`（〈設計〉在 `data-models` 之後委派，輸入是 FR／AC、Domain Model、`contracts/database.dbml`、既有 `api/openapi.yaml`）
-- **下游**：交回 `plan`，由 `plan` 把 OpenAPI 片段寫成 `contracts/api.yaml`
-- **不做**：不寫檔、不動 `api/openapi.yaml`（單獨叫用時只給設計建議）；`disable-model-invocation`，只由 `plan` 委派或手動 `/api-and-interface-design`
-
-#### `formulation`
-
-**職責**：把 `spec.md` 裡沒有未答問題的 story 翻成 Gherkin `.feature`：FR 變 `Rule:`、AC 變 `Example:`、編號變 tag，步驟套一組封閉文法
-
-- **上游**：`plan`（三份設計之後委派，只交 `spec.md` 與 seam；也可單獨叫用）
-- **下游**：回 `plan`；覆蓋缺口由 `plan` 記進 `## 缺口` 交回 `spec`
-- **不做**：不訪談、不發明例子、不寫 `spec.md`、不寫 step definition、不讀 `plan.md`
-
-1. 讀四樣東西，只做沒有未答問題的 story
-2. FR → `Rule:`、AC → `Example:`、編號 → tag；歸象限、看三種結果、取場景名
-3. 每個步驟套四種形狀之一，在 `features/dsl.md` 恰好對到一列
-4. 句子只差資料的例子收成 `Scenario Outline`
-5. 一則 story 一個 `.feature`，DSL 的新列一起寫
-6. 跑 `check_spec.py`、產覆蓋表，委派 `gherkin-and-dsl` 檢查
-
-#### `gherkin-and-dsl`
-
-**職責**：檢查 `.feature` 與 `features/dsl.md`：每個步驟恰好命中一列 DSL、Gherkin 只講業務、DSL 足以直接寫 step definition。做法借自 aixbdd 的 `gherkin-and-dsl` 與 `dsl-refine`
-
-- **上游**：`formulation`（第 6 步委派，當場修意思不變的）；也可單獨叫用，單獨時只回報
-- **下游**：回 `formulation`
-- **不做**：不改 `spec.md`、不改 tag、不新增或刪除 Example、不改規則的意思、不寫 step definition
-
-1. 認模式：流程內或單獨
-2. 跑 `check_dsl.py`
-3. 照 G1–G9 判：Rule 原子、一個 When、不露技術、句型共用看意思、Data Table、參數寫法、Then 驗權威狀態、DSL 五欄、不過度抽象
-4. 流程內修、單獨回報
-
-### IMPLEMENT
-
-#### `implement`
-
-**職責**：把一張票做到綠：測試層先紅、委派 `behavior-driven-development` 轉綠與整理、閘門綠、勾驗收條件、合回主線
-
-- **上游**：`plan`（票切好之後）
-- **下游**：`behavior-driven-development`（第 3、4 步委派）；全部票做完之後是 `archive`
-- **不做**：不改 `spec.md`、不改 `.feature` 的例子、不寫 `plan.md`、不改 `tasks.md` 裡這張票的票節以外的任何一行、不做 `plan.md` 的設計沒做的設計決定
-
-1. 讀票，標 `@wip`
-2. 測試層先紅：場景都接上 step definition，沒有 undefined step
-3. green：一個場景一個場景轉綠
-4. refactor：在綠燈下整理
-5. 外迴圈綠，閘門綠
-6. 收尾：勾驗收條件、寫缺口、判斷 `@review`
-7. 合回主線（只在 worktree 裡做時）
-
-#### `behavior-driven-development`
-
-**職責**：在指定的 `.feature` 範疇裡，用 red／green／refactor 其中一個入口，一次一個 slice 把場景推進到那個入口的完成條件
-
-- **上游**：`implement`（第 3 步委派 green、第 4 步委派 refactor，範疇是票的涵蓋場景），或使用者手動叫 `/behavior-driven-development`
-- **下游**：回報給呼叫它的人，並建議下一次從哪個入口繼續
-- **不做**：不產或改 `.feature`、不改 `spec.md`／`plan.md`、不翻狀態 tag、不勾票、不跨出指定範疇、一次不進兩個入口
-
-1. 對齊範疇與入口
-2. 盤點測試入口與既有抽象
-3. 選下一個 slice
-4. 照入口把這個 slice 做到完成條件
-5. 還有下一個 slice 就回到 3，否則停
-6. 回報
-
-#### `archive`
-
-**職責**：把一個做完的 feature 併進專案的真實來源：`docs/` 三份現況檔照它增修、`docs/specs/<feature>/spec.md` 寫成它現在的規格（第一次寫成 V1，之後把 delta 併進來、版本加一），再把它的目錄搬進 `specs/sleeping/`
-
-- **上游**：`implement`（讓最後一張票完成的那次合回之後）
-- **下游**：無；要改這個 feature 時開新的 `specs/ongoing/<date>-<feature>/`，`spec` 從 `docs/specs/<feature>/spec.md` 起頭
-- **不做**：不訪談、不改 `spec.md`／票節／`.feature`、不改程式碼、不碰 `docs/CONTEXT.md`（專案自己維護的詞彙）、不動區塊外的內容、不判斷實作對不對
-
-1. 先查手改，再讀這個 feature 的 `spec.md`、`plan.md` 與 `docs/` 現況，列出要改的條目
-2. 增修 `docs/` 三份檔，記修訂紀錄；寫 `docs/specs/<feature>/spec.md`
-3. `git mv` 到 `specs/sleeping/`，跟第 2 步同一個 commit
-### 不在流程裡
-
-#### `incremental-implementation`
-
-**職責**：把一個改動切成薄片，每片實作、測試、驗證、commit。內容照 addyosmani/agent-skills 原樣保留，本專案只補職責卡、使用時機與 Skill Boundaries
-
-- **上游／下游**：無（不在流程裡；`disable-model-invocation`，只能手動 `/incremental-implementation`）
-- **不做**：照 `tasks.md` 做票用 `implement`（一票一 commit 已取自本文）
-
-#### `test-driven-development`
-
-**職責**：先寫會失敗的測試再改程式；修 bug 先寫重現測試。內容照 addyosmani/agent-skills 原樣保留，本專案只補職責卡、使用時機與 Skill Boundaries
-
-- **上游／下游**：無（不在流程裡；`disable-model-invocation`，只能手動 `/test-driven-development`）
-- **不做**：流程內用 `implement`／`behavior-driven-development`，測試層以 `plan.md` 的 Testing Decisions 為準
-
-#### `context-engineering`
-
-**職責**：整理 agent 的 context：rules 檔、context 打包、長 session 的管理。內容照 addyosmani/agent-skills 原樣保留，本專案只補職責卡、使用時機與 Skill Boundaries
-
-- **上游／下游**：無（不在流程裡；`disable-model-invocation`，只能手動 `/context-engineering`）
-- **不做**：不改流程靠產物交接 context 的方式、不寫 `docs/` 現況
-
-#### `source-driven-development`
-
-**職責**：寫框架、套件相關的程式前先查官方文件，附來源，查不到的明說。內容照 addyosmani/agent-skills 原樣保留，本專案只補職責卡、使用時機與 Skill Boundaries
-
-- **上游／下游**：無（不在流程裡；`disable-model-invocation`，只能手動 `/source-driven-development`）
-- **不做**：不自己換套件或升版本、不改 `plan.md` 的 Tech Stack
-
-#### `doubt-driven-development`
-
-**職責**：不顯而易見的決定定案前，交給全新 context 的 reviewer 反向檢驗。內容照 addyosmani/agent-skills 原樣保留，本專案只補職責卡、使用時機與 Skill Boundaries
-
-- **上游／下游**：無（不在流程裡；`disable-model-invocation`，只能手動 `/doubt-driven-development`）
-- **不做**：不是 REVIEW 步（尚未實作）；沒有授權不呼叫外部 CLI
+| `plan.md`（技術決定、三份設計、每條 AC 的測試層級、依賴圖、風險、要不要並行與接合點） | `<feature>/` | `plan`（seam 經使用者確認；有洞加進 `## 缺口`） | `implement`：照著寫程式；`review`：對照偏離；`ship`：聚合併進 `docs/DOMAIN-MODEL.md`、技術現況併進 `docs/TECH.md` |
+| `contracts/database.dbml`、`contracts/api.yaml` | `<feature>/contracts/` | `data-models`；`plan`（照 `api-and-interface-design` 交回的片段） | `implement`：照它寫 migration、搬進 `api/openapi.yaml`；`review`：對形狀；`ship`：表併進 `docs/DATABASE-SCHEMA.md` |
+| `tasks.md`（一張票一個票節：行為、`涵蓋 AC`、模組、大小、Blocked by、接合點、待決、驗收條件、驗證命令；波與波之間是檢查點） | `<feature>/` | `plan` 建立；`implement` 勾驗收條件、記 `#### 缺口`；`verify`、`review` 各加一行結果 | 下一步挑票、判斷能不能同時做；`ship`：確認每張都 review 過 |
+| 驗收測試（名稱帶 AC 編號）、產品程式碼 | 專案程式碼 | `implement` | `verify`：逐條 AC 對帳；`review`：審 diff |
+| `docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`、`docs/TECH.md`（只動 ai-bdd 區塊）、`docs/specs/<feature>/spec.md`（`**版本**：V<n>`） | 專案 `docs/` | `ship` | 下一個 feature 的 `plan`；讀現況的人 |
+| `specs/sleeping/<date>-<feature>/` | `specs/sleeping/` | `ship`（`git mv`） | 只讀：查這次怎麼做出來的。要改就開新的 `specs/ongoing/<date>-<feature>/`，`spec` 寫 delta（`**基於**：V<n>`） |
+| ai-bdd 層：`acceptance/*.feature`、`features/*.feature`、`features/dsl.md`、step definition | `<feature>/acceptance/`、`features/`、專案程式碼 | `spec-by-example`、`formulation`、`implement`（照〈做票〉） | 見上一節 |
+
+## 每個 skill：職責
+
+完整的讀寫檔案、規則與 Verification 在各自的 `skills/<name>/SKILL.md`。
+
+### SDD 核心的入口
+
+- **`interview-me`**（addyosmani 原文）：一次一題問到能預測使用者的反應，寫回意圖陳述，等明說 yes；同意存檔就寫 `intent.md`。第二輪逐題問 `spec.md` 的題，每題要例子，寫進 `## 補問`
+- **`spec`**：把 `intent.md` 照現況寫成規格——Problem Statement、story（AC → FR → NFR → 邊界情況 → Question）、Boundaries、Success Metrics、Out of Scope；寫不出來的列成 `- Q-<n>`，不問任何人。跑 `skills/spec/scripts/check_spec.py` 自檢
+- **`plan`**：定 seam 與技術題（問使用者），設計 Domain Model、Database Schema、API 契約並排對過，寫技術決定與每條 AC 的測試層級，排依賴圖、垂直切片成票；切法點頭才寫 `tasks.md`
+- **`implement`**：一張票一個 session。每條 `涵蓋 AC` 先寫打在 seam 上、名稱帶 AC 編號的驗收測試，看它紅得對；規則的單元測試先紅；最少的程式碼轉綠、綠燈下整理；閘門綠、看測試數；一張票一個 commit。不合回主線
+- **`verify`**：新的 session 重跑這張票的驗收測試、已完成的票與閘門，貼原始輸出；逐條 AC 對到一個看過紅的測試；檢查既有測試沒被改弱。只在票節記一行，不改程式
+- **`review`**：新的 context 對照 AC、`plan.md` 與票節審 diff（沒做到、做多、偏離），再依 diff 碰到什麼跑五軸、簡化、安全、效能；有 Critical／Required 退回 `implement`，通過就合回主線、合併後重跑閘門
+- **`ship`**：全部票 review 過、主線閘門綠之後，跑 CI、觀測、遷移、ADR、文件、版本與上線前檢查；Go 才把 `docs/` 三份現況檔與 `docs/specs/<feature>/spec.md` 寫回，`git mv` 到 `specs/sleeping/`，commit 標題固定 `docs: archive <date>-<feature>`
+
+### 由入口 DELEGATE
+
+- **`story-splitting`**：把太大的 story 切成各自還能交付價值的小 story，寫 `splitting.md`
+- **`data-models`**：設計這次的聚合與表，`## Domain Model` 進 `plan.md`、表寫成 `contracts/database.dbml`；先跟 `docs/` 比對，高影響的修改與刪除先問。做法借自 aixbdd 的 `data-plan`
+- addyosmani 原文：`idea-refine`、`spec-driven-development`、`planning-and-task-breakdown`、`api-and-interface-design`、`context-engineering`、`test-driven-development`、`incremental-implementation`、`source-driven-development`、`doubt-driven-development`、`debugging-and-error-recovery`、`code-review-and-quality`、`code-simplification`、`security-and-hardening`、`performance-optimization`、`ci-cd-and-automation`、`observability-and-instrumentation`、`deprecation-and-migration`、`git-workflow-and-versioning`、`shipping-and-launch`——各自的用途見 `description`；本專案只補 `## When to Use in ai-bdd` 與職責卡
+- 作者自己的：`architecture-decision-records`（ADR 的追問、編號、supersede）、`documentation`（README、API 說明、行內註解）
+
+### ai-bdd 層
+
+- **`feature-mapping`**：把一段需求攤成「步驟 × 規則 × 例子 × 結果」的文字流程圖，跑三條診斷，看整個 feature 的寬度。不寫檔
+- **`example-mapping`**：把一則 story 攤成四色卡，跑四條診斷，看一則 story 的深度。不寫檔
+- **`spec-by-example`**：把規格寫成幾條可 demo、只用業務語言的長流程，讓需求方對著讀；定不下來的標 `# [need clarification]`
+- **`formulation`**：把 `spec.md` 裡沒被題擋住的 AC 翻成 Gherkin——FR 變 `Rule:`、AC 變 `Example:`、編號變 tag，步驟套封閉文法、每句在 `features/dsl.md` 恰好一列；寫完才拿 `contracts/` grep 設計有沒有滲進場景
+- **`gherkin-and-dsl`**：檢查 `.feature` 與 `features/dsl.md`（G1–G9），跑 `check_dsl.py`
+- **`behavior-driven-development`**：在指定的 `.feature` 範疇裡用 red／green／refactor 其中一個入口推進一個 slice；〈做票〉寫驗收方式是 BDD 時 `implement` 怎麼做
 
 ## 目錄
 
@@ -309,36 +121,37 @@ ai-bdd/
 │   ├── feature-mapping.md  Feature Mapping 原文轉述
 │   ├── tdd.md            TDD 本身是什麼——外部來源轉述
 │   ├── sdd.md            Spec-Driven Development 是什麼——外部來源轉述
-│   └── ai-sdlc.md        本專案的立場：為什麼是這六步
+│   └── ai-sdlc.md        本專案的立場：為什麼是這七步、BDD 為什麼是選用的一層
 ├── skills/
 │   ├── interview-me/
+│   ├── idea-refine/
 │   ├── spec/
+│   ├── spec-driven-development/
+│   ├── story-splitting/
+│   ├── plan/
+│   ├── planning-and-task-breakdown/
+│   ├── data-models/
+│   ├── api-and-interface-design/
+│   ├── implement/
+│   ├── verify/
+│   ├── review/
+│   ├── ship/
+│   │   （以及 DELEGATE 的 addyosmani 原文與 documentation、architecture-decision-records）
 │   ├── feature-mapping/
 │   ├── example-mapping/
 │   ├── spec-by-example/
 │   ├── formulation/
 │   ├── gherkin-and-dsl/
-│   ├── story-splitting/
-│   ├── plan/
-│   ├── data-models/
-│   ├── api-and-interface-design/
-│   ├── implement/
 │   ├── behavior-driven-development/
-│   ├── archive/
-│   ├── incremental-implementation/
-│   ├── test-driven-development/
-│   ├── context-engineering/
-│   ├── source-driven-development/
-│   └── doubt-driven-development/
 ├── tests/                skill 腳本的 stdlib unittest
 └── README.md
 ```
 
-skill 目錄是扁平的，步驟分組只放在上面的表與 `CLAUDE.md`：skill 名稱在執行時是全域、
+skill 目錄是扁平的，兩層與步驟的分組只放在上面的表與 `CLAUDE.md`：skill 名稱在執行時是全域、
 扁平的，而 `claude plugin validate` 不會遞迴進巢狀目錄。
 
 目錄名就是 skill 的識別名，frontmatter 的 `description` 決定它什麼時候被觸發——兩者都要寫對。
-寫或改 skill 之前先讀 `~/.claude/skills/skill-rules/`。
+寫或改 skill 之前先讀 `~/.claude/skills/create-skill-rules/`。
 
 `commands/`、`agents/`、`hooks/` 是 plugin 慣例目錄，放進去就會被自動載入；目前都還沒有，
 有第一個真正的能力時再建。
@@ -347,7 +160,7 @@ skill 目錄是扁平的，步驟分組只放在上面的表與 `CLAUDE.md`：sk
 
 ```bash
 claude plugin validate .                                          # 閘門
-python3 ~/.claude/skills/skill-rules/scripts/audit_skill.py skills/<name>   # 單一 skill 的機械稽核
+python3 ~/.claude/skills/create-skill-rules/scripts/audit_skill.py skills/<name>   # 單一 skill 的機械稽核
 python3 -m unittest discover -s tests                             # skill 腳本的單元測試
 ```
 

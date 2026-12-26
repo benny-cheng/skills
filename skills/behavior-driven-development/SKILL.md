@@ -4,7 +4,7 @@ description: >
   在一個已經寫好的 `.feature`（或它的一段）裡，用 red／green／refactor 三個入口之一，一次
   一個 slice 推進實作：red 只建立對應這個 slice 的失敗訊號、green 只補目前 failure 需要的
   最小程式、refactor 只在綠燈保護下整理。不產 `.feature`、不改場景文字、不翻狀態 tag、
-  不跨出指定範疇；規格有洞就停下回交。由 `implement` 委派 green／refactor，或使用者手動叫 `/behavior-driven-development`。
+  不跨出指定範疇；規格有洞就停下回交。ai-bdd 層：`plan.md` 驗收方式是 BDD 時，`implement` 做票照〈做票〉用它，或使用者手動叫 `/behavior-driven-development`。
   觸發詞：「先讓它紅」「讓這個場景紅」「讓這個場景變綠」「紅綠重構」「bdd red」「bdd green」
   「bdd refactor」「這個 scenario 做到綠」「在綠燈下整理 step definition」「一個 slice 一個 slice 做」。
   English: red green refactor, make this scenario fail first, make this scenario pass,
@@ -17,19 +17,18 @@ disable-model-invocation: true
 | | |
 | --- | --- |
 | **職責** | 在指定的 `.feature` 範疇裡，用 red／green／refactor 其中一個入口，一次一個 slice 把場景推進到那個入口的完成條件 |
-| **讀** | 指定的 `.feature`（`@ready` 或 `@wip`）、`plan.md` 的技術決定、既有的 step definition／測試／產品程式碼；由票委派時加上那張票節 |
-| **寫** | step definition、測試、產品程式碼 |
-| **上游** | `implement`（第 3 步委派 green、第 4 步委派 refactor，範疇是票的涵蓋場景），或使用者手動叫 `/behavior-driven-development` |
+| **讀** | 指定的 `.feature`（`@ready` 或 `@wip`）、`plan.md` 的技術決定、既有的 step definition／測試／產品程式碼；做票時加上那張票節 |
+| **寫** | step definition、測試、產品程式碼；做票時 `.feature` 第一行的 `@wip` |
+| **上游** | `implement` 做票時遇到對到票 AC 的 `.feature`（經 `../../README.md`〈ai-bdd 層〉進〈做票〉），或使用者手動叫 `/behavior-driven-development` |
 | **下游** | 回報給呼叫它的人，並建議下一次從哪個入口繼續 |
-| **不做** | 不寫 `specs/` 底下任何檔案、不產或改 `.feature`、不改 `spec.md`／`plan.md`、不翻狀態 tag、不勾票、不跨出指定範疇、一次不進兩個入口 |
+| **不做** | 不寫 `specs/` 底下任何檔案、不產或改 `.feature` 的文字、不改 `spec.md`／`plan.md`、除了〈做票〉的 `@wip` 不翻狀態 tag、不勾票、不跨出指定範疇、單獨叫用時一次不進兩個入口 |
 
 **每次只進一個入口，同一時刻只處理一個 slice。** 紅燈是用來驅動的，不是事後補的：沒看過
 對應這個 slice 的失敗，就沒有理由寫下一行產品程式碼。
 
-## 使用時機
+## When to Use
 
-- `implement` 做一張票時委派：第 3 步 `green`、第 4 步 `refactor`。`red` 不委派——票的測試層
-  由 `implement` 自己先紅
+- `implement` 做一張票、`plan.md` 的驗收方式是 BDD：照〈做票〉，場景就是票的驗收測試
 - 使用者手動叫 `/behavior-driven-development`：只推進一個場景的某一步，不做整張票。三個入口都可以用
 
 本 skill 設了 `disable-model-invocation: true`，模型不會自己觸發它：它的觸發詞跟
@@ -39,16 +38,16 @@ disable-model-invocation: true
 
 | 情況 | 改用 |
 | --- | --- |
-| 還沒有 `.feature` | `plan`（它 DELEGATE `formulation`） |
-| 要做完**一整張票**：標 `@wip`、跑專案閘門、勾驗收條件、翻 `@review`、合回主線 | `implement`——它管票，本 skill 管票裡的一個 slice |
+| 還沒有 `.feature` | `formulation`（spec 之後、implement 之前） |
+| 要做完**一整張票**：跑專案閘門、勾驗收條件、commit | `implement`——它管票，本 skill 管票裡的場景；`verify`、`review` 之後才合回、翻 `@review` |
 | 要改場景的文字、例子或規則 | 使用者改 `intent.md` 再跑 `spec`；本 skill 不碰 `.feature` |
 | 要決定 seam、模組、契約 | `plan` |
 | 要決定先做哪張票 | `plan` |
 
 跟 `implement` 的分界：**它回答「這張票做完了沒」，本 skill 回答「這個 slice 在這個入口
-做到位了沒」。** 由票委派時，只做那張票授權的範疇與入口，不順手做下一個。
+做到位了沒」。** 做票時只做那張票 `涵蓋 AC` 對到的場景，不順手做下一張的。
 
-## 參考檔案
+## References
 
 - `rules/slice.md` — 什麼是一個 slice、先做哪一個、什麼時候算做完、Scenario Outline 怎麼算
 - `rules/red.md` — `red` 入口。**進 red 之前讀**
@@ -58,9 +57,9 @@ disable-model-invocation: true
 - `references/step-definitions.md` — 寫或整理 step definition 的做法
 - `../formulation/references/step-grammar.md` — 步驟的封閉文法；新步驟要照它寫
 
-## 前置確認（Ask user）
+## Prerequisites (Ask user)
 
-由 `implement` 委派時，範疇與入口由它給，不必問。使用者手動叫 `/behavior-driven-development` 時：
+做票時範疇與入口由〈做票〉定，不必問。使用者手動叫 `/behavior-driven-development` 時：
 
 Ask user: 以下兩項不明確就先問，不要自己挑。
 
@@ -69,11 +68,11 @@ Ask user: 以下兩項不明確就先問，不要自己挑。
 2. **入口**：`red`、`green` 還是 `refactor`。三者的完成條件不同，猜錯入口等於做錯事
 
 Check if: 指定的 `.feature` 存在，而且狀態 tag 是 `@ready` 或 `@wip`。是 `@draft` 就停下——
-那份規格需求方還沒點頭，照它做出來的行為沒有人同意過。
+那份檔被人手動暫停了（`../formulation/references/state-tags.md`），照它做出來的行為可能已經不算數。
 
 ---
 
-## 流程
+## Process
 
 | 步驟 | 做什麼 | 讀哪個 rule |
 | --- | --- | --- |
@@ -89,7 +88,7 @@ Check if: 指定的 `.feature` 存在，而且狀態 tag 是 `@ready` 或 `@wip`
 產出：這次的範疇（一個 `.feature`、一條 `Rule:` 或幾個 `@example-N.M`）與入口
 
 讀指定的 `.feature` 範疇、`plan.md` 的 `## Implementation Decisions` 與 `## Testing Decisions`
-（seam 在哪一層、每個例子在哪一層測）。由票委派時再讀票節的 `涵蓋場景`——它就是範疇。
+（seam 在哪一層、每個例子在哪一層測）。做票時範疇是票節 `涵蓋 AC` 對到的 `@example-N.M`。
 
 ### 2. 盤點測試入口與既有抽象
 
@@ -136,7 +135,7 @@ MUST: 入口的起點不成立就不要開始，改回報該先進哪個入口�
 
 | 碰到 | 怎麼辦 |
 | --- | --- |
-| 場景跟規則打架、少一個邊界、`Then` 推不出來 | **停**。回報是哪個場景、缺什麼；由票委派時請 `implement` 記進票節的 `#### 缺口`。只是少一個邊界時，`implement` 選一個暫定行為、用測試釘住後再委派一次，不是整張票停下 |
+| 場景跟規則打架、少一個邊界、`Then` 推不出來 | **停**。回報是哪個場景、缺什麼；做票時記進票節的 `#### 缺口`。只是少一個邊界時，照 `implement` 的〈暫定行為〉選一個、用測試釘住後繼續，不是整張票停下 |
 | 要讓它綠，得改範疇外的場景或別張票的行為 | **停**，回報耦合在哪 |
 | 失敗訊號混在一起、分不出是哪個 slice 的 | **停下修紅燈的品質**，不要再鋪下一個 |
 | 該換入口了（紅完要綠、綠完要整理） | **停**，在回報裡建議下一個入口——換入口是下一次呼叫的事 |
@@ -146,19 +145,37 @@ MUST NOT: 為了讓場景綠而改 `.feature` 的任何文字。場景是需求�
 
 ### 6. 回報
 
-產出：給呼叫者的回報，內容見〈完成後〉
+產出：給呼叫者的回報，內容見〈After Completion〉
+
+
+## 做票：驗收方式是 BDD 時的 `implement`
+
+`plan.md` 的驗收方式是 BDD、`implement` 做一張票時（`features/` 裡掛 `@example-N.M` 的場景對到票節 `涵蓋 AC` 的 `AC-N.M`），`implement` 的六步照走，
+只換掉下面幾處：
+
+| `implement` 的步驟 | 驗收方式是 BDD 時 |
+| --- | --- |
+| 開工 | 涵蓋的 `.feature` 第一行 `@ready` → `@wip`；已經是 `@wip`（別張涵蓋同一檔的票先開工了）就不動。`@draft` 就停下（`../formulation/references/state-tags.md`） |
+| 2 測試先紅 | 不另寫驗收測試：場景就是。照 `red` 入口（`rules/red.md`）把每個對到的場景接上 step definition，紅得對才往下；寫法照 `references/step-definitions.md` |
+| 3 轉綠 | 照 `green` 入口一個場景一個場景轉綠，規則先進 domain、單元測試先紅（`references/inner-loop.md`） |
+| 4 整理 | 照 `refactor` 入口，在綠燈下整理重複的步驟、轉換與支撐層 |
+| 5 這張票綠 | 驗收測試命令是票節 `**驗證**` 的 tag 運算式（`@example-N.M` 組成）。「或」每個 runner 寫法不同，寫錯會選到 0 個場景照樣成功：數輸出裡帶這些 tag 的場景，逐條對上 `涵蓋 AC`，不信 runner 的總數 |
+
+做票時三個入口依序做完，每個入口仍守它自己的完成條件；單獨叫用時才是一次一個入口。`@review` 不在這裡翻——
+`review` 合回之後才判（`../formulation/references/state-tags.md`）。
 
 ---
 
-## 產物
+## Outputs
 
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
 | step definition | 4 | `references/step-definitions.md`、`../formulation/references/step-grammar.md` |
 | 測試（含內迴圈的單元測試） | 4 | `references/inner-loop.md` |
 | 產品程式碼 | 4（green、refactor） | `references/inner-loop.md`；落在專案既有的結構裡 |
+| `.feature` 第一行的 `@wip`（只在〈做票〉） | 〈做票〉開工 | `../formulation/references/state-tags.md` |
 
-MUST: 不寫 `specs/` 底下任何檔案、不改 `.feature`——狀態 tag、票節的勾選與 `#### 缺口` 都是 `implement` 的，本 skill 只回報，由它記。
+MUST: 不寫 `specs/` 底下任何檔案、不改 `.feature` 的文字——票節的勾選與 `#### 缺口` 是 `implement` 的；狀態 tag 只有〈做票〉的 `@wip` 歸這裡。
 
 ## Verification
 
@@ -169,10 +186,10 @@ MUST: 不寫 `specs/` 底下任何檔案、不改 `.feature`——狀態 tag、�
 - [ ] `green`：每個 slice 的補碼都從看過的那個失敗出發；每個 slice 各自有一次獨立的綠燈，命令與結果在回報裡
 - [ ] `refactor`：整理前後各跑一次且結果相同；沒有改變任何場景驗的行為
 - [ ] 寫新步驟前查過既有的 step definition，沒有同一句話兩種寫法
-- [ ] `.feature` 的文字、狀態 tag、`spec.md`、`plan.md`、票節都沒有被改
+- [ ] `.feature` 的文字、`spec.md`、`plan.md` 都沒有被改；狀態 tag 只在〈做票〉改過 `@wip`
 - [ ] 碰到規格的洞或範疇外的耦合時停下來回報了，沒有自己決定
 
-## 完成後
+## After Completion
 
 告訴對方：
 

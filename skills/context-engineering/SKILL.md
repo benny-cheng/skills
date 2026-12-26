@@ -29,7 +29,7 @@ Feed agents the right information at the right time. Context is the single bigge
 - Setting up a new project for AI-assisted development
 - The agent is not following project conventions
 
-## 使用時機
+## When to Use in ai-bdd
 
 開新 session、換任務、輸出品質下降、替專案設定 rules 檔時。ai-bdd 流程本身靠產物交接 context（每張票一個新 session，只讀票節與 `plan.md`），本技能不改那份交接。原文的 When to Use 見上。
 
@@ -37,7 +37,7 @@ Feed agents the right information at the right time. Context is the single bigge
 
 | 情況 | 改用 |
 | --- | --- |
-| 把做完的 feature 寫回 `docs/` 現況 | `archive` |
+| 把做完的 feature 寫回 `docs/` 現況 | `ship` |
 | 一張票要讀哪些東西 | `implement` |
 
 ## The Context Hierarchy

@@ -24,7 +24,7 @@ disable-model-invocation: true
 
 **本 skill 只攤牌。** 原始做法是在工作坊裡逐步問「這裡還可能發生什麼」；這裡把問題列成缺口，由使用者決定拿去哪裡。
 
-## 使用時機
+## When to Use
 
 - 流程長、規則藏在步驟裡的 feature（申請、審核、結帳、登入），四色卡攤不出規則
 - 想知道一段需求的替代流程與反例寫齊了沒
@@ -42,11 +42,11 @@ disable-model-invocation: true
 | 要把需求寫成規格 | `spec`（它讀 `intent.md`） |
 | 要把 feature 寫成業務方讀的驗收旅程 | `spec-by-example` |
 
-## 參考檔案
+## References
 
 - [`docs/feature-mapping.md`](../../docs/feature-mapping.md) — 原文轉述：四色卡、版面、進行方式（只轉述原文，**不講怎麼在這裡做**）
 
-## 流程
+## Process
 
 | 步驟 | 做什麼 | 要問使用者嗎 |
 | --- | --- | --- |
@@ -152,7 +152,7 @@ MUST NOT: 自己編一張規則、例子或結果卡。卡片只寫文字說過�
 
 本 skill 到這裡就停：不問使用者要不要處理缺口，也不替他決定交給誰。
 
-## 產物
+## Outputs
 
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |

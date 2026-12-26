@@ -30,7 +30,7 @@ Build in thin vertical slices — implement one piece, test it, verify it, then 
 
 **When NOT to use:** Single-file, single-function changes where the scope is already minimal.
 
-## 使用時機
+## When to Use in ai-bdd
 
 沒有 `tasks.md` 的多檔改動。在 ai-bdd 流程內做票用 `implement`——它的一票一 commit、合併後重跑閘門已取自本文。原文的 When to Use 見上。
 

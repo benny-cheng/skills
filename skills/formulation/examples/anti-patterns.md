@@ -96,7 +96,7 @@ Rule: 影片進度必須單調遞增
 ## 自我檢查
 
 ```bash
-python3 <skill>/scripts/check_spec.py <專案根>
+python3 <ai-bdd>/skills/spec/scripts/check_spec.py <專案根>
 ```
 
 它會印出樣板數。沒有及格線，但有兩個實測參考點：

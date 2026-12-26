@@ -36,7 +36,7 @@ Every framework-specific code decision must be backed by official documentation.
 - Pure logic that works the same across all versions (loops, conditionals, data structures)
 - The user explicitly wants speed over verification ("just do it quickly")
 
-## 使用時機
+## When to Use in ai-bdd
 
 要憑記憶寫框架特定的程式時。在 ai-bdd 流程內，`plan` 定 Tech Stack、`implement` 用到套件 API 時都可以手動疊用。原文的 When to Use 見上。
 

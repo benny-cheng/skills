@@ -33,7 +33,7 @@ Write a failing test before writing the code that makes it pass. For bug fixes, 
 
 **Related:** For browser-based changes, combine TDD with runtime verification using Chrome DevTools MCP — see the Browser Testing section below.
 
-## 使用時機
+## When to Use in ai-bdd
 
 流程外的邏輯改動與修 bug。在 ai-bdd 流程內，場景驅動的實作用 `implement` 與 `behavior-driven-development`，每個 AC 在哪一層測以 `plan.md` 的 Testing Decisions 為準，不套本文的 80/15/5 比例。原文的 When to Use 見上。
 

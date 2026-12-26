@@ -1,6 +1,7 @@
 ---
 name: debugging-and-error-recovery
 description: Guides systematic root-cause debugging. Use when tests fail, builds break, something that worked yesterday broke, behavior doesn't match expectations, or you encounter any unexpected error. Use when you need to figure out what broke and why — a systematic approach to finding and fixing the root cause rather than guessing. Use when asked what broke, why a test started failing, or why code throws, even when the diff, the function, or the stack trace is pasted inline and the cause looks obvious from reading it, so that the cause is named, the fix is minimal, and the reply says how to confirm it.
+disable-model-invocation: true
 ---
 
 # Debugging and Error Recovery
@@ -17,6 +18,10 @@ Systematic debugging with structured triage. When something breaks, stop adding 
 - A bug report arrives
 - An error appears in logs or console
 - Something worked before and stopped working
+
+## When to Use in ai-bdd
+
+`verify` 第 1 步命令紅時 DELEGATE，只用到重現與定位（reproduce → localize），說得出「哪個測試、因為什麼原因紅」就停——修是 `implement` 的事。單獨手動 `/debugging-and-error-recovery` 時照原文全流程。原文的 When to Use 見上。
 
 ## The Stop-the-Line Rule
 

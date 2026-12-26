@@ -1,6 +1,7 @@
 ---
 name: performance-optimization
 description: Optimizes application performance across frontend, backend, queries, and databases. Use when performance requirements exist, when you suspect performance regressions, when Core Web Vitals or load times need improvement, when N+1 query patterns need fixing, or when profiling reveals bottlenecks.
+disable-model-invocation: true
 ---
 
 # Performance Optimization
@@ -18,6 +19,10 @@ Measure before optimizing. Performance work without measurement is guessing — 
 - Building features that handle large datasets or high traffic
 
 **When NOT to use:** Don't optimize before you have evidence of a problem. Premature optimization adds complexity that costs more than the performance it gains.
+
+## When to Use in ai-bdd
+
+`review` 第 2 步在 diff 碰到迴圈裡的查詢、沒有上限的集合、熱路徑，或 NFR 有效能數字時 DELEGATE；finding 照 `review` 的嚴重度判。原文的 When to Use 見上。
 
 ## Core Web Vitals Targets
 

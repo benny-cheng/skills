@@ -1,6 +1,7 @@
 ---
 name: code-review-and-quality
 description: Conducts multi-axis code review. Use before merging any change. Use when reviewing code written by yourself, another agent, or a human. Use when you need to assess code quality across multiple dimensions before it enters the main branch. Use when asked to review a diff or a pull request, even when the diff is pasted inline and the review looks quick to do from reading it.
+disable-model-invocation: true
 ---
 
 # Code Review and Quality
@@ -18,6 +19,10 @@ Multi-dimensional code review with quality gates. Every change gets reviewed bef
 - When another agent or model produced code you need to evaluate
 - When refactoring existing code
 - After any bug fix (review both the fix and the regression test)
+
+## When to Use in ai-bdd
+
+`review` 第 2 步每張票都 DELEGATE，在沒有寫程式那段對話的 context 裡跑；嚴重度照原文，FYI 當 Nit。屬於別張票 `涵蓋 AC` 的 finding 不算 Critical／Required。單獨手動 `/code-review-and-quality` 時不對照 `spec.md`／`plan.md`、不合回。原文的 When to Use 見上。
 
 ## The Five-Axis Review
 

@@ -4,28 +4,30 @@
 用法：
     python3 check_spec.py [專案根目錄]        # 預設當前目錄
 
-檢查十三件事，全部是機械性的（編號是引用位址，取消的項目不重排）：
+檢查十四件事，全部是機械性的（編號是引用位址，取消的項目不重排）：
 
   1. 覆蓋——雙向。spec.md 有例子而 feature 沒有的（漏做），
      以及 feature 指向 spec.md 裡不存在的例子（發明出來的驗收條件）。
-     一則 story 連 .feature 檔都還沒有時不算漏做——那是 FORMULATION 還沒跑，
-     印一行「還沒有 .feature」就過；檔在、例子不在才是漏做。
+     一則 story 連 .feature 檔都還沒有時不算漏做——那是 formulation 還沒跑，
+     印一行「還沒有 .feature」就過；檔在、例子不在才是漏做。被題擋住的 AC（spec-format〈Q 擋什麼〉）
+     不寫才對：沒有場景不算漏做，寫成場景反而報錯。
   2. 缺口——漏掉的例子有沒有在 .feature 裡就地留註解交代。
   3. 狀態 tag——每個有對應 story 的 .feature 恰好一個。
   4. 方言陷阱——中文「規則:」不是關鍵字，會被解析成散文。
   5. 步驟樣板重用率——封閉文法有沒有真的套上。沒有及格線，只報數字：
      散文式實測 76 場景／208 樣板；封閉文法 7 場景／10 樣板。
-     十三項裡只有這一項不會把退出碼變成 1。
+     十四項裡只有這一項不會把退出碼變成 1。
   6. FR 完整性——spec.md 裡有沒有 FR 完全沒掛任何例子；沒有例子，
-     FORMULATION 就無從寫出場景，只能發明。
+     formulation 就無從寫出場景，只能發明。還沒答的題 `**影響**` 列了那條 FR 時不算：
+     它在等例子（spec 規則 T4），印一行說明就過。
   7. v2 殘留——`## User Stories` 底下還有 `#### FR-2` 這種標題形式的規則。
      對 v3 的解析器而言那是「不存在」不是「錯」，會安靜地掉出覆蓋率。
   8. story 標題形式——`### 使用者故事 <n> - <標題> (Priority: <Pn>)` 差一點的標題，或標題下
      缺 `**slug**：`<slug>`` 那一行，對 stories_in_spec() 而言也是「不存在」；文件有兩則以上
      story 時，那則 story 連同它的 `.feature` 會安靜地從覆蓋比對裡消失，跟第 7 項是同一
      種缺陷。層級寫錯、少了 Priority、舊的 `### US-<n> · <slug>` 都算（2026-12-26 改成 aixbdd 排版）。
-  9–11.（2026-11-29 取消）`#### Q` 紅卡群組與它對 `## Open Questions` 表的指標——spec.md
-     不再有 Q 編號，story 底下只留一行 `[NEEDS CLARIFICATION: …]`。
+  9–11.（2026-11-29 取消）`#### Q` 紅卡群組與它對 `## Open Questions` 表的指標——那套紅卡格式
+     已經拿掉；現在的題是 `#### Question` 底下的 `- Q-<n>：` 一項，見第 19 項。
  12. AC 編號對帳——每條 AC 行尾要有「（驗 FR-n）」，而且 `AC-<n>.<m>` 的 `<n>` 必須等於它驗的那條 FR。
  13. 無主的 FR——有 FR 不屬於任何一則 story。沒有 story 認領它，就沒有任何
      `.feature` 被要求帶它的 `@example-` tag，那些 AC 於是安靜地不見了。
@@ -35,7 +37,8 @@
  15.（2026-12-23 取消）spec.md 的 `### 原文` 在不在——需求方的意圖改住同目錄的 intent.md，spec.md 不再照抄原文。
  16.（2026-11-29 取消）`← PRD §n` 指到的段落在不在——不再有來源標記。
  17. 驗收旅程的引用——同目錄 `acceptance/*.feature` 每個 `@covers-<n>.<m>` 都要是
-     spec.md 裡的 AC，每個 `Example:` 上方至少一個。沒有 `acceptance/` 就跳過。
+     spec.md 裡的 AC，每個 `Example:` 上方至少一個——上方緊貼 `# [need clarification]`
+     的除外，那條旅程還沒有 AC 可指。沒有 `acceptance/` 就跳過。
      旅程不執行，不算 .feature：找 .feature 時排除 `specs/` 底下。
  18.（2026-12-26 取消）`## Domain Concepts` 在不在——spec 不再產詞彙，詞彙只住專案自己維護的 docs/CONTEXT.md。
  19. 不追溯——不出現 `←` 來源標記；`Q-<n>` 只准當還沒答的題的那一項（`- Q-<n>：…`）。spec.md 是給人讀的完整規格，
@@ -45,17 +48,20 @@
      docs/specs/<feature>/spec.md 裡，新增的不能在；現況的 `**版本**`（沒寫算 V1）要等於基於的版本。
      第 1、6、17 項改拿「現況 − 刪除 + 新增」比，第 6 項只要求（新增）的 FR 有 AC。
      只比編號集合，不合併文字。
+ 21. 指向題的行有題——story 裡寫了「（見 #### Question）」（邊界情況的「還沒定」、ST2 的「還沒有 AC」），
+     那則 story 的 `#### Question` 底下至少要有一題 `- Q-<n>`。interview-me 第二輪只讀這些題，
+     指向空處的洞沒有人會問。
 
 退出碼 0 = 全過，1 = 有問題。適合放進 CI。找不到 specs/、沒有 spec.md、
 `## User Stories` 底下沒有任何 story 也各自退出 1——那些是「先跑上一步」，
-不算在上面十三項一致性檢查裡。
+不算在上面十四項一致性檢查裡。
 
-找不到 .feature 不在此列。第 6 項以後只讀 spec.md，而 SPEC 交件到 FORMULATION
+找不到 .feature 不在此列。第 6 項以後只讀 spec.md，而 spec 交件到 formulation
 開跑之間正是它們最該跑的時候，所以那時只跳過需要 .feature 的第 1-5 項並在開頭
 明講跳過了哪幾項；spec.md 乾淨就退出 0。
 
 只讀不寫。找不到什麼就說找不到，不猜——但 specs/ 與 .feature 不對稱：
-前者是停，後者是照說不誤，然後把跑得到的八項跑完。
+前者是停，後者是照說不誤，然後把跑得到的九項跑完。
 FR／AC 的定版編號與 story 由哪些 FR 組成，都讀自
 specs/ongoing/<date>-<feature>/spec.md 同一個 `## User Stories` 段——FR 掛在它的
 story 底下，一次遍歷就同時拿到兩者，不再是兩份文件、兩份清單。
@@ -301,6 +307,58 @@ TRACE = re.compile(r"←|\bQ-\d+")
 OPEN_Q_ITEM = re.compile(r"^- Q-\d+[：:]")
 
 
+def blocked_ids(text: str) -> dict[str, list[str]]:
+    """還沒答的題擋住的編號：`- Q-<n>：` 底下 `**影響**` 那一行列出的 `AC-n.m`、`FR-n`。
+
+    擋什麼的定義在 skills/spec/references/spec-format.md〈Q 擋什麼〉：一題只擋它列出的編號，
+    沒列編號的題（優先級、範圍）什麼都不擋。回傳 編號 → 擋它的題號。
+    """
+    blocked: dict[str, list[str]] = {}
+    current = None
+    in_impact = False
+    for line in text.splitlines():
+        q = re.match(r"^- (Q-\d+)[：:]", line)
+        if q:
+            current, in_impact = q.group(1), False
+            continue
+        if current and not line.strip():
+            continue  # 題目與子項之間的空行還在同一題裡
+        if current and re.match(r"^\s+\S", line):
+            if re.match(r"^\s+- ", line):
+                in_impact = "**影響**" in line
+            if in_impact:  # 子項本身，或它折到下一行的接續
+                # 不用 \b：CJK 字元算 \w，「FR-2寫不出」的 2 後面沒有字界
+                for ident in re.findall(r"(?<![\w.-])(AC-\d+\.\d+|FR-\d+)(?![\d.])", line):
+                    if current not in blocked.setdefault(ident, []):
+                        blocked[ident].append(current)
+            continue
+        current, in_impact = None, False
+    return blocked
+
+
+QUESTION_POINTER = re.compile(r"見\s*`?#{4}\s*Question`?")
+
+
+def dangling_question_pointers(text: str) -> list[str]:
+    """寫了「（見 #### Question）」、底下卻一題 `- Q-<n>` 都沒有的 story（回「使用者故事 <n>」）。
+
+    interview-me 第二輪只讀 `- Q-<n>`；指向一題不存在的題，這個洞就沒有人會問。
+    """
+    dangling: list[str] = []
+    story, points, has_q = None, False, False
+    for line in text.splitlines() + ["## end"]:
+        heading = re.match(r"^### (使用者故事 \d+)", line)
+        if heading or line.startswith("## "):
+            if story and points and not has_q:
+                dangling.append(story)
+            story, points, has_q = (heading.group(1) if heading else None), False, False
+            continue
+        if story:
+            points = points or bool(QUESTION_POINTER.search(line))
+            has_q = has_q or bool(OPEN_Q_ITEM.match(line))
+    return dangling
+
+
 def traces_in_spec(text: str) -> list[str]:
     """出現 `Q-<n>` 或 `←` 的行；還沒答的題那一項 `- Q-<n>：…`（story 的 `#### Question`
     或 `## Open Questions` 底下）除外，但項目底下的子項照樣查。
@@ -386,7 +444,8 @@ def legacy_hint(specs_dir: Path) -> str | None:
 
 
 def journey_covers(text: str) -> tuple[set[str], list[str]]:
-    """驗收旅程裡所有 `@covers-` 的值，以及上方沒有任何 `@covers-` 的 Example 標題。
+    """驗收旅程裡所有 `@covers-` 的值，以及上方沒有任何 `@covers-` 的 Example 標題
+    （上方緊貼 `# [need clarification]` 的除外：那條旅程還沒有 AC 可指）。
 
     值原樣收（`@covers-1`、`@covers-AC-1.1` 也收），交給呼叫端對 AC 清單比——
     形式錯的 tag 因此報成「不存在的 AC」，而不是安靜地不算。
@@ -396,6 +455,7 @@ def journey_covers(text: str) -> tuple[set[str], list[str]]:
     covers: set[str] = set()
     bare: list[str] = []
     pending: list[str] = []
+    unclear = False  # 緊貼上方有 `# [need clarification]`：還沒有 AC 可指，不必掛 @covers-
     for line in text.splitlines():
         s = line.strip()
         if s.startswith("@"):
@@ -403,12 +463,17 @@ def journey_covers(text: str) -> tuple[set[str], list[str]]:
             covers.update(found)
             pending.extend(found)
             continue
-        if not s or s.startswith("#"):
+        if s.startswith("#"):
+            unclear = unclear or "[need clarification]" in s
+            continue
+        if not s:
+            unclear = False  # 要「緊貼」：隔一行空行就不算是這條旅程的標記
             continue
         ex = re.match(r"(?:Example|Scenario(?: Outline| Template)?):\s*(.*)", s)
-        if ex and not pending:
+        if ex and not pending and not unclear:
             bare.append(ex.group(1))
         pending = []
+        unclear = False
     return covers, bare
 
 
@@ -417,11 +482,11 @@ def check(root: Path) -> int:
     specs_dir = specs_root / "ongoing"
     feat_dir = find_features(root)
     if not specs_root.is_dir():
-        print(f"找不到 {specs_root} —— 沒有 SPEC 的產物可以比對")
+        print(f"找不到 {specs_root} —— 沒有 spec 的產物可以比對")
         return 1
-    # 十三項裡有八項只讀 spec.md（第 6 項以後）。SPEC 交件到 FORMULATION
+    # 十四項裡有九項只讀 spec.md（第 6 項以後）。spec 交件到 formulation
     # 開跑之間還沒有任何 .feature，而那正是 spec.md 最需要被檢查的時刻——
-    # 早退會讓那八項在整段空窗期一項都跑不到，壞掉的 spec.md 於是要等到
+    # 早退會讓那九項在整段空窗期一項都跑不到，壞掉的 spec.md 於是要等到
     # 下一個 skill 才被發現。所以缺 .feature 不再是「不能跑」，是「跑得到
     # 的先跑，跑不到的明講跳過」。
     spec_only = feat_dir is None
@@ -434,7 +499,7 @@ def check(root: Path) -> int:
     problems = 0
     if spec_only:
         print(f"specs: {specs_dir}    feature: 找不到任何 .feature\n"
-              f"只跑 spec.md 自己的八項檢查；覆蓋比對、狀態 tag、方言陷阱、"
+              f"只跑 spec.md 自己的九項檢查；覆蓋比對、狀態 tag、方言陷阱、"
               f"缺口註解、樣板重用率五項需要 .feature，跳過。")
     else:
         print(f"specs: {specs_dir}    feature: {feat_dir}\n")
@@ -520,7 +585,7 @@ def check(root: Path) -> int:
             problems += 1
             continue
 
-        # 完全沒有 AC 的 FR，FORMULATION 無從寫出場景，只能發明——而發明的驗收條件
+        # 完全沒有 AC 的 FR，formulation 無從寫出場景，只能發明——而發明的驗收條件
         # 正是這支腳本要抓的另一個方向。FR 編號是每個 feature 各自從 1 編起，
         # 「FR-3」在多 feature 的 repo 裡定位不到是哪一份，所以訊息要帶上是
         # 哪個 feature 目錄。
@@ -531,8 +596,13 @@ def check(root: Path) -> int:
                             if not exs and base[2].get(f"FR-{fr}") == "新增")
         else:
             barren = sorted(fr for fr, exs in frs.items() if not exs)
+        # T4：只有結論、沒有例子的 FR 照寫，列一題要例子——那題的 **影響** 列了它，就是在等答案，不算漏寫
+        waiting = blocked_ids(stext)
+        for fr in [b for b in barren if f"FR-{b}" in waiting]:
+            print(f"  {spec_path.parent.name} FR-{fr} 還沒有 AC，等 {'、'.join(waiting[f'FR-{fr}'])}")
+        barren = [b for b in barren if f"FR-{b}" not in waiting]
         if barren:
-            print(f"✗ {spec_path.parent.name} 這些 FR 沒有任何 AC，FORMULATION 無從寫出場景："
+            print(f"✗ {spec_path.parent.name} 這些 FR 沒有任何 AC，formulation 無從寫出場景："
                   f"{', '.join('FR-' + b for b in barren)}")
             problems += 1
 
@@ -558,9 +628,8 @@ def check(root: Path) -> int:
         for jpath in sorted((spec_path.parent / "acceptance").glob("*.feature")):
             jtext = jpath.read_text(encoding="utf-8")
             jcovers, jbare = journey_covers(jtext)
-            # 沒有 covers 也沒有無錨點的 Example，代表一條旅程都沒認出來（中文關鍵字、
-            # 空檔）——這時上面兩項都無從失敗，要自己報出來。
-            if not jcovers and not jbare:
+            # 一條旅程都沒認出來（中文關鍵字、空檔）時，下面兩項都無從失敗，要自己報出來。
+            if not re.search(r"^\s*(?:Example|Scenario(?: Outline| Template)?):", jtext, re.M):
                 print(f"✗ {spec_path.parent.name} 的 acceptance/{jpath.name} 找不到任何 "
                       f"`Example:`——關鍵字要用英文（Feature／Rule／Example）")
                 problems += 1
@@ -588,6 +657,13 @@ def check(root: Path) -> int:
         # 它：同一次遍歷讀到的兩份資料仍然各有各的錨點（`### US-` 與
         # `**FR-**`），FR 擺在第一個 story 標題之前就誰也不屬於。那個方向由
         # 下面這個檢查接手。
+        # 第 21 項：指向 #### Question 的行，要真的有一題在那裡
+        dangling = dangling_question_pointers(stext)
+        if dangling:
+            print(f"✗ {spec_path.parent.name} 這些 story 寫了「見 #### Question」，底下卻沒有任何 `- Q-<n>`："
+                  f"{'、'.join(dangling)}——補上那一題，interview-me 第二輪才會問到")
+            problems += 1
+
         unowned = orphan_frs(stext)
         if unowned:
             print(f"✗ {spec_path.parent.name} 這些 FR 不屬於任何一則 story，"
@@ -602,19 +678,22 @@ def check(root: Path) -> int:
 
         # 逐 story 比，不可把所有 story 的例子聯集起來跟單一 .feature 比：
         # 一則 story 一個 .feature，聯集會讓 A 的例子出現在 B 檔裡也算通過。
+        # 被題擋住的 AC（spec-format〈Q 擋什麼〉）：formulation 不寫成場景——沒寫算已交代，寫了反而是錯
+        blocked_acs = {ac for fr, exs in frs.items() if f"FR-{fr}" in waiting for ac in exs}
+        blocked_acs |= {i[3:] for i in waiting if i.startswith("AC-")}
         if not spec_only:
             for slug, fr_ids in sorted(stories.items()):
                 expected = {ex for fr in fr_ids for ex in frs.get(fr, set())}
                 fpath = feat_dir / f"{slug}.feature"
-                # No file at all is "FORMULATION has not run for this story" —
+                # No file at all is "formulation has not run for this story" —
                 # the same state spec-only mode treats as not-yet, not as
                 # failure. The walking skeleton's version.feature makes the
                 # directory exist long before any story has a file, so this
-                # branch is what SPEC sees right after it finishes. A
+                # branch is what spec sees right after it finishes. A
                 # file that exists but lacks examples is the real defect and
                 # is reported below.
                 if not fpath.exists():
-                    print(f"— {slug:30} 還沒有 .feature（{len(expected)} 個例子待 FORMULATION）")
+                    print(f"— {slug:30} 還沒有 .feature（{len(expected)} 個例子待 formulation）")
                     continue
                 ftext = fpath.read_text(encoding="utf-8")
 
@@ -630,14 +709,17 @@ def check(root: Path) -> int:
                 # 發明優先於漏做：憑空的驗收條件比缺一條更難發現，因為它看起來很完整。
                 if invented:
                     issues.append(f"指向 spec.md 裡不存在的例子 {invented}")
+                premature = sorted(tags & blocked_acs, key=key)
+                if premature:
+                    issues.append(f"這些例子還被題擋著，不該寫成場景 {premature}")
                 if len(states) != 1:
                     issues.append(f"狀態 tag {states or '缺'} —— 每個檔恰好要一個")
                 if zh_rule:
                     issues.append(f"用了中文「規則:」{len(zh_rule)} 處 —— 會被解析成散文，不會報錯")
 
                 # 漏做不一定是錯：標「暫定」的例子本來就不該寫成場景。要求就地留註解交代。
-                unexplained = [e for e in missing
-                               if not re.search(rf"^\s*#.*Example {re.escape(e)}", ftext, re.M)]
+                unexplained = [e for e in missing if e not in blocked_acs
+                               and not re.search(rf"^\s*#.*Example {re.escape(e)}", ftext, re.M)]
                 if unexplained:
                     issues.append(f"漏了 {unexplained} 且檔案裡沒有註解說明")
 
@@ -645,10 +727,12 @@ def check(root: Path) -> int:
                 # 「這條規則被違反時會怎樣」。邊界機器判不了，所以只報成功／失敗。
                 lop = [n for n, ok, ng in outcome_coverage(ftext) if bool(ok) != bool(ng)]
 
-                explained = sorted(set(missing) - set(unexplained), key=key)
+                explained = sorted(set(missing) - set(unexplained) - blocked_acs, key=key)
+                waiting_here = sorted(set(missing) & blocked_acs, key=key)
                 status = "✗" if issues else "✓"
                 print(f"{status} {slug:30} {len(expected & tags):>3}/{len(expected)} 例子 · {states[0] if len(states)==1 else '?':7}"
                       + (f" · 已交代不寫 {explained}" if explained else "")
+                      + (f" · 等題回答 {waiting_here}" if waiting_here else "")
                       + (f" · 單一結果的規則 {len(lop)}" if lop else ""))
                 for i in issues:
                     print(f"    ✗ {i}")

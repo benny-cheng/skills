@@ -21,15 +21,15 @@ disable-model-invocation: true
 | **寫** | 流程內：`specs/ongoing/<date>-<feature>/plan.md` 的 `## Domain Model` 與 `## Database Schema`（變更摘要）、`specs/ongoing/<date>-<feature>/contracts/database.dbml`；單獨：不寫檔，設計只印在終端 |
 | **上游** | `plan`（〈設計〉在 seam 之後 DELEGATE）；也可單獨使用 `/data-models` |
 | **下游** | 回 `plan`，接著 DELEGATE `api-and-interface-design` |
-| **不做** | 不改 `spec.md`、不寫 migration、不動 `docs/`（`archive` 的事）、不設計 API、不寫 `.feature`、不訪談需求 |
+| **不做** | 不改 `spec.md`、不寫 migration、不動 `docs/`（`ship` 的事）、不設計 API、不寫 `.feature`、不訪談需求 |
 
 **先有聚合，再有表。** 表是聚合的存法：先問「哪些東西一起變更、哪條規則任何時刻都要成立」，再問「怎麼存」。
 反過來從表開始，聚合就變成表的別名，不變條件找不到主人。
 
 **只寫這次新增與改動的。** `contracts/database.dbml` 跟 `contracts/api.yaml` 一樣只放這個 feature 碰到的表；
-系統的資料現況在 `docs/DATABASE-SCHEMA.md`，由 `archive` 在 feature 做完時併進去。
+系統的資料現況在 `docs/DATABASE-SCHEMA.md`，由 `ship` 在 feature 做完時併進去。
 
-## 使用時機
+## When to Use
 
 - `plan` 定了 seam，要設計這次的聚合與資料表
 - `plan` 再跑：`spec.md` 修補過，聚合或表要跟上
@@ -42,24 +42,24 @@ disable-model-invocation: true
 | 要改 FR、AC、詞彙 | `spec` |
 | 要設計 API 契約 | `api-and-interface-design`（`plan` 在本 skill 之後 DELEGATE） |
 | 要寫 migration、repository | `implement`，照 `contracts/database.dbml` 寫 |
-| 要把做完的 feature 併進 `docs/DOMAIN-MODEL.md`／`docs/DATABASE-SCHEMA.md` | `archive` |
+| 要把做完的 feature 併進 `docs/DOMAIN-MODEL.md`／`docs/DATABASE-SCHEMA.md` | `ship` |
 | 要排計畫、切票 | `plan` |
 
-## 參考檔案
+## References
 
 - `references/data-format.md` — `## Domain Model` 與 `## Database Schema` 在 `plan.md` 裡的骨架、`contracts/database.dbml`
   的 DBML 骨架、變更標記、圖書館借還書範例。**第 3 步之前先讀**
-- `../archive/references/domain-model-format.md`、`../archive/references/docs-format.md` — `docs/` 現況的格式，第 2 步比對時讀
+- `../ship/references/domain-model-format.md`、`../ship/references/docs-format.md` — `docs/` 現況的格式，第 2 步比對時讀
 - aixbdd 的 `data-plan`（Waterball Software Academy）——逐項標新增／修改／刪除／不變、高影響改動先停下確認、用 DBML 當資料模型的格式
 
-## 前置確認（Ask user）
+## Prerequisites (Ask user)
 
 Check if: 流程內時 `plan` 已經定了 seam。不成立就停下，交回 `plan`。`spec.md` 還列著問題的 story，只設計它的 FR／AC
 撐得住的部分；被問題卡住的不變條件不設計，回報給 `plan` 進 `## 缺口`——那時設計的聚合，守的是一份還不存在的規則。單獨叫用時只要一段需求描述。
 
 ---
 
-## 流程
+## Process
 
 | 步驟 | 做什麼 | 要問使用者嗎 |
 | --- | --- | --- |
@@ -133,7 +133,7 @@ CHECK 每一項，不成立就回第 3 或第 4 步改：
 
 ---
 
-## 產物
+## Outputs
 
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
@@ -147,7 +147,7 @@ CHECK 每一項，不成立就回第 3 或第 4 步改：
 - [ ] 每條不變條件有聚合守住，資料庫守得住的有約束；每張表屬於一個聚合；每個欄位指得出 FR
 - [ ] 刪除的表只出現在 `## Database Schema` 的摘要表，沒有留在 DBML 裡
 
-## 完成後
+## After Completion
 
 告訴對方：幾個聚合（新增／修改／刪除）、幾張表（同上）、幾條不變條件由資料庫約束守住、幾條只靠聚合；問過使用者的
 高影響改動有哪些；交回 `## 缺口` 的有幾條。

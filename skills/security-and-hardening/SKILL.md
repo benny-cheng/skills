@@ -1,6 +1,7 @@
 ---
 name: security-and-hardening
 description: Hardens code against vulnerabilities. Use when auditing an input handler for vulnerabilities, when handling user input, authentication, data storage, or external integrations, or when checking a login flow is safe against the OWASP Top Ten. Use when building any feature that accepts untrusted data, manages user sessions or session cookies, or interacts with third-party services. Use when auditing dependencies for known vulnerabilities, triaging package-manager audit findings, or assessing supply-chain risk in a new package. Use when personal data or privacy compliance (GDPR, CCPA) is involved.
+disable-model-invocation: true
 ---
 
 # Security and Hardening
@@ -17,6 +18,10 @@ Security-first development practices for web applications. Treat every external 
 - Integrating with external APIs or services
 - Adding file uploads, webhooks, or callbacks
 - Handling payment or PII data
+
+## When to Use in ai-bdd
+
+`review` 第 2 步在 diff 碰到使用者輸入、驗證授權、session、個資、外部服務或新的依賴時 DELEGATE；finding 照 `review` 的嚴重度判。原文的 When to Use 見上。
 
 ## Process: Threat Model First
 

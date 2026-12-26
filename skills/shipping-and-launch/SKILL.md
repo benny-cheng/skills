@@ -1,6 +1,7 @@
 ---
 name: shipping-and-launch
 description: Prepares production launches. Use when preparing to deploy to production, or when asking what needs to be in place before shipping. Use when you need a pre-launch checklist, when setting up monitoring, when planning a staged rollout, or when you need a rollback strategy.
+disable-model-invocation: true
 ---
 
 # Shipping and Launch
@@ -16,6 +17,10 @@ Ship with confidence. The goal is not just to deploy — it's to deploy safely, 
 - Migrating data or infrastructure
 - Opening a beta or early access program
 - Any deployment that carries risk (all of them)
+
+## When to Use in ai-bdd
+
+`ship` 第 0 步最後 DELEGATE，做 Go／No-Go：其他幾支的結論都在，才判能不能寫回現況。沒有部署環境的專案，不適用的項目逐條寫原因。原文的 When to Use 見上。
 
 ## The Pre-Launch Checklist
 

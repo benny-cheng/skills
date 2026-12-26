@@ -1,6 +1,7 @@
 ---
 name: deprecation-and-migration
 description: Manages deprecation and migration. Use when removing old systems, APIs, or features. Use when migrating users from one implementation to another. Use when migrating a database schema in production, such as renaming or dropping a column without downtime (expand/contract). Use when deciding whether to maintain or sunset existing code.
+disable-model-invocation: true
 ---
 
 # Deprecation and Migration
@@ -19,6 +20,10 @@ Most engineering organizations are good at building things. Few are good at remo
 - Removing dead code that nobody owns but everybody depends on
 - Planning the lifecycle of a new system (deprecation planning starts at design time)
 - Deciding whether to maintain a legacy system or invest in migration
+
+## When to Use in ai-bdd
+
+`ship` 第 0 步 DELEGATE：這次有沒有淘汰舊行為、要不要遷移資料或通知使用者。沒有就寫「不適用」與原因。原文的 When to Use 見上。
 
 ## Core Principles
 

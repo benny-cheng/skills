@@ -11,9 +11,9 @@ disable-model-invocation: true
 | | |
 | --- | --- |
 | **職責** | 一次一題問到能預測使用者的反應，寫回意圖陳述，等他明說 yes |
-| **讀** | 使用者的話；需要時讀專案現況 |
-| **寫** | 使用者同意存檔時：`specs/ongoing/<date>-<feature>/intent.md`（原文寫 `docs/intent/[topic].md`，本 plugin 改存這裡，跟同一個 feature 的其他產物放一起） |
-| **上游** | 無——使用者手動 `/interview-me` |
+| **讀** | 使用者的話；需要時讀專案現況；第二輪：同目錄 `spec.md` 的 `- Q-<n>`，與使用者帶來的題 |
+| **寫** | 使用者同意存檔時：`specs/ongoing/<date>-<feature>/intent.md`（原文寫 `docs/intent/[topic].md`，本 plugin 改存這裡，跟同一個 feature 的其他產物放一起）；第二輪只加它的 `## 補問` |
+| **上游** | 無——使用者手動 `/interview-me`；第二輪由 `spec` 回報的題引來 |
 | **下游** | 無——存下來的 `intent.md` 誰要用誰讀 |
 | **不做** | 不寫 `spec.md`、不寫規則與例子、不寫技術決定、不寫程式碼 |
 
@@ -43,10 +43,27 @@ Apply this skill when:
 - Mechanical operations (renames, formats, file moves)
 - You already have ≥95% confidence; re-read the stop condition below before assuming you don't
 
-## 使用時機
+## When to Use in ai-bdd
 
-需求還說不清楚、還沒有 `intent.md` 時。原文的 When to Use 見上。存檔時，意圖陳述照 Step 4 的六行原樣寫進
-`intent.md`，標題寫 feature 名稱；`<date>` 是今天、`<feature>` 是英文 kebab-case 的短名。
+需求還說不清楚、還沒有 `intent.md` 時。原文的 When to Use 見上。想法本身還模糊、要先發散出幾個方向時，先手動 `/idea-refine`，
+收斂後再回來訪談存檔——`idea-refine` 不寫 `intent.md`。存檔時，意圖陳述照 Step 4 的六行原樣寫進
+`intent.md`，標題寫 feature 名稱；`<date>` 是今天、`<feature>` 是英文 kebab-case 的短名。訪談中需求方已經給了具體例子
+（日期、數字、某個情況會怎樣），六行之後加一節 `## 例子`，照他的原話一條一行——不然 `spec` 只讀得到六行，寫不出 AC，
+得再問一輪才拿回同樣的例子。沒給就不加。
+
+**第二輪：`spec` 列了題回來時。** 同目錄已有 `intent.md`，`spec.md` 還列著 `- Q-<n>`（使用者也可能帶來別的題，例如
+`spec-by-example` 的 `# [need clarification]`）。照 `spec.md` 的順序一次問一題，每題都要一個具體例子——日期、數字照
+需求方說的。答完、他同意存檔後，在 `intent.md` 底下加（或接續）一節：
+
+```markdown
+## 補問
+
+- 到期日當天申請續借算不算「到期前」：算。例：10/8 到期，10/8 當天申請 → 可以續借
+- 館方臨時公告的休館日算不算休館日：還沒想過
+```
+
+一題一行 `- <題目>：<需求方的原話>`，不寫 Q 編號（題答掉就從 `spec.md` 刪掉，編號不會留下）；「還沒想過」照記——`spec` 會把它留成題。
+六行意圖陳述只在意圖本身變了時才改。不替他回答，不把推論寫成原話。
 
 ## Skill Boundaries
 

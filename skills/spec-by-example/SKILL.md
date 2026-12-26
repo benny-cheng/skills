@@ -28,7 +28,7 @@ disable-model-invocation: true
 `features/*.feature` 照舊由 `formulation` 寫（由 `plan` DELEGATE），來源照舊只有 `spec.md`。
 每條旅程標出它走過哪幾條 AC，每個結果都是 `spec.md` 裡已經有的。
 
-## 使用時機
+## When to Use
 
 - `spec` 寫完 `spec.md`，要給需求方一份能對著讀的流程，確認符不符合業務
 - `spec.md` 修補過，既有旅程要跟著改
@@ -39,23 +39,23 @@ disable-model-invocation: true
 | 情況 | 改用 |
 | --- | --- |
 | `spec.md` 不存在 | `spec`（它讀 `intent.md`） |
-| 要把規格的問題補上答案 | 使用者改 `intent.md`，再跑 `spec` |
+| 要把規格的問題補上答案 | `interview-me`（第二輪問需求方，寫進 `intent.md` 的 `## 補問`），再跑 `spec` |
 | 寫可執行的 `features/*.feature` | `formulation` |
 
-## 參考檔案
+## References
 
 - `rules/journey-format.md` — 六條規則、檔名、骨架。**寫之前先讀**
 - `examples/借書看到期日.feature` — 對得上 `../spec/examples/minimal-spec.md` 的範例
-- `../formulation/scripts/check_spec.py` — 第 17 項稽核 `@covers-`。在隔壁 skill：只跑，不改
+- `../spec/scripts/check_spec.py` — 第 17 項稽核 `@covers-`。在 `spec`：只跑，不改
 
-## 前置確認（Ask user）
+## Prerequisites (Ask user)
 
 Check if: `spec.md` 存在，`## User Stories` 底下有 FR 與 AC。不是的話停下來，說先跑 `spec`。
 
 `spec.md` 已經列著的問題（story 的 `#### Question`、`## Open Questions` 的 `- Q-<n>`）不擋本 skill，但旅程走到它們
-卡住的地方時，那一行照第 3 步標 `# [need clarification] Q-<n>：…`——有洞的規格寫成旅程，洞不能被流暢的句子蓋住。
+卡住的地方時，那一行照第 3 步標 `# [need clarification] <題目原文>`（不寫題號，答掉就刪）——有洞的規格寫成旅程，洞不能被流暢的句子蓋住。
 
-## 流程
+## Process
 
 | 步驟 | 做什麼 | 要問使用者嗎 |
 | --- | --- | --- |
@@ -92,20 +92,20 @@ MUST NOT: 寫出 `spec.md` 沒有的結果、規則或例子。旅程不執行�
 寫到一半發現 `spec.md` 推不出來的東西（某個結果沒有 AC、兩條 AC 在同一條流程裡打架、
 流程缺一個前置狀態），或走到 `spec.md` 已經列著的一題：
 
-- 旅程裡緊貼那一行標 `# [need clarification] <問題>`；是 `spec.md` 已經列著的題，寫 `# [need clarification] Q-<n>：<問題>`
+- 旅程裡緊貼那一行標 `# [need clarification] <問題>`；是 `spec.md` 已經列著的題，照抄題目原文，不寫 `Q-<n>`
 - 回報裡列同一句，與它在哪個檔、哪條旅程
 
-IMPORTANT: 標記一定要進回報。`spec` 只讀 `intent.md`，看不到旅程；標記要成為 `spec.md` 的問題，得由使用者把它帶回
-`intent.md` 再跑 `/spec`。只標在旅程裡、不進回報，洞就安靜地留在一份沒有人會再讀的檔案裡。
+IMPORTANT: 標記一定要進回報。`spec` 只讀 `intent.md`，看不到旅程；標記要成為 `spec.md` 的問題，得由使用者帶去
+`/interview-me` 問需求方、答案進 `intent.md` 的 `## 補問`，再跑 `/spec`。只標在旅程裡、不進回報，洞就安靜地留在一份沒有人會再讀的檔案裡。
 
-MUST NOT: 寫 `spec.md`。它只有 `spec` 一個寫入者。不要自己答、不要問需求方——本 skill 跟 SPEC 一樣不訪談。
+MUST NOT: 寫 `spec.md`。它只有 `spec` 一個寫入者。不要自己答、不要問需求方——本 skill 跟 spec 一樣不訪談。
 
 ### 4. 跑 `check_spec.py`
 
 產出：`check_spec.py` 的輸出（進回報）
 
 ```bash
-python3 <ai-bdd>/skills/formulation/scripts/check_spec.py <專案根>
+python3 <ai-bdd>/skills/spec/scripts/check_spec.py <專案根>
 ```
 
 第 17 項要過：每個 `@covers-` 都指得到 AC，每個 `Example:` 都有 `@covers-`。
@@ -114,7 +114,7 @@ python3 <ai-bdd>/skills/formulation/scripts/check_spec.py <專案根>
 
 產出：給使用者的回報：寫了哪些旅程、`check_spec.py` 的輸出、每一處 `# [need clarification]`
 
-回報後停下，不呼叫 `spec`。告訴使用者：新的標記要成為規格的問題，得把它帶回 `intent.md`（例如再跑 `/interview-me`）
+回報後停下，不呼叫 `spec`。告訴使用者：新的標記要成為規格的問題，得帶去 `/interview-me` 問需求方（答案進 `intent.md` 的 `## 補問`）
 再跑 `/spec`；需求方讀旅程時說「不對」的地方也走同一條路。
 
 ### 再跑：修補，不重寫
@@ -123,7 +123,7 @@ python3 <ai-bdd>/skills/formulation/scripts/check_spec.py <專案根>
 `# [need clarification]` 刪掉；新的 AC 視需要加一條旅程或併進既有的。沒動到的旅程不碰——
 需求方已經讀過它們，重寫等於要他再讀一次。
 
-## 產物
+## Outputs
 
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
@@ -141,7 +141,7 @@ python3 <ai-bdd>/skills/formulation/scripts/check_spec.py <專案根>
 - [ ] 沒有寫 `spec.md`，也沒有自己答或去問需求方
 - [ ] 再跑時沒動到的旅程沒有被重寫
 
-## 完成後
+## After Completion
 
 告訴使用者：寫了幾個檔、幾條旅程、各自 cover 哪些 AC、有沒有 `# [need clarification]`
-（有的話列出來），以及它們要回 `intent.md` 再跑 `/spec`。
+（有的話列出來），以及它們要帶去 `/interview-me`、再跑 `/spec`。

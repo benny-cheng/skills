@@ -15,7 +15,7 @@ disable-model-invocation: true
 | **寫** | 目前工作中的產物——照 reviewer 的發現修正 |
 | **上游** | 無——使用者手動 `/doubt-driven-development` |
 | **下游** | 無 |
-| **不做** | 不做事後整份 review（那是還沒實作的 REVIEW 步）、沒有使用者授權不呼叫外部 CLI |
+| **不做** | 不做事後整份 review（那是還沒實作的 review 步）、沒有使用者授權不呼叫外部 CLI |
 
 ## Overview
 
@@ -51,7 +51,7 @@ Apply the skill when:
 
 If you doubt every keystroke, you ship nothing. The skill applies only to non-trivial decisions as defined above.
 
-## 使用時機
+## When to Use in ai-bdd
 
 高風險、不可逆、或在不熟的程式裡做決定時；流程內任何一步都可以手動疊用。原文的 When to Use 見上。
 

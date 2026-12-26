@@ -16,15 +16,15 @@
 | `刪除` | 這次拿掉 | 聚合寫為什麼不要了；表**不進** DBML，只在 `## Database Schema` 的摘要表 |
 | `不變` | 碰到但沒改 | 不寫進產物 |
 
-`修改` 一定要寫原本是什麼：`archive` 照它記修訂紀錄，下一個 feature 的人靠那張表判斷某個決定還算不算數。
+`修改` 一定要寫原本是什麼：`ship` 照它記修訂紀錄，下一個 feature 的人靠那張表判斷某個決定還算不算數。
 
 ---
 
 ## Domain Model
 
-骨架同 `../../archive/references/domain-model-format.md`，標題降一級：`# Domain Model` 變成 `## Domain Model`
+骨架同 `../../ship/references/domain-model-format.md`，標題降一級：`# Domain Model` 變成 `## Domain Model`
 （拿掉 `## 聚合` 那一層，聚合用 `### <聚合名>`）、`## 跨聚合的規則` 變成 `###`。只寫這次新增、修改、刪除的
-聚合。`archive` 做完時照它併進 `docs/DOMAIN-MODEL.md`。
+聚合。`ship` 做完時照它併進 `docs/DOMAIN-MODEL.md`。
 
 ```markdown
 ## Domain Model
@@ -103,7 +103,7 @@ Ref: <表>.<欄位> > <表>.<欄位>
 
 - **一張表屬於一個聚合**，寫在 `Note`
 - 欄位的 `note` 一定有 `來源`；守住某條不變條件的欄位或約束，加 `守住：`。資料庫守不住的不變條件不硬寫
-- `archive` 併進 `docs/DATABASE-SCHEMA.md` 時，拿掉 `守住：` 與 `Note` 裡的聚合與變更，`來源` 前面加 `<date>-<feature>`
+- `ship` 併進 `docs/DATABASE-SCHEMA.md` 時，拿掉 `守住：` 與 `Note` 裡的聚合與變更，`來源` 前面加 `<date>-<feature>`
 
 範例：
 

@@ -27,8 +27,8 @@
 **每份 `plan.md` 自成一體。** `## Tech Stack`、`## Commands`、`## Project Structure`、`## Code Style`
 跟這個 feature 無關，每份照樣寫——讀者不必去翻別的檔。專案自己有這些文件（`CLAUDE.md`、
 `docs/ARCHITECTURE.md`、Makefile）時照它們寫，標 `← 專案 <路徑>`；有 `docs/TECH.md`（前面的 feature
-做完時 `archive` 寫的現況）就從它抄過來，逐條確認現在還成立再寫，標 `← 專案 docs/TECH.md`。這次
-要改的條目照常標它自己的來源——`archive` 做完時照它更新 `docs/TECH.md`。它們是寫的當下的快照：專案之後改了，舊的 `plan.md` 不會跟著改。
+做完時 `ship` 寫的現況）就從它抄過來，逐條確認現在還成立再寫，標 `← 專案 docs/TECH.md`。這次
+要改的條目照常標它自己的來源——`ship` 做完時照它更新 `docs/TECH.md`。它們是寫的當下的快照：專案之後改了，舊的 `plan.md` 不會跟著改。
 
 **技術決定改了要留紀錄**：票已經切出去之後，任何動到 seam、介面、schema 的改動都在 `plan.md` 的
 `## Further Notes` 記一列（日期、改了什麼、為什麼）——實作者可能已經照舊的做了一半。
@@ -42,7 +42,7 @@
 
 | 標記 | 意思 |
 | --- | --- |
-| `spec <章節或編號>` | 同目錄 `spec.md` 這樣寫：指它的章節（`← spec Constraints`）或編號（`← spec NFR-1`、`← spec FR-3`） |
+| `spec <章節或編號>` | 同目錄 `spec.md` 這樣寫：指它的章節（`← spec Boundaries`）或編號（`← spec NFR-1`、`← spec FR-3`） |
 | `專案 <路徑>` | 從專案既有的檔讀來的事實（`← 專案 Makefile`、`← 專案 docs/ARCHITECTURE.md`）——Commands、Project Structure、Code Style 多半是這種 |
 | `使用者 <日期>` | 使用者在 `plan` 這一步直接答的技術選擇（seam 與其他技術題、要不要並行）；代演時寫 `代演 <角色> <日期>（待 <誰> 驗收）`。**比 `推論` 優先**——問得到就問、標這個。答的若是**需求**（某條規則該怎麼做）而不是技術選擇，不收：寫進 `## 缺口` 交回 `spec` |
 | `推論` | 以上都不是，是從別的地方推導出來的 |
@@ -50,7 +50,7 @@
 寫法：行尾加 `← <標記>`，例如：
 
 ```markdown
-- **動哪些模組**：只新增借閱模組；讀者證驗證沿用既有的讀者證系統 ← spec Constraints
+- **動哪些模組**：只新增借閱模組；讀者證驗證沿用既有的讀者證系統 ← spec Boundaries
 ```
 
 MUST: 這個標記不是裝飾。少了它，「這個決定是從某條 FR 或某題答案推出來的」跟
@@ -63,9 +63,9 @@ MUST: 這個標記不是裝飾。少了它，「這個決定是從某條 FR 或�
 
 `## 缺口` 與 `## Further Notes` 不在這條規則的範圍內——它們記的正是還沒有來源的東西。
 
-`## Testing Decisions` 只有 **Seam** 的決定在範圍內，**「每個 Example 的
-測試層級」那張表不在**——它的單位是場景，不是決定，而且它的標記永遠只可能是
-`推論`：沒有任何 PRD 或澄清答案答得出「這個場景需不需要資料庫」。一格永遠
+`## Testing Decisions` 只有 **Seam** 的決定在範圍內，**「每個 AC 的
+測試層級」那張表不在**——它的單位是 AC，不是決定，而且它的標記永遠只可能是
+`推論`：沒有任何 PRD 或澄清答案答得出「這條 AC 需不需要資料庫」。一格永遠
 同一個值就沒有鑑別力，鑑別力正是下面這條 MUST 說這個標記存在的理由。
 
 在範圍內的那條 **Seam** 決定，標記寫在那張表的 `來源` 欄，只寫標記本身、
@@ -86,7 +86,7 @@ MUST: 這個標記不是裝飾。少了它，「這個決定是從某條 FR 或�
 ## Tech Stack
 
 **語言與框架**
-- Go 1.23，驗收層用 godog ← 使用者 2026-09-15
+- Go 1.23，驗收測試用 `go test` ← 使用者 2026-09-15
 
 **主要依賴**（名字與版本）
 - oapi-codegen v2.4，從 `api/openapi.yaml` 產 HTTP 介面 ← 專案 go.mod
@@ -123,18 +123,20 @@ MUST NOT: 在這一節寫「已經決定好的技術事項」——那是 `## Im
 
 - 建置：`go build ./...` ← 專案 Makefile
 - 單元測試：`go test -race ./internal/... ./pkg/...` ← 專案 Makefile
-- 跑場景：`go test -count=1 ./test/acceptance/ -v -godog.format=progress -godog.tags='<tag 運算式，或用逗號>'` ← 專案 Makefile
-- 跑單一 `.feature`：`go test -count=1 ./test/acceptance/ -v -godog.format=progress -godog.paths=../../features/<檔>.feature` ← 推論
+- 跑驗收測試：`go test -count=1 ./test/acceptance/ -v -run '<AC 篩選，用 | 分隔>'` ← 專案 Makefile
 - 閘門：`make verify` ← 專案 Makefile
 - 產碼：`make gen` ← 專案 Makefile
 ```
 
-`跑場景` 要寫出 runner 的 tag 語法（「或」怎麼寫），並帶會印出場景數的旗標——寫錯的運算式常常
-選到 0 個場景、照樣成功結束；閘門裡跑場景的那一段也一樣。閘門的每一段都要**能失敗**：只印結果的檢查
+`跑驗收測試` 要寫出 runner 的篩選語法（「或」怎麼寫），並帶會**逐個印出測試名稱**的旗標——寫錯的篩選常常
+選到 0 個測試、照樣成功結束，而 runner 印的總數靠不住（`node --test` 會把沒選中的檔也算成通過），要數的是名稱。
+驗收方式選 BDD 時，這一行是場景 runner 加 tag 運算式（`@example-1.1 or @example-1.2` 這類，「或」照那個 runner 的語法），
+`## Tech Stack` 列出這個 runner。閘門跑的是建置、單元測試與**主線上已存在的**驗收測試——還沒做的票還沒有測試，
+不會讓閘門紅。閘門的每一段都要**能失敗**：只印結果的檢查
 （`gofmt -l .` 有檔沒排版也照樣 exit 0）要包成會失敗的形式（`test -z "$(gofmt -l .)"`）。專案的閘門
 找得到、但在這個環境跑不起來時，照寫它（標來源），另寫一行 `替代閘門（本環境）` 標 `← 推論`，並在
-`## Further Notes` 記為什麼——這行只為這次的環境寫，`archive` 不把它寫進 `docs/TECH.md`。
-`跑單一 .feature` 給 `implement` 判 `@review` 用（「整個檔的場景都綠了」）。`跑場景` 與 `閘門` 兩行一定要有——`plan` 的 Step 4 把它們抄進每張票的 `**驗證**`，`implement`
+`## Further Notes` 記為什麼——這行只為這次的環境寫，`ship` 不把它寫進 `docs/TECH.md`。
+`跑驗收測試` 與 `閘門` 兩行一定要有——`plan` 的 Step 4 把它們抄進每張票的 `**驗證**`，`implement`
 照著跑。專案裡找不到閘門命令就寫「（沒有——要問使用者）」，並在 `## 缺口` 記一條；
 不要猜一個看起來合理的命令。
 
@@ -149,8 +151,7 @@ MUST NOT: 在這一節寫「已經決定好的技術事項」——那是 `## Im
 - `internal/domain/` → 業務規則，不依賴任何框架 ← 專案 docs/ARCHITECTURE.md
 - `internal/application/` → use case 與埠 ← 專案 docs/ARCHITECTURE.md
 - `internal/interfaces/http/` → handler、mapper、presenter，只做轉接 ← 專案 docs/ARCHITECTURE.md
-- `test/acceptance/` → godog 的 step definition ← 專案 docs/ARCHITECTURE.md
-- `features/` → 可執行的 `.feature` ← 專案 docs/ARCHITECTURE.md
+- `test/acceptance/` → 驗收測試，打在 seam 上 ← 專案 docs/ARCHITECTURE.md
 ```
 
 ## Code Style
@@ -196,7 +197,7 @@ MUST NOT: 在這一節寫「已經決定好的技術事項」——那是 `## Im
 - 動到既有讀者證系統的介面 —— 問館長 ← 推論（那是縣裡已上線的系統）
 
 **絕對不做**
-- 加入自助借還書機相關的任何流程 ← spec Constraints（館務會議否決）
+- 加入自助借還書機相關的任何流程 ← spec Boundaries（館務會議否決）
 ```
 
 **三個分類的判準是誰承擔後果：** 自己做、問了再做、做了要負責的事不做。
@@ -208,8 +209,8 @@ MUST NOT: 在這一節寫「已經決定好的技術事項」——那是 `## Im
 | `絕對不做` | 不論理由 | 已經有人否決過，或後果不可逆 |
 
 MUST: 每一條照樣標來源。`要先問` 的條目要寫**該問誰**——寫「要先問」而不寫問誰，
-等於把一件事掛起來而沒有人接。該問誰要指向誰才算數，判準見 `../../spec/references/spec-format.md`
-〈Document Overview 的三個部分〉那條 MUST，**不要在這裡抄一份**。
+等於把一件事掛起來而沒有人接。該問誰要指向 `spec.md` `### 核心關係人` 表裡的某個關係人才算數（`../../spec/references/spec-format.md`
+〈Document Overview〉），**不要在這裡抄一份**。
 
 MUST NOT: 把 `spec.md` `## Out of Scope` 裡「不做」的能力搬進 `絕對不做`。
 兩者不同：Out of Scope 是**這次不做**，`絕對不做` 是**做了要負責**。
@@ -283,13 +284,23 @@ MUST NOT: 在這一節寫具體檔案路徑與程式碼片段——它們過期�
 型別形狀），可以內嵌並註明來自 prototype，只留決定的部分。
 
 MUST NOT: 在這裡做新決定。推不出來的寫進 `## 缺口`（需求的洞，交回 `spec`）或
-`## Further Notes`（留給 IMPLEMENT 的技術選擇），不要順手決定掉——那正是規格失效的方式。
+`## Further Notes`（留給 implement 的技術選擇），不要順手決定掉——那正是規格失效的方式。
 
 ## Testing Decisions
 
+**驗收方式**：TDD ← 使用者 <日期>
+
+- **TDD**：驗收測試寫成程式碼測試，名稱帶 AC 編號；`implement` 直接紅 → 綠 → 整理
+- **BDD**：驗收測試是 `features/` 的可執行 `.feature`，場景 tag `@example-N.M` 就是 AC 編號；plan 寫完、implement 之前
+  先寫 `.feature`（README〈ai-bdd 層〉），`implement` 再紅 → 綠 → 整理。`## Tech Stack` 要列場景 runner，不能寫成不准裝
+
+選哪個是使用者在 seam ASK 答的技術選擇；沒問到就照專案現況（已有 `features/` 與 step definition → BDD，否則 TDD），標 `推論`。
+任何一張票有了 `ticket/<票號>` branch 之後就不改——已完成的票的驗收命令是另一種寫法，`verify` 接不成一個命令。要換就開新的 feature。
+
 **框架與位置**
 
-- 驗收：godog，step definition 在 `test/acceptance/` ← 專案 Makefile
+- 驗收：`go test`，在 `test/acceptance/`，測試名稱帶 AC 編號 ← 專案 Makefile
+- 測試時鐘：<AC 的日期沒寫年份、或規則看「今天」時，測試固定用哪一天、哪個時區；沒有就寫「（無）」>
 - 單元：`go test`，table-driven，測試檔跟程式碼同目錄 ← 專案 docs/ARCHITECTURE.md
 - 覆蓋率要求：<有就寫數字與來源；沒有就寫「（無）」> 
 
@@ -300,13 +311,12 @@ MUST NOT: 在這裡做新決定。推不出來的寫進 `## 缺口`（需求的�
 | `application.WorkoutService` | 既有 | 規則全在 domain 與 application，HTTP 只是轉發 | 推論 |
 
 判準見 `../SKILL.md`〈設計〉的〈決定 seam〉那張表，**不要在這裡抄一份**。
-seam 一旦寫在這裡就會往下傳：IMPLEMENT 照著打，REVIEW 把沒人同意過的 seam
+seam 一旦寫在這裡就會往下傳：implement 照著打，review 把沒人同意過的 seam
 當成 finding。
 
 **每個 AC 的測試層級**
 
-一個 AC 一行；`formulation` 之後它就是 `@example-<n>.<m>` 那個場景。幾個 AC 會收成同一個
-`Scenario Outline` 時，編號寫範圍。
+一個 AC 一行；驗收測試的名稱帶這個編號。幾個 AC 會收成同一個 table-driven 測試時，編號寫範圍。
 
 | AC | 內迴圈（unit） | 需要資料庫 |
 | --- | --- | --- |
@@ -314,7 +324,7 @@ seam 一旦寫在這裡就會往下傳：IMPLEMENT 照著打，REVIEW 把沒人�
 | 6.1 查詢回傳完整內容 | — | ✓ 要讀得到前一次寫入 |
 
 `需要資料庫` 的判準：這個 AC 要驗的行為**本身跨越一次操作的邊界**嗎？
-不是「有沒有資料要存」——多數場景在同一次操作內就驗完了。
+不是「有沒有資料要存」——多數 AC 在同一次操作內就驗完了。
 
 `—` 代表沒有內迴圈（純轉發、純投影），那是正常的。
 
@@ -334,10 +344,10 @@ seam 一旦寫在這裡就會往下傳：IMPLEMENT 照著打，REVIEW 把沒人�
 - （無）——虛構教學專案，還沒有任何依賴
 
 **不准引入的依賴**
-- 不引入需要連外部服務的依賴，館裡網路只連縣網 ← spec Constraints
+- 不引入需要連外部服務的依賴，館裡網路只連縣網 ← spec Boundaries
 
 **既有資產要沿用的**
-- 讀者證驗證沿用縣裡已上線的讀者證系統，不另起一套帳號 ← spec Constraints
+- 讀者證驗證沿用縣裡已上線的讀者證系統，不另起一套帳號 ← spec Boundaries
 
 ## Commands
 
@@ -357,10 +367,10 @@ seam 一旦寫在這裡就會往下傳：IMPLEMENT 照著打，REVIEW 把沒人�
 - 到期日一律用日曆日計算，不帶時刻 ← 推論
 
 **要先問**
-- 動到既有讀者證系統的介面 —— 問館長 ← spec Constraints（縣裡已上線的系統）
+- 動到既有讀者證系統的介面 —— 問館長 ← spec Boundaries（縣裡已上線的系統）
 
 **絕對不做**
-- 加入自助借還書機相關的任何流程 ← spec Constraints（去年館務會議否決）
+- 加入自助借還書機相關的任何流程 ← spec Boundaries（去年館務會議否決）
 
 ## Implementation Decisions
 
@@ -384,7 +394,7 @@ seam 一旦寫在這裡就會往下傳：IMPLEMENT 照著打，REVIEW 把沒人�
 
 - **架構決定**：借閱紀錄存在館內的關聯式資料庫 ← 推論
   - 選項：館內關聯式資料庫｜雲端資料庫｜沿用手寫登記本的掃描檔
-  - 不選雲端資料庫：館裡網路只連縣網，不能接外部服務（spec Constraints）；不選掃描檔：FR-3 要查同一位讀者的其他借閱，掃描檔查不了
+  - 不選雲端資料庫：館裡網路只連縣網，不能接外部服務（spec Boundaries）；不選掃描檔：FR-3 要查同一位讀者的其他借閱，掃描檔查不了
 
 **NFR 怎麼落地**
 

@@ -10,7 +10,7 @@
 | `docs/DATABASE-SCHEMA.md` | 資料表與欄位、索引與約束（DBML） | `contracts/database.dbml`，拿掉欄位 `note` 的 `守住：` 與表 `Note` 裡的聚合與變更（聚合歸屬在 `DOMAIN-MODEL.md`） |
 | `docs/TECH.md` | Tech Stack、Commands、Project Structure、Code Style、Boundaries | `plan.md` 技術決定的同名五節 |
 
-`docs/CONTEXT.md`（詞彙）不在這裡：它由專案自己維護，`archive` 不寫，`formulation`、`spec-by-example` 等只讀它取用詞。
+`docs/CONTEXT.md`（詞彙）不在這裡：它由專案自己維護，`ship` 不寫，其他 skill 只讀它取用詞。
 
 ---
 
@@ -26,7 +26,7 @@
 
 | 情況 | 怎麼做 |
 | --- | --- |
-| 檔不存在 | 新建；整份都是 ai-bdd 的區塊，第一行寫「這份由 ai-bdd 的 `archive` 維護，區塊外的內容不會被改」 |
+| 檔不存在 | 新建；整份都是 ai-bdd 的區塊，第一行寫「這份由 ai-bdd 的 `ship` 維護，區塊外的內容不會被改」 |
 | 檔存在、有這個區塊 | 只改這個區塊裡面 |
 | 檔存在、沒有這個區塊 | 在檔尾加一個新區塊，不動既有內容 |
 | 區塊的內容跟上一次寫的不一樣（有人手改過） | **停下回報**，不覆蓋——見下 |
@@ -34,14 +34,14 @@
 
 ### 手改過沒有
 
-以**區塊**為單位，比對最近一次 `archive` commit 裡的同一個區塊：
+以**區塊**為單位，比對最近一次 `docs: archive` commit 裡的同一個區塊：
 
 ```bash
-base=$(git log -1 --format=%H --grep='^docs: archive ' -- docs/TECH.md)   # 沒有輸出＝這份檔還沒被 archive 寫過
+base=$(git log -1 --format=%H --grep='^docs: archive ' -- docs/TECH.md)   # 沒有輸出＝這份檔還沒被 ship 寫過
 git show "$base":docs/TECH.md        # 取出每對 begin／end 之間的內容，逐區塊跟現在的檔比
 ```
 
-`archive` 的 commit 標題固定是 `docs: archive <date>-<feature>`，`--grep` 靠它認。一個區塊現在的內容跟
+`ship` 的 commit 標題固定是 `docs: archive <date>-<feature>`，`--grep` 靠它認。一個區塊現在的內容跟
 `$base` 不一樣、或 `$base` 裡沒有這個區塊，就是有人手改過；只比區塊裡面，區塊外的修改本來就不歸本
 skill 管。覆蓋手改過的區塊，就是靜靜地丟掉別人的修改。
 
@@ -52,7 +52,7 @@ skill 管。覆蓋手改過的區塊，就是靜靜地丟掉別人的修改。
 ```markdown
 # Database Schema
 
-這份由 ai-bdd 的 `archive` 維護，區塊外的內容不會被改。
+這份由 ai-bdd 的 `ship` 維護，區塊外的內容不會被改。
 
 <!-- ai-bdd:begin loans -->
 ## loans
@@ -87,7 +87,7 @@ Table loans {
 ```markdown
 # Tech
 
-這份由 ai-bdd 的 `archive` 維護，區塊外的內容不會被改。
+這份由 ai-bdd 的 `ship` 維護，區塊外的內容不會被改。
 
 <!-- ai-bdd:begin Tech Stack -->
 ## Tech Stack
@@ -113,6 +113,6 @@ Table loans {
 
 ## 修訂紀錄
 
-三份檔尾各一張表，每次 `archive` 改了這份檔就記一列：哪天、哪個 feature、改了什麼、為什麼。
+三份檔尾各一張表，每次 `ship` 改了這份檔就記一列：哪天、哪個 feature、改了什麼、為什麼。
 「為什麼」照抄那個 feature `spec.md` 的修訂歷史或技術決定的來源，不自己編。這張表也包在區塊裡
 （`修訂紀錄`），本 skill 只在表尾追加，不改既有的列。

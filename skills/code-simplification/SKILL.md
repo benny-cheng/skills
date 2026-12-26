@@ -1,6 +1,7 @@
 ---
 name: code-simplification
 description: Simplifies code for clarity. Use when refactoring code for clarity without changing behavior. Use when code works but is harder to read, maintain, or extend than it should be. Use when reviewing code that has accumulated unnecessary complexity. Use when asked to simplify, clean up, or reduce the nesting of a function or module that already works, even when the code is pasted inline and nothing else needs to change.
+disable-model-invocation: true
 ---
 
 # Code Simplification
@@ -26,6 +27,10 @@ Simplify code by reducing complexity while preserving exact behavior. The goal i
 - You don't understand what the code does yet — comprehend before you simplify
 - The code is performance-critical and the "simpler" version would be measurably slower
 - You're about to rewrite the module entirely — simplifying throwaway code wastes effort
+
+## When to Use in ai-bdd
+
+`review` 第 2 步每張票都 DELEGATE：找得到更簡單、行為不變的寫法時記成 Optional，不在 review 裡改。要真的動手簡化，單獨手動 `/code-simplification`。原文的 When to Use 見上。
 
 ## The Five Principles
 

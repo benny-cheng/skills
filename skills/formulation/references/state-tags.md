@@ -7,15 +7,17 @@
 
 ---
 
-`.feature` 檔在 `Feature:` 上掛**恰好一個**狀態 tag，記錄它在六步流程的哪一站。
+`.feature` 檔在 `Feature:` 上掛**恰好一個**狀態 tag，記錄它走到 SDD 流程的哪一站。它只給人看狀態，**不決定閘門跑哪些場景**——
+閘門按票選：已完成的票（`../../plan/references/tasks-format.md`〈完成〉）加這張票的 `@example-N.M`（`verify`）。一個檔常被幾張票涵蓋，按檔的狀態選會把還沒做的票的場景拉進來（錯紅），
+或在檔被寫回 `@ready` 時把做好的場景踢出去（藏住退步）。
 
 | tag | 由誰寫入 | 意義 |
 | --- | --- | --- |
-| `@draft` | `formulation` | 來源 story 的 `#### Question` 還有 `- Q-<n>`（使用者要求先寫）。可用來對齊理解，**不是**講定的驗收條件 |
-| `@ready` | `formulation`；`spec.md` 改過之後再跑、改到這個檔的場景時也寫回 `@ready` | 來源 story 沒有未答的題，等實作 |
-| `@wip` | `implement` 開工時 | 正在實作這則 |
-| `@review` | `implement`，涵蓋這個檔的票全做完、整個檔全綠後；票在 worktree 裡做時，由讓最後一張涵蓋票完成的那次合回寫入 | 等 REVIEW |
-| `@done` | `verify` 通過後 | 六步走完 |
+| `@draft` | 人，手動 | 暫時不跑這份（例如要重寫）。`formulation` 不寫它：被 Q 擋住的 AC 只留註解、不寫成場景 |
+| `@ready` | `formulation`；`spec.md` 改過之後再跑、改到這個檔的場景時也寫回 `@ready` | 檔裡每個場景都來自沒被 Q 擋住的 AC，等實作 |
+| `@wip` | `implement` 開工時（照 `behavior-driven-development`〈做票〉） | 正在實作這則 |
+| `@review` | `review`：最後一張涵蓋這個檔的票合回前，在 rebase 過、閘門綠了的票 branch 上（fast-forward 之後就是主線）跑整個檔，場景數相符且全綠才翻，amend 進這張票的 commit 再合回——不另開 commit | 涵蓋它的票都審過、合回了 |
+| `@done` | `ship` | 這個 feature 交付了 |
 
 三個設計決定，各有理由：
 
@@ -31,8 +33,6 @@
 **由執行那一步的 skill 寫入，不由人維護。** 狀態是流程的副產品，
 不是一個要記得更新的欄位。
 
-CI 用 `--tags "~@draft"` 排除未定案的場景——它們不該擋住任何人的 build。
+CI 用 `--tags "~@draft"` 排除暫停的檔——它們不該擋住任何人的 build。
 
-IMPORTANT: `review`、`verify` 還沒實作，所以只有 `@draft` / `@ready` / `@review`
-三個轉換是實作過的，其餘是**保留的名字**。後面三個 skill 做出來時若發現需要不同
-的切分，以那時的實測為準——這張表可以改，但要一次改完，不要各自加自己的。
+這張表可以改，但要一次改完，不要各自加自己的。

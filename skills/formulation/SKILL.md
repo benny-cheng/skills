@@ -1,10 +1,10 @@
 ---
 name: formulation
 description: >
-  把 `spec.md` 裡沒有未答問題的 story 翻成可執行的 Gherkin `.feature`——FR 變成 `Rule:` 區塊、
+  把 `spec.md` 裡沒被問題擋住的 AC 翻成可執行的 Gherkin `.feature`——FR 變成 `Rule:` 區塊、
   AC 變成 `Example:`、編號變成 tag 帶下去，步驟套一組封閉文法、每個步驟在 `features/dsl.md` 恰好對到一列，
   最後跑一次雙向覆蓋稽核、DELEGATE `gherkin-and-dsl` 檢查。不訪談、不發明例子、不改 `spec.md`。
-  BDD 三實踐裡的 Formulation；由 `plan` 在設計完資料模型與 API 契約之後委派，只交 `spec.md` 與 seam。
+  BDD 三實踐裡的 Formulation；ai-bdd 層，使用者在 `spec` 之後、`implement` 之前自己叫（通常在 `plan` 之後）。
   觸發詞：「寫成 feature 檔」「轉成 Gherkin」「產出驗收情境」「把例子寫成場景」
   「寫 .feature」「產生驗收測試規格」「這些規則的 scenario 長怎樣」「跟 PM 對答案」。
   English: turn spec.md into Gherkin, write the feature file, generate
@@ -13,37 +13,37 @@ description: >
 disable-model-invocation: true
 ---
 
-# FORMULATION — 把 `spec.md` 翻成可執行的規格
+# formulation — 把 `spec.md` 翻成可執行的規格
 
 | | |
 | --- | --- |
-| **職責** | 把 `spec.md` 裡沒有未答問題的 story 翻成 Gherkin `.feature`：FR 變 `Rule:`、AC 變 `Example:`、編號變 tag，步驟套一組封閉文法、每句在 DSL 詞彙表裡有一列 |
+| **職責** | 把 `spec.md` 裡沒被問題擋住的 AC 翻成 Gherkin `.feature`：FR 變 `Rule:`、AC 變 `Example:`、編號變 tag，步驟套一組封閉文法、每句在 DSL 詞彙表裡有一列 |
 | **讀** | `specs/ongoing/<date>-<feature>/spec.md`、`docs/CONTEXT.md`（有的話）、既有的 `.feature` 與 `features/dsl.md`、`specs/ongoing/<date>-<feature>/acceptance/*.feature`（只取用語） |
 | **寫** | `features/<story-slug>.feature`（測試框架已有位置就跟隨）、`features/dsl.md`；覆蓋表只回報、不落地 |
-| **上游** | `plan`（〈設計〉三份設計之後 DELEGATE；也可以使用者單獨叫 `/formulation`） |
-| **下游** | 回 `plan`，它接著檢查場景裡有沒有滲進表名與 operation、定技術決定；覆蓋缺口由 `plan` 記進 `## 缺口` 交回 `spec` |
+| **上游** | 無；`plan.md` 的驗收方式選了 BDD 時，使用者在 `plan` 之後、`implement` 之前手動 `/formulation` |
+| **下游** | `implement`：場景就是票的驗收測試（`../../README.md`〈ai-bdd 層〉）；覆蓋缺口回報給使用者，帶去 `/interview-me` 再跑 `spec` |
 | **不做** | 不訪談、不發明例子、不寫 `spec.md`、不寫 step definition、不讀 `plan.md` |
 
 **不發明例子**（規則在步驟 2）。覆蓋表回報給人、不落地；缺口同時就地註解進 `.feature`。
 
-## 使用時機
+## When to Use
 
 - `spec.md` 寫好了，要把 FR 與 AC 變成 `.feature`
 - 要跟 PM 或需求方對答案：`.feature` 就是對答案用的那一份，不另做給人讀的版本（Cucumber 的前提）；讀不動就修 `references/step-grammar.md`
-- `plan` 設計完資料模型與 API 契約，要把規格寫成場景（`plan` DELEGATE 進來）
+- `plan` 切好票了，想讓 `implement` 用可執行的場景當驗收測試
 
 ## Skill Boundaries
 
 | 情況 | 改用 |
 | --- | --- |
 | `spec.md` 不存在 | `spec`（它從 `intent.md` 寫 `spec.md`） |
-| story 的 `#### Question` 還有 `- Q-<n>` | 使用者補 `intent.md`，再跑 `spec` |
-| 要決定 seam（情境跑在哪一層測試） | `plan` |
+| 被 Q 擋住的 AC 要有答案 | `interview-me`（第二輪問需求方），再跑 `spec` |
+| 要決定 seam（場景跑在哪一層測試）、每條 AC 在哪層測 | `plan` |
 | 要切 story | `spec`（切 story 用 `story-splitting`）；詞彙由專案自己維護在 `docs/CONTEXT.md` |
 | 要決定實作順序、切票 | `plan` |
-| 要稽核既有 `.feature` 寫得好不好、步驟對不對得到 DSL | `gherkin-and-dsl`（單獨叫用只回報）；`.feature` 與 `spec.md` 的覆蓋仍跑本 skill 的 `scripts/check_spec.py` |
+| 要稽核既有 `.feature` 寫得好不好、步驟對不對得到 DSL | `gherkin-and-dsl`（單獨叫用只回報）；`.feature` 與 `spec.md` 的覆蓋跑 `../spec/scripts/check_spec.py` |
 
-## 參考檔案
+## References
 
 | 讀哪一份 | 什麼時候 |
 | --- | --- |
@@ -56,7 +56,7 @@ disable-model-invocation: true
 | `../gherkin-and-dsl/references/dsl-format.md` | `features/dsl.md` 的骨架、五欄、實作語意怎麼只用業務語言寫；第 3 步加一列之前 |
 | `../gherkin-and-dsl/SKILL.md` | 第 6 步 DELEGATE，檢查 `.feature` 與 DSL |
 | `examples/anti-patterns.md` | 寫完自檢；或樣板數看起來不對 |
-| `scripts/check_spec.py` | 稽核 `spec.md` 自己的形狀；有 `.feature` 之後再加上兩者的一致性 |
+| `../spec/scripts/check_spec.py` | 稽核 `spec.md` 自己的形狀；有 `.feature` 之後再加上兩者的一致性（住在核心的 `spec`，本 skill 只跑） |
 
 十一份逐案範例：
 
@@ -74,7 +74,7 @@ disable-model-invocation: true
 | `examples/10-cancel-order.md` | 狀態守衛。`Given` 用狀態還是用動作鋪陳 |
 | `examples/11-query-user-roles.md` | 空清單、軟刪除；弱動詞如何逼出多餘的例子 |
 
-## 前置確認（Ask user）
+## Prerequisites (Ask user)
 
 不必問：`.feature` 的位置偵測得到（〈產物隔離〉），要跑哪些 story 有預設值（步驟 1）。
 
@@ -85,11 +85,11 @@ NEVER: `spec.md` 不存在時憑需求描述直接寫 `.feature`——那會產�
 
 ---
 
-## 流程
+## Process
 
 | 步驟 | 做什麼 | 要問使用者嗎 |
 | --- | --- | --- |
-| 1 | 讀四樣東西，只做沒有未答問題的 story | 不問 |
+| 1 | 讀四樣東西，只做沒被問題擋住的 AC（spec-format〈Q 擋什麼〉） | 不問 |
 | 2 | FR → `Rule:`、AC → `Example:`、編號 → tag；歸象限、看三種結果、取場景名 | 不問；規則與例子打架時回報 |
 | 3 | 每個步驟套四種形狀之一，在 `features/dsl.md` 對到一列 | 不問 |
 | 4 | 句子只差資料的例子收成 `Scenario Outline` | 不問 |
@@ -98,7 +98,7 @@ NEVER: `spec.md` 不存在時憑需求描述直接寫 `.feature`——那會產�
 
 ### 1. 讀四樣東西
 
-產出：無，只讀——這次要做哪幾則沒有未答問題的 story、可用的詞彙、既有的步驟樣板與 DSL 的列
+產出：無，只讀——這次要做哪些沒被問題擋住的 AC、可用的詞彙、既有的步驟樣板與 DSL 的列
 
 | 讀什麼 | 為了什麼 |
 | --- | --- |
@@ -113,9 +113,9 @@ MUST NOT: 從驗收旅程新增 `spec.md` 沒有的例子、場景或 `Then`—�
 
 寫新樣板之前先 grep 一次既有的 `.feature`——最容易被跳過、代價最貴：封閉文法的價值全在重用。
 
-MUST: 只做 `#### Question` 底下沒有任何 `- Q-<n>` 的 story；還有的整則跳過，回報裡列出卡住它的題號——還沒定案的東西
-寫成場景，等於**把不確定性從顯眼的問題檔搬進一份看起來已完成的規格**。唯一的例外：使用者明說「還有問題的也先寫」，
-寫成 `@draft`（〈狀態 tag〉）。一條 FR 都還沒有的 story 不寫。
+MUST: 只寫沒被 Q 擋住的 AC——擋什麼見 `../spec/references/spec-format.md`〈Q 擋什麼〉。被擋的在 `.feature` 留一行
+`# Example <n>.<m> 被擋：<題目一句>`（不寫題號：答掉的題整項刪掉，引用就斷了），回報列出來——還沒定案的東西寫成場景，等於**把不確定性從顯眼的問題檔搬進一份看起來已完成的規格**。
+AC 全被擋（或一條 FR 都還沒有）的 story 不寫檔。
 
 ### 2. 規則對應 Rule，例子對應 Example
 
@@ -140,20 +140,20 @@ spec.md 的 `## User Stories` 段      .feature
 - 用 `Example:` 不用 `Scenario:`——同一個東西在鏈上換名字，讀的人就得自己對應
 
 MUST: 每個 Example 至少對應一個場景，且**不新增 `spec.md` 裡沒有的例子**——`Rule:`、`Example:` 與 `@rule-`／`@example-`
-tag 只從 `spec.md` 來。覺得少了一個邊界，那是 DISCOVERY 的發現，回報要回 `spec`；在這裡順手加一個場景，等於一個人決定了驗收條件。
+tag 只從 `spec.md` 來。覺得少了一個邊界，那是 discovery 的發現，回報要回 `spec`；在這裡順手加一個場景，等於一個人決定了驗收條件。
 
 **唯一的例外是中性的填充值。** 最常見的是識別碼：`spec.md` 寫「物件導向基礎」，`.feature` 需要
 一個 ID 才能穩定指涉。編一個不算發明驗收條件——**ID 是定址，不是行為**。同一類還有：可執行場景
 需要、但 AC 沒寫的值（借出那一刻的時分、「R-001 有效」的讀者證期限、刷書的時刻），只要它不影響斷言。
 判準只有一條：把這個值換成別的，有沒有任何一條斷言的真假會變？會變就不是填充值，是行為——
-那個例子跳過、就地註解、回報要回 `spec` 在 `spec.md` 加一題補問題。補了填充值的場景，在 `.feature` 就地留一行
+那個例子跳過、就地註解、回報要回 `spec`（帶去 `/interview-me` 問需求方，再跑 `/spec`）。補了填充值的場景，在 `.feature` 就地留一行
 註解說哪個值是補的。
 
 SHOULD: 補的 ID 寫成看不出順序的不透明代號（`a3f1c2…`），不用 1、2、3——寫成序號，讀的人會以為「第 2 筆」有意義，
 「查別人的訂單回權限不足、查不存在的回訂單不存在」在序號下也就是一個枚舉工具。
 
 MUST NOT: 在場景或 `features/dsl.md` 寫出 ID 的型別（`UUID`、整數、`int64`）。ID 實際長什麼樣是 `plan` 在 API 契約裡定的，
-本 skill 看不到契約；寫了型別，就是場景綁死一個還沒定、或已經定成別的樣子的設計——`plan` 〈設計〉第 7 步會把它當成設計滲入退回來。
+本 skill 看不到契約；寫了型別，就是場景綁死一個還沒定、或已經定成別的樣子的設計——寫完後對 `contracts/` 的那次 grep（Verification）會把它當成設計滲入抓出來。
 參數欄只寫「指出是哪一筆 <實體> 的代號」。
 
 MUST NOT: 事後重排 `spec.md` 的 FR 與 AC 編號。**編號在 `spec` 誕生**，本 skill 原封不動搬進 tag——下游回指的是 `@example-2.2`
@@ -172,7 +172,7 @@ MUST NOT: 事後重排 `spec.md` 的 FR 與 AC 編號。**編號在 `spec` 誕�
 
 象限是**分類，不是規則的名字**：`前置（參數）` 底下常常有好幾條。
 
-空掉的象限是規格的缺口。MUST NOT: 自己補一條規則填它——那是 DISCOVERY 的工作。
+空掉的象限是規格的缺口。MUST NOT: 自己補一條規則填它——那是 discovery 的工作。
 MUST: 在 `.feature` 裡留一行註解說明它是**合理地空**還是**沒問過**，並寫進覆蓋表——報告會隨對話消失，檔案會留著。
 
 每個象限逼你想什麼、覆蓋盤點怎麼寫 → `references/rule-taxonomy.md`。
@@ -211,7 +211,7 @@ MUST: 每條規則的三種結果，在覆蓋表裡各標**有／無／不適用
 | 情況 | 怎麼做 |
 | --- | --- |
 | 例子的錯**可以從規則推導出來**（算術錯誤） | 規則為準，照規則算出來的數字寫場景；就地註解算式與差異，回報建議回 `spec` |
-| 規則本身含糊，兩種讀法都說得通（規格衝突） | 不要挑：跳過那個例子、就地註解、回報要回 `spec` 在 `spec.md` 加一題補問題 |
+| 規則本身含糊，兩種讀法都說得通（規格衝突） | 不要挑：跳過那個例子、就地註解、回報要回 `spec`（帶去 `/interview-me`，再跑 `/spec`） |
 
 撞到時先讀 `references/rule-example-conflict.md`——規則、理由與判準的界線都在那裡。
 
@@ -229,7 +229,7 @@ step definition 比場景還多、遲早分岔；封閉文法讓場景加倍時�
 | 1 | **播種** | `Background`；只有一個例子要用時放它自己的 `Given` | `系統中有以下<實體>：` ＋ 資料表 |
 | 2 | **前置狀態** | `Given` | `<實體> 的 <屬性> 為 <值>` |
 | 3 | **動作** | `When`，預設一個 | `<行為者> <動作> <目標> <參數>` |
-| 4 | **結果** | `Then` | `操作成功` ／ `操作失敗`，再接斷言——命令接**狀態**，查詢接**結果** |
+| 4 | **結果** | `Then` | AC 說了成敗才先寫 `操作成功` ／ `操作失敗`，再接斷言——命令接**狀態**，查詢接**結果**。AC 沒說成敗就直接接斷言：寫哪一個都是替需求方決定 |
 
 ```gherkin
 Feature: 增加影片進度
@@ -260,7 +260,7 @@ Feature: 增加影片進度
 | `MUST` | 清單查詢要有**空集合**的例子 | 沒資料時回 404 還是空清單，是兩種實作 |
 | `MUST` | 副作用改到集合時，斷言集合的**完整內容** | 只驗新增的那一項，覆蓋掉舊資料的實作會通過 |
 | `SHOULD` | 兩個參數的**合法組合**是一條 `前置（參數）` 規則 | 各示範一組成立的組合，推不出其他組合會怎樣 |
-| `MUST` | 算出來的預期值，計算規則寫進 `Rule:` 敘述 | 讀規則要能自己算出同一個數字 |
+| `MUST` | 算出來的預期值，FR 寫了計算規則時寫進 `Rule:` 敘述；FR 只有例子時照 FR 原文，不自己補公式 | 讀規則要能自己算出同一個數字；補的公式是沒人說過的規則 |
 | `MUST` | 斷言表的每一格是字面值；長到讀不動的值（「剛好 100 個字」）改用產生值的步驟，參數就是那個長度，填什麼寫在 `dsl.md` 的預設參數 | `18位數字` 是規格描述不是資料；一百個字的字面值沒人數得清 |
 | `SHOULD` | `Given` 用狀態表達；不變式複雜時才用動作鋪陳 | 直接設狀態可能造出系統到不了的狀態 |
 | `MUST` | 失敗案例要讓失敗原因唯一 | 否則刪掉待驗的規則，測試照樣綠 |
@@ -288,7 +288,7 @@ Feature: 增加影片進度
 2. 套不進 → 先在 `features/dsl.md` 加一列（骨架與五欄見 `../gherkin-and-dsl/references/dsl-format.md`），再寫步驟
 3. 想改既有的一列（加參數、改實作語意）→ 先 grep 有哪些 `.feature` 用到它；改了會變更別的場景的意思，就另開一個看得出差別的句型
 
-MUST NOT: 在實作語意欄寫表名、欄位、endpoint、狀態碼。本 skill 拿不到 `contracts/`，寫出來的只能是猜的；寫**哪一件業務事實要成立**，
+MUST NOT: 在實作語意欄寫表名、欄位、endpoint、狀態碼。本 skill 寫的時候不看 `contracts/`，寫出來的只能是猜的；寫**哪一件業務事實要成立**，
 `implement` 寫 step definition 時再對到 `contracts/`。
 套不進四種形狀時先當成設計訊號（通常代表這個 Example 混了兩件事）；
 真的要破例就在檔案裡留一行說明為什麼——沒有理由的例外會擴散。
@@ -339,7 +339,7 @@ IMPORTANT: 一個 Outline 涵蓋 Example 3.1 到 3.3 時，**三個 tag 都要�
 **這一步跑在最後**——它比對 `spec.md` 的 `## User Stories` 與寫好的 `.feature`，兩者都要存在才對得起來。
 
 ```bash
-python3 <skill>/scripts/check_spec.py <專案根>
+python3 <ai-bdd>/skills/spec/scripts/check_spec.py <專案根>
 ```
 
 **不能因為 `spec` 跑過同一支腳本而省略**——沒有 `.feature` 時，需要 `.feature` 的那幾項（雙向覆蓋、狀態 tag、方言陷阱、
@@ -357,7 +357,7 @@ python3 <skill>/scripts/check_spec.py <專案根>
 
 ---
 
-## 產物
+## Outputs
 
 | 檔 | 哪一步寫 | 格式在哪 |
 | --- | --- | --- |
@@ -373,12 +373,8 @@ python3 <skill>/scripts/check_spec.py <專案根>
 
 ### 狀態 tag —— 每個檔恰好一個
 
-MUST: 每個 `.feature` 在 `Feature:` 上掛**恰好一個**狀態 tag。本 skill 只寫兩個：
-
-| story 的 `#### Question` | 寫入 |
-| --- | --- |
-| 沒有 `- Q-<n>` | `@ready` |
-| 還有（使用者仍要求先寫） | `@draft` ＋ 一段說明它建立在哪幾題未定的答案上 |
+MUST: 每個 `.feature` 在 `Feature:` 上掛**恰好一個**狀態 tag。本 skill 只寫 `@ready`：檔裡每個場景都來自沒被擋的 AC，
+被擋的只留註解，所以寫出來的檔整份都是講定的。
 
 完整詞彙表（含 `@wip` `@review` `@done`，由後面的 skill 寫入）在
 `references/state-tags.md`。**不要在這裡抄一份**——同一張表存兩處就會漂移。
@@ -395,9 +391,6 @@ MUST: 狀態 tag 旁邊再掛一個型別 tag：`@ready @command` 或 `@ready @q
 
 必填而不是「有問題才標」——**少標一個要看得出來**，負向旗標分不出「不需要標」與「忘了標」。
 
-`@draft` 的說明段要具體到讀者能自己判斷「這份能不能信」：卡在哪幾題、
-答案補進 `intent.md` 後要再跑 `spec`。只寫「未定」等於把問題換個地方藏。
-
 ### 方言陷阱 —— 不要用中文的「規則:」
 
 MUST NOT: 寫 `規則:` 當關鍵字。
@@ -407,7 +400,7 @@ zh-TW 方言**沒有**「規則」這個字：`規則:` 整行被吞進 `Feature
 
 ---
 
-## 產物隔離
+## Output Isolation
 
 MUST: 只新增 `.feature` 與 `features/dsl.md` 的列，**不修改專案既有的任何檔案**（含既有的 `.feature`、
 `spec.md`、`plan.md`、`docs/CONTEXT.md`）；`features/dsl.md` 既有的列只在沒有別的場景會因此改意思時才改（第 3 步）。唯一的例外是下面〈再跑：`spec.md` 改過之後〉——
@@ -416,7 +409,7 @@ MUST: 只新增 `.feature` 與 `features/dsl.md` 的列，**不修改專案既�
 
 ### 再跑：`spec.md` 改過之後
 
-`.feature` 已經寫了，之後 `spec` 照新的 `intent.md` 修補了 FR／AC——這時使用者再叫 `/plan`，它在〈設計〉再 DELEGATE 本 skill。照 `spec.md` 的 `### 版本修訂歷史`
+`.feature` 已經寫了，之後 `spec` 照新的 `intent.md` 修補了 FR／AC——這時使用者再叫 `/formulation`。照 `spec.md` 的 `### 版本修訂歷史`
 新增的列，只動對到的場景。`spec.md` 有 `**基於**`（delta）時，改看每一條的變動標記：（新增）對「新增 FR／AC」、（修改）對「改了」、
 （刪除）對「刪了」；delta 沒列的條目已經交付，`.feature` 早就照它寫了，不碰：
 
@@ -429,22 +422,23 @@ MUST: 只新增 `.feature` 與 `features/dsl.md` 的列，**不修改專案既�
 | 只改了 FR 的文字，它既有的 AC 一條都沒改 | 只改那條 `Rule:` 的敘述，掛著的場景與 tag 不動；這不算「改過的場景」，不必改狀態 tag、回報裡也不列成要開票的 tag。FR 文字新增的意思若沒有任何 AC 驗它，照覆蓋缺口回報 |
 
 改過場景的 `.feature`，狀態 tag 改回 `@ready`——改過的場景還沒有人實作，舊的 `@wip`／
-`@review` 已經不是真的。回報裡列出改了哪些 tag，`plan` 才知道要為它們開票。
-沒有對到修訂歷史的場景一個字都不動。`plan` 交來一個場景與「seam 上看不到什麼」時，只改那個 `Then`：換成 seam 上看得到、意思不變的業務說法，tag 不變，**不寫** endpoint、狀態碼、欄位名；意思會變或怎麼換都看不到 → 不改，回報給 `plan`，由它交回 `spec`。
+`@review` 已經不是真的。回報裡列出改了哪些 tag，使用者再跑 `/plan` 才知道要為它們開票。
+沒有對到修訂歷史的場景一個字都不動。
 
 ## Verification
 
 交回前逐項確認；任何一項答「否」就不交——修好，或在回報裡明說哪一項沒過：
 
-- [ ] 寫成 `@ready` 的 story 底下沒有 `- Q-<n>`；還有題而寫了的，是使用者明說要先寫，且標 `@draft`
+- [ ] 沒有任何場景來自被 Q 擋住的 AC；被擋的每一條都留了 `# Example <n>.<m> 被擋：…` 註解（spec-format〈Q 擋什麼〉）
 - [ ] 每個 AC 都有掛 `@example-<n>.<m>` 的場景，或在覆蓋表與 `.feature` 註解裡寫了為什麼沒有
 - [ ] 沒有 `spec.md` 以外的例子、場景或 `Then`——包括從 `acceptance/` 旅程抄來的
 - [ ] 每個 `.feature` 恰好一個狀態 tag、一個型別 tag；沒有 `規則:`
 - [ ] 跑了 `check_spec.py`，沒有任何一項失敗，輸出貼在回報裡（只報數字的項目與跳過的項目照實列出）
 - [ ] DELEGATE 了 `gherkin-and-dsl`：`check_dsl.py` 沒有失敗，每個步驟恰好命中 `features/dsl.md` 的一列；實作語意欄沒有表名、欄位、endpoint、狀態碼
-- [ ] 沒有寫入 `spec.md`、`plan.md`、`docs/CONTEXT.md`；既有的 `.feature` 只在再跑時、只改對到修訂歷史的場景或 `plan` 指名的那個 `Then`
+- [ ] 同目錄有 `contracts/` 時，寫完才拿它的表名、欄位、路徑、`operationId` 與 HTTP 狀態碼 grep 這次的 `.feature` 與 `features/dsl.md`；命中的改成需求方會說的話
+- [ ] 沒有寫入 `spec.md`、`plan.md`、`docs/CONTEXT.md`；既有的 `.feature` 只在再跑時、只改對到修訂歷史的場景
 
-## 完成後
+## After Completion
 
 告訴對方四件事：
 
@@ -455,6 +449,6 @@ MUST: 只新增 `.feature` 與 `features/dsl.md` 的列，**不修改專案既�
    FR 沒掛任何 AC 或沒有來源）——本 skill 不改它
 
 這些場景現在應該**全部是紅的**（step definition 還不存在）。這是對的：
-綠燈要等 IMPLEMENT。一跑就綠代表這些場景沒有驗到任何東西。
+綠燈要等 implement。一跑就綠代表這些場景沒有驗到任何東西。
 
-由 `plan` DELEGATE 進來的 → 回 `plan`，覆蓋缺口交它記進 `## 缺口`；單獨叫用的 → 下一步 `/plan`，洞多回 `spec`。
+覆蓋缺口帶去 `/interview-me`、再跑 `/spec`；沒有缺口的下一步是 `/implement <票號>`（還沒有 `tasks.md` 就先 `/plan`）。

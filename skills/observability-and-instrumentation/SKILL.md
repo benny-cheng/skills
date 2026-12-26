@@ -1,6 +1,7 @@
 ---
 name: observability-and-instrumentation
 description: Instruments code so production behavior is visible and diagnosable. Use when adding logging, metrics, tracing, or alerting. Use when shipping any feature that runs in production and you need evidence it works. Use when production issues are reported but you can't tell what happened from the available data.
+disable-model-invocation: true
 ---
 
 # Observability and Instrumentation
@@ -21,6 +22,10 @@ Code you can't observe is code you can't operate. Observability is the ability t
 - Diagnosing a failure happening right now — use the `debugging-and-error-recovery` skill (observability is what makes that skill fast next time)
 - Profiling and optimizing measured slowness — use the `performance-optimization` skill
 - Launch-day monitoring checklists and rollback triggers — see the `shipping-and-launch` skill; this skill covers the instrumentation that feeds them
+
+## When to Use in ai-bdd
+
+`ship` 第 0 步 DELEGATE：這次的行為上線後看不看得到（log、metric、trace）。沒有執行環境的專案寫「不適用」與原因。原文的 When to Use 見上。
 
 ## Process
 

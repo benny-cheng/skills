@@ -29,7 +29,7 @@ Design stable, well-documented interfaces that are hard to misuse. Good interfac
 - Establishing database schema that informs API shape
 - Changing existing public interfaces
 
-## 使用時機
+## When to Use in ai-bdd
 
 `plan` 〈設計〉設計 API 契約時。單獨叫用時只給設計建議，不寫檔。原文的 When to Use 見上。
 

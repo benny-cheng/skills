@@ -6,7 +6,7 @@ from pathlib import Path
 
 from _load import ROOT, load
 
-check_spec = load("skills/formulation/scripts/check_spec.py")
+check_spec = load("skills/spec/scripts/check_spec.py")
 
 STORIES = """# spec: parking
 
@@ -393,6 +393,53 @@ JOURNEY = """Feature: 訪客出場
 """
 
 
+# FR-2 還寫不出 AC：intent.md 只有結論、沒有例子，Q-2 在要例子（spec 規則 T4 的範例）
+BLOCKED_FR = GOOD.replace("""- **FR-1**: 當訪客車出場時，系統 MUST 依停留時長計費
+""", """- **FR-1**: 當訪客車出場時，系統 MUST 依停留時長計費
+- **FR-2**: 當訪客車停超過一天時，系統 MUST 收當日上限
+""").replace("""  - **該問誰**：場長
+""", """  - **該問誰**：場長
+- Q-2：停超過一天時收多少的例子
+  - **影響**：FR-2 寫不出 AC
+  - **該問誰**：場長
+""")
+
+
+class QuestionsBlockOnlyTheirIds(unittest.TestCase):
+    """A Q blocks only the AC/FR ids its **影響** names. Rule T4 tells spec to
+    write the FR and ask for an example instead of inventing one; if item 6
+    still failed that spec, following the rule would guarantee a red check and
+    push the writer to delete the FR or make up an AC."""
+
+    def test_blocked_ids_reads_ids_from_open_questions(self):
+        self.assertEqual(check_spec.blocked_ids(BLOCKED_FR), {"FR-2": ["Q-2"]})
+
+    def test_blocked_ids_reads_ac_ids_too(self):
+        text = BLOCKED_FR.replace("**影響**：FR-2 寫不出 AC", "**影響**：AC-1.2、FR-2 定不下來")
+        self.assertEqual(check_spec.blocked_ids(text), {"AC-1.2": ["Q-2"], "FR-2": ["Q-2"]})
+
+    def test_fr_without_ac_named_by_a_question_passes(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write_spec(root, BLOCKED_FR)
+
+            code, out = run(root)
+
+            self.assertEqual(code, 0, out)
+            self.assertIn("FR-2", out)
+            self.assertIn("Q-2", out)
+
+    def test_fr_without_ac_named_by_no_question_still_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write_spec(root, BLOCKED_FR.replace("**影響**：FR-2 寫不出 AC", "**影響**：收費上限定不下來"))
+
+            code, out = run(root)
+
+            self.assertEqual(code, 1, out)
+            self.assertIn("沒有任何 AC", out)
+
+
 def write_journey(root: Path, name: str, text: str) -> None:
     d = root / "specs" / "ongoing" / "2026-10-02-parking" / "acceptance"
     d.mkdir(parents=True, exist_ok=True)
@@ -436,6 +483,19 @@ class AcceptanceJourneys(unittest.TestCase):
 
             self.assertEqual(code, 1, out)
             self.assertIn("訪客停一下就走", out)
+
+    def test_example_marked_need_clarification_needs_no_covers(self):
+        # a journey the originator most wants to confirm can have no AC yet;
+        # a made-up @covers would point the reader at the wrong rule
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write_spec(root, GOOD)
+            write_journey(root, "訪客出場.feature", JOURNEY.replace(
+                "    @covers-1.1\n", "    # [need clarification] 停很短也要收費嗎\n"))
+
+            code, out = run(root)
+
+            self.assertEqual(code, 0, out)
 
     def test_no_acceptance_dir_is_silent(self):
         with tempfile.TemporaryDirectory() as d:
@@ -538,7 +598,7 @@ class FindFeatures(unittest.TestCase):
 
 class StoriesNotYetFormulated(unittest.TestCase):
     """A features/ dir that holds only unrelated files (the walking skeleton's
-    version.feature) means FORMULATION has not run for these stories yet —
+    version.feature) means formulation has not run for these stories yet —
     that is a notice, not a coverage failure. Missing examples are only a
     problem once the story's own .feature exists."""
 
@@ -717,6 +777,119 @@ class DeltaSpec(unittest.TestCase):
         code, out = run(root)
 
         self.assertEqual(code, 0, out)
+
+
+# AC-1.2 寫了，但跨午夜的算法還沒定：Q-1 點名擋住它
+BLOCKED_AC = GOOD.replace(
+    "1. **AC-1.1** **Given** 訪客車 10:00 入場，**When** 10:29 出場，**Then** 收 0 元（驗 FR-1）\n",
+    "1. **AC-1.1** **Given** 訪客車 10:00 入場，**When** 10:29 出場，**Then** 收 0 元（驗 FR-1）\n"
+    "2. **AC-1.2** **Given** 訪客車 23:00 入場，**When** 隔天 01:00 出場，**Then** 收 60 元（驗 FR-1）\n",
+).replace("**影響**：寫不出跨日的 AC", "**影響**：AC-1.2 跨日的金額定不下來")
+
+
+class BlockedAcCoverage(unittest.TestCase):
+    """formulation writes only the ACs no question blocks. If the coverage check
+    still demanded a scenario for a blocked AC, every file written by the rule
+    would fail; if it let a blocked AC through as a scenario, an undecided
+    outcome would look like an agreed acceptance criterion."""
+
+    def test_blocked_ac_without_scenario_is_explained(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write_spec(root, BLOCKED_AC)
+            write_feature(root, ["1.1"])
+
+            code, out = run(root)
+
+            self.assertEqual(code, 0, out)
+            self.assertIn("1.2", out)
+
+    def test_blocked_ac_written_as_scenario_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write_spec(root, BLOCKED_AC)
+            write_feature(root, ["1.1", "1.2"])
+
+            code, out = run(root)
+
+            self.assertEqual(code, 1, out)
+            self.assertIn("1.2", out)
+
+    def test_unblocked_missing_ac_still_fails(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write_spec(root, BLOCKED_AC.replace("**影響**：AC-1.2 跨日的金額定不下來", "**影響**：跨日的金額定不下來"))
+            write_feature(root, ["1.1"])
+
+            code, out = run(root)
+
+            self.assertEqual(code, 1, out)
+
+
+class BlockedIdsLayouts(unittest.TestCase):
+    """Chinese writers often leave no space after an id, and long **影響** lines
+    wrap. Missing an id here turns into a false failure in item 6 or coverage."""
+
+    def test_id_followed_by_cjk_without_space(self):
+        text = BLOCKED_FR.replace("**影響**：FR-2 寫不出 AC", "**影響**：AC-1.1、FR-2寫不出 AC")
+        self.assertEqual(check_spec.blocked_ids(text), {"AC-1.1": ["Q-2"], "FR-2": ["Q-2"]})
+
+    def test_blank_line_and_wrapped_impact_line(self):
+        text = BLOCKED_FR.replace(
+            "- Q-2：停超過一天時收多少的例子\n  - **影響**：FR-2 寫不出 AC\n",
+            "- Q-2：停超過一天時收多少的例子\n\n  - **影響**：上限多少、怎麼算都沒說，\n    FR-2 寫不出 AC\n")
+        self.assertEqual(check_spec.blocked_ids(text), {"FR-2": ["Q-2"]})
+
+    def test_two_questions_blocking_the_same_id(self):
+        text = BLOCKED_FR.replace("**影響**：寫不出跨日的 AC", "**影響**：FR-2 跨日的情況定不下來")
+        self.assertEqual(check_spec.blocked_ids(text), {"FR-2": ["Q-1", "Q-2"]})
+
+    def test_trailing_clarification_does_not_anchor_the_next_example(self):
+        journey = JOURNEY + "      # [need clarification] 收據要不要印\n\n    Example: 第二條\n      Given g\n      When w\n      Then t\n"
+        self.assertEqual(check_spec.journey_covers(journey), ({"1.1"}, ["第二條"]))
+
+
+class PointerToMissingQuestion(unittest.TestCase):
+    """A line saying 「還沒定（見 #### Question）」 promises the story has a
+    question. If it doesn't, the second interview round never asks it (it
+    reads only `- Q-<n>` items) and the hole stays silent until plan."""
+
+    POINTING = GOOD.replace("**功能需求（FR）**：", "**邊界情況**：\n\n- 跨午夜出場：還沒定（見 #### Question）\n\n**功能需求（FR）**：")
+
+    def test_pointer_with_a_question_passes(self):
+        self.assertEqual(check_spec.dangling_question_pointers(self.POINTING), [])
+
+    def test_pointer_without_any_question_is_reported(self):
+        text = self.POINTING.replace(
+            "- Q-1：跨午夜怎麼算\n  - **影響**：寫不出跨日的 AC\n  - **該問誰**：場長\n",
+            "（空）——這則 story 沒有還沒答的題\n")
+        self.assertEqual(check_spec.dangling_question_pointers(text), ["使用者故事 1"])
+
+    def test_pointer_written_as_a_code_token_is_still_seen(self):
+        # Every artifact token in this repo is backticked; a pointer written
+        # 見 `#### Question` must not slip past the check.
+        text = self.POINTING.replace("見 #### Question", "見 `#### Question`").replace(
+            "- Q-1：跨午夜怎麼算\n  - **影響**：寫不出跨日的 AC\n  - **該問誰**：場長\n",
+            "（空）——這則 story 沒有還沒答的題\n")
+        self.assertEqual(check_spec.dangling_question_pointers(text), ["使用者故事 1"])
+
+    def test_pointer_without_a_space_is_still_seen(self):
+        text = self.POINTING.replace("見 #### Question", "見#### Question").replace(
+            "- Q-1：跨午夜怎麼算\n  - **影響**：寫不出跨日的 AC\n  - **該問誰**：場長\n",
+            "（空）——這則 story 沒有還沒答的題\n")
+        self.assertEqual(check_spec.dangling_question_pointers(text), ["使用者故事 1"])
+
+    def test_check_fails_on_a_dangling_pointer(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write_spec(root, self.POINTING.replace(
+                "- Q-1：跨午夜怎麼算\n  - **影響**：寫不出跨日的 AC\n  - **該問誰**：場長\n",
+                "（空）——這則 story 沒有還沒答的題\n"))
+
+            code, out = run(root)
+
+            self.assertEqual(code, 1, out)
+            self.assertIn("使用者故事 1", out)
 
 
 if __name__ == "__main__":

@@ -11,12 +11,12 @@
 Step 3–5 把它們寫進同目錄的 `tasks.md`，格式見 `tasks-format.md`。
 
 執行計畫是拋棄式快照，實作一開始就會過期；技術決定與三份設計不是——它們改了要在 `## Further Notes` 留紀錄，
-做完時 `archive` 從它們更新 `docs/TECH.md`、`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`。
+做完時 `ship` 從它們更新 `docs/TECH.md`、`docs/DOMAIN-MODEL.md`、`docs/DATABASE-SCHEMA.md`。
 
 ```markdown
 # 執行計畫
 
-**來源**: `spec.md`（<日期>）＋ `features/` 底下標 `@ready` 的 <N> 個檔
+**來源**: `spec.md`（<日期>）
 **日期**: <YYYY-MM-DD>
 
 ## Overview
@@ -39,19 +39,18 @@ Step 3–5 把它們寫進同目錄的 `tasks.md`，格式見 `tasks-format.md`�
 
 ## 缺口
 
-addyosmani 的 Open Questions：要人回答、這一步答不了的。三份設計並排時錯在需求的、`formulation` 回報的覆蓋缺口、`.feature` 寫了 seam 驗不到而換說法也救不回的、
+addyosmani 的 Open Questions：要人回答、這一步答不了的。三份設計並排時錯在需求的、AC 在哪一層都驗不到的、
 再跑時票節 `#### 缺口` 裡屬於需求的。設計自己的錯不進這裡——當場改掉，記進 `## Further Notes`。
-沒有就寫「沒有——`spec.md` 與這份計畫涵蓋了這批需要的一切」。有要回 `spec` 的列時，`plan` 不切票。
+沒有就寫「沒有——`spec.md` 與這份計畫涵蓋了這批需要的一切」。每列寫出它擋的 AC 或 FR 編號，判法同
+`../../spec/references/spec-format.md`〈Q 擋什麼〉；被擋的不切票，其餘照切。
 
-- <缺口>：<需求的洞（`spec.md` 列著的 `- Q-<n>`，或寫計畫時才發現的；答案補進 `intent.md` 再跑 `spec`）、`.feature` 寫了 seam 驗不到、換說法也救不回的行為（回 `spec` 換驗法），
-  或執行上的選擇（留給 IMPLEMENT 決定）>
+- <缺口>（擋：<AC／FR 編號，或「無」>）：<需求的洞（`spec.md` 列著的題，引題目原文、不引題號，或寫計畫時才發現的；`/interview-me` 問需求方、再跑 `spec`）、哪一層都驗不到的 AC（回 `spec` 換驗法），
+  或執行上的選擇（留給 implement 決定）>
 
 ## Further Notes
 
 - **推論的技術決定**：技術決定每條標 `← 推論` 的再列一次，一行一條指回它在哪一節
-- **沒開成缺口的覆蓋觀察**：`formulation` 回報、但判為「已有例子撐住、只少一個等價的值」的（判準見 `../SKILL.md`〈設計〉第 6 步），
-  一行一條，寫為什麼判它等價
-- **留給 IMPLEMENT 的技術選擇**：不影響任何 AC 的選擇（哪個 library、欄位叫什麼）
+- **留給 implement 的技術選擇**：不影響任何 AC 的選擇（哪個 library、欄位叫什麼）
 - **技術決定的修訂**：票切出去之後改了 seam、介面、schema、聚合、API 契約的，以及三份設計並排時錯在設計、當場改掉的，
   一行一條：日期、改了什麼、為什麼
 ```
@@ -138,7 +137,7 @@ schema 一節全退化成「見共用檔」），而且兩種檔案各用一套�
 ````markdown
 # 執行計畫
 
-**來源**: `spec.md`（2026-09-14）＋ `features/` 底下標 `@ready` 的 2 個檔
+**來源**: `spec.md`（2026-09-14）
 **日期**: 2026-09-14
 
 ## Overview
@@ -153,7 +152,7 @@ schema 一節全退化成「見共用檔」），而且兩種檔案各用一套�
 
 | 風險 | 影響程度 | 從哪條規則長出來 | 影響什麼 |
 | --- | --- | --- | --- |
-| 一本逾期就擋掉全部續借，讀者有正當理由時櫃台沒有例外通道 | 中 | renewal FR-3 | 要不要留館員手動續借的通道，留給 IMPLEMENT |
+| 一本逾期就擋掉全部續借，讀者有正當理由時櫃台沒有例外通道 | 中 | renewal FR-3 | 要不要留館員手動續借的通道，留給 implement |
 
 ## Parallel Work
 
@@ -161,6 +160,6 @@ schema 一節全退化成「見共用檔」），而且兩種檔案各用一套�
 
 ## 缺口
 
-- FR-2 說每本書限續借一次，但沒有一條 AC 寫第二次續借會怎樣——`## API 契約` 定不出那個錯誤回應（三份並排時找到）：
-  需求的洞，回 `spec`
+- FR-2 說每本書限續借一次，但沒有一條 AC 寫第二次續借會怎樣——`## API 契約` 定不出那個錯誤回應（三份並排時找到）
+  （擋：無——既有的 AC-2.1 照切，缺的是一條新 AC）：需求的洞，`/interview-me` 問館長、再跑 `spec`
 ````
